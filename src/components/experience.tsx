@@ -1,22 +1,19 @@
 import React, { useState } from 'react'
 import { companyLogos } from '../helpers/company-logos'
 import { staggerEntrance } from '../helpers/stagger-entrance'
-import { WorkRowButton, WorkRowLink } from './work-row'
+import { WorkRowButton } from './work-row'
 
 interface Writing {
   href: string
   label: string
 }
 
-interface WorkEntry {
+interface Role {
   id: string
   years: string
   name: string
   focus: string
   href: string
-}
-
-interface Role extends WorkEntry {
   title: string
   place: string
   dates: string
@@ -26,13 +23,24 @@ interface Role extends WorkEntry {
   writing?: Writing
 }
 
-const roles: (Role | WorkEntry)[] = [
+const roles: Role[] = [
   {
     id: 'legora',
     years: '’25–',
     name: 'Legora',
     focus: 'Design systems',
+    title: 'Design Systems Engineer',
+    place: 'Stockholm',
+    dates: 'September 2025 — Present',
     href: 'https://www.legora.com',
+    site: 'legora.com',
+    summary:
+      'I build the product UI and design system for Legora, an agentic operating system for legal work. The focus is accessibility, consistency of design intent, and the components teams ship with every day.',
+    points: [
+      'Product UI and design-system components.',
+      'Tokens, patterns, and contribution paths for the rest of the company.',
+      'Accessibility and consistency across the agentic legal workspace.',
+    ],
   },
   {
     id: 'typeform',
@@ -136,7 +144,9 @@ const ExperienceList: React.FC = () => {
 
   return (
     <section
-      className={['work', active ? 'work-has-active' : ''].filter(Boolean).join(' ')}
+      className={['work', active ? 'work-has-active' : '']
+        .filter(Boolean)
+        .join(' ')}
       aria-labelledby="work-label"
     >
       <h2 id="work-label" className="sr-only">
@@ -149,33 +159,18 @@ const ExperienceList: React.FC = () => {
         <span className="col-focus">Focus</span>
       </div>
       <ul className="work-list" data-enter>
-        {roles.map((role) => {
-          const logoSrc = companyLogos[role.id]
-          return (
-            <li key={role.id}>
-              {'summary' in role ? (
-                <WorkRowButton
-                  years={role.years}
-                  name={role.name}
-                  focus={role.focus}
-                  logoSrc={logoSrc}
-                  expanded={role === active}
-                  onClick={() => setActive(role === active ? null : role)}
-                />
-              ) : (
-                <WorkRowLink
-                  years={role.years}
-                  name={role.name}
-                  focus={role.focus}
-                  logoSrc={logoSrc}
-                  href={role.href}
-                  target="_blank"
-                  rel="noreferrer"
-                />
-              )}
-            </li>
-          )
-        })}
+        {roles.map((role) => (
+          <li key={role.id}>
+            <WorkRowButton
+              years={role.years}
+              name={role.name}
+              focus={role.focus}
+              logoSrc={companyLogos[role.id]}
+              expanded={role === active}
+              onClick={() => setActive(role === active ? null : role)}
+            />
+          </li>
+        ))}
       </ul>
 
       {active && (

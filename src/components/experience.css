@@ -37,7 +37,7 @@
   margin-inline: calc(var(--bleed) * -1);
   padding: 0.42rem var(--bleed);
   border: 0;
-  border-radius: 999px;
+  border-radius: 0;
   color: inherit;
   background: transparent;
   font: inherit;
@@ -53,11 +53,9 @@
   background-color: var(--row-pressed);
 }
 
+/* Selected row: keep type as-is; clarity comes from sibling dimming + name mark. */
 .work-row[aria-expanded='true'] {
-  --title: var(--inverse-title);
-  color: var(--inverse-text);
-  background-color: var(--ink);
-  transition: none;
+  background: transparent;
 }
 
 /* Keep the active/hovered row clear; quiet everything else. */

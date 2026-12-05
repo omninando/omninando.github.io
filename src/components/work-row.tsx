@@ -1,7 +1,6 @@
 import {
   useEffect,
   useRef,
-  type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type FocusEvent,
   type PointerEvent,
@@ -64,14 +63,15 @@ function WorkRowLabel({
   )
 }
 
-function useWorkRowMarker(suppress?: boolean) {
+function useWorkRowMarker(expanded: boolean) {
   const rowRef = useRef<HTMLElement>(null)
   const nameRef = useRef<HTMLSpanElement>(null)
   const { showActive, showResting } = useMarkerHighlight(nameRef, rowRef)
 
   useEffect(() => {
-    if (suppress) showResting()
-  }, [suppress, showResting])
+    if (expanded) showActive()
+    else showResting(rowRef.current)
+  }, [expanded, showActive, showResting])
 
   const finePointer = () =>
     window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -84,28 +84,28 @@ function useWorkRowMarker(suppress?: boolean) {
       onPointerEnter?: (event: PointerEvent<HTMLElement>) => void
     ) => {
       playHoverSound()
-      if (!suppress && finePointer()) showActive()
+      if (finePointer()) showActive()
       onPointerEnter?.(event)
     },
     handlePointerLeave: (
       event: PointerEvent<HTMLElement>,
       onPointerLeave?: (event: PointerEvent<HTMLElement>) => void
     ) => {
-      showResting(rowRef.current)
+      if (!expanded) showResting(rowRef.current)
       onPointerLeave?.(event)
     },
     handleFocus: (
       event: FocusEvent<HTMLElement>,
       onFocus?: (event: FocusEvent<HTMLElement>) => void
     ) => {
-      if (!suppress) showActive()
+      showActive()
       onFocus?.(event)
     },
     handleBlur: (
       event: FocusEvent<HTMLElement>,
       onBlur?: (event: FocusEvent<HTMLElement>) => void
     ) => {
-      showResting(rowRef.current)
+      if (!expanded) showResting(rowRef.current)
       onBlur?.(event)
     },
   }
@@ -154,46 +154,5 @@ export function WorkRowButton({
         nameRef={marker.nameRef}
       />
     </button>
-  )
-}
-
-type WorkRowLinkProps = WorkRowFields &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className'>
-
-export function WorkRowLink({
-  years,
-  name,
-  focus,
-  logoSrc,
-  onPointerEnter,
-  onPointerLeave,
-  onFocus,
-  onBlur,
-  ...props
-}: WorkRowLinkProps) {
-  const marker = useWorkRowMarker(false)
-
-  return (
-    <a
-      {...props}
-      ref={marker.rowRef as RefObject<HTMLAnchorElement>}
-      className="work-row"
-      onPointerEnter={(event) =>
-        marker.handlePointerEnter(event, onPointerEnter)
-      }
-      onPointerLeave={(event) =>
-        marker.handlePointerLeave(event, onPointerLeave)
-      }
-      onFocus={(event) => marker.handleFocus(event, onFocus)}
-      onBlur={(event) => marker.handleBlur(event, onBlur)}
-    >
-      <WorkRowLabel
-        years={years}
-        name={name}
-        focus={focus}
-        logoSrc={logoSrc}
-        nameRef={marker.nameRef}
-      />
-    </a>
   )
 }
