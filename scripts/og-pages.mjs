@@ -75,7 +75,7 @@ export function socialPages() {
     card: {
       font: 'sans',
       title: 'Fernando Coelho',
-      subtitle: 'Brazilian design systems engineer in Stockholm.',
+      subtitle: 'Design systems engineer in Stockholm.',
       footer: 'omninando.com',
     },
   })
