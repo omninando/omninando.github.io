@@ -15,7 +15,7 @@ export const posts: WritingPost[] = [
     slug: 'design-system-documentation-at-scale',
     title: 'Design System Documentation at Scale: Leveraging AI and Automation',
     date: '2025-10-03',
-    dateLabel: 'October 3, 2025',
+    dateLabel: 'October 2025',
     publication: 'Typeform’s Engineering Blog',
     excerpt:
       'In today’s fast-paced development environment, maintaining up-to-date design system documentation while minimizing maintenance overhead presents a significant challenge.',
@@ -27,7 +27,7 @@ export const posts: WritingPost[] = [
     slug: 'alem-das-cores',
     title: 'Além das Cores',
     date: '2015-06-27',
-    dateLabel: 'June 27, 2015',
+    dateLabel: 'June 2015',
     publication: 'Além das Cores',
     dek: 'Uma perspectiva um tanto diferente do mundo',
     excerpt: 'Uma perspectiva um tanto diferente do mundo',
