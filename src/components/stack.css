@@ -5,8 +5,7 @@
 
 .stack-section {
   display: grid;
-  /* Wide enough for “Where to find me” without crowding the content column. */
-  grid-template-columns: 7.5rem minmax(0, 1fr);
+  grid-template-columns: 6rem minmax(0, 1fr);
 }
 
 .stack-section + .stack-section {
