@@ -4,6 +4,7 @@
 @import './components/experience.css';
 @import './components/footer.css';
 @import './components/resume.css';
+@import './components/writing.css';
 
 @theme {
   --tracking-tight: -0.02em;
