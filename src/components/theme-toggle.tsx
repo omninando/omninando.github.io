@@ -25,6 +25,10 @@ export default function ThemeToggle() {
 
   useLayoutEffect(() => {
     const root = document.documentElement
+    // Cut color transitions for one frame so links don't animate through
+    // unreadable mid-tones while --paper flips (especially dark → light).
+    root.classList.add('theme-switching')
+
     if (theme) root.setAttribute('data-theme', theme)
     else root.removeAttribute('data-theme')
 
@@ -37,6 +41,17 @@ export default function ThemeToggle() {
         const scheme = theme ?? (meta.media.includes('dark') ? 'dark' : 'light')
         meta.content = scheme === 'dark' ? '#141414' : '#fbfbfb'
       })
+
+    const unlock = () => root.classList.remove('theme-switching')
+    let innerFrame = 0
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(unlock)
+    })
+    return () => {
+      cancelAnimationFrame(outerFrame)
+      cancelAnimationFrame(innerFrame)
+      unlock()
+    }
   }, [theme])
 
   useEffect(() => {

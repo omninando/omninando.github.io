@@ -1,4 +1,6 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Simple workflow for deploying static content to GitHub Pages.
+# /resume/ is owned by this site (dist/resume). Do not enable GitHub Pages on
+# omninando/resume — a project Pages site at that path shadows the styled resume.
 name: Deploy static content to Pages
 
 on:
