@@ -43,8 +43,8 @@
 }
 
 /* Nested products with benji-style L corner marker.
-   On fine pointers: reveal only while the row is hovered or focused.
-   No click / double-click expand. */
+   On fine pointers: reveal only while the row is hovered or keyboard-focused.
+   No sticky click / double-click expand. */
 .work-made {
   margin: 0;
   padding: 0;
@@ -100,8 +100,7 @@
   }
 
   .work-row:hover .work-made,
-  .work-row:focus-visible .work-made,
-  .work-row:focus-within .work-made {
+  .work-row:focus-visible .work-made {
     grid-template-rows: 1fr;
     opacity: 1;
     visibility: visible;
@@ -119,8 +118,7 @@
   }
 
   .work-row:hover .work-made,
-  .work-row:focus-visible .work-made,
-  .work-row:focus-within .work-made {
+  .work-row:focus-visible .work-made {
     transition: none;
   }
 }
