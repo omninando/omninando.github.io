@@ -1,6 +1,4 @@
-import React, { useCallback, useState } from 'react'
-import { companyLogos } from '../helpers/company-logos'
-import { useFollowLens } from '../helpers/use-follow-lens'
+import React from 'react'
 import { StackSection } from './stack-section'
 import { WorkRow, type WorkProduct } from './work-row'
 
@@ -77,45 +75,10 @@ const roles: Role[] = [
   },
 ]
 
-function finePointer() {
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
-}
-
 const ExperienceList: React.FC = () => {
-  const [hoverId, setHoverId] = useState<string | null>(null)
-
-  const previewRole = hoverId
-    ? roles.find((role) => role.id === hoverId)
-    : null
-  const previewSrc = previewRole ? companyLogos[previewRole.id] : undefined
-  const lensOpen = Boolean(previewSrc)
-  const { style, moveTo } = useFollowLens(lensOpen)
-
-  const openPreview = useCallback(
-    (id: string, clientX: number, clientY: number) => {
-      const entering = hoverId === null
-      setHoverId(id)
-      moveTo(clientX, clientY, entering)
-    },
-    [hoverId, moveTo]
-  )
-
-  const closePreview = useCallback(() => {
-    setHoverId(null)
-  }, [])
-
   return (
     <StackSection id="work-label" title="Work">
-      <ul
-        className="work-list"
-        onPointerMove={(event) => {
-          if (event.pointerType === 'touch' || !hoverId || !finePointer()) return
-          moveTo(event.clientX, event.clientY, false)
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType !== 'touch') closePreview()
-        }}
-      >
+      <ul className="work-list">
         {roles.map((role) => (
           <li key={role.id}>
             <WorkRow
@@ -123,49 +86,9 @@ const ExperienceList: React.FC = () => {
               role={role.role}
               dates={role.dates}
               products={role.products}
-              onPointerEnter={(event) => {
-                if (event.pointerType === 'touch' || !finePointer()) return
-                openPreview(role.id, event.clientX, event.clientY)
-              }}
-              onFocus={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect()
-                openPreview(
-                  role.id,
-                  rect.left + rect.width * 0.4,
-                  rect.top + rect.height / 2
-                )
-              }}
-              onBlur={() => {
-                if (hoverId === role.id) closePreview()
-              }}
             />
           </li>
         ))}
-
-        {previewSrc ? (
-          <div
-            className={[
-              'work-preview',
-              style.ready ? 'work-preview-open' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            aria-hidden="true"
-            style={{
-              transform: `translate3d(${style.x}px, ${style.y}px, 0) rotate(${style.rotate}deg)`,
-            }}
-          >
-            <img
-              key={previewRole?.id}
-              className="work-preview-icon"
-              src={previewSrc}
-              alt=""
-              width={64}
-              height={64}
-              decoding="async"
-            />
-          </div>
-        ) : null}
       </ul>
     </StackSection>
   )
