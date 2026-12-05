@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@highlighters/core':
+        specifier: ^2.1.1
+        version: 2.1.1
+      '@highlighters/react':
+        specifier: ^2.1.1
+        version: 2.1.1(react@19.2.4)
       '@tailwindcss/vite':
         specifier: ^4.1.18
         version: 4.1.18(vite@7.3.1(jiti@2.6.1)(lightningcss@1.30.2))
@@ -345,6 +351,16 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@highlighters/core@2.1.1':
+    resolution: {integrity: sha512-yavtYvfl/03HKpI/FP0So5MfCp4o2f6Uo/4GB23CDa7V/wubevWegjo0V3yo1cc9h0SmgLIIhrZ8nZzDfS98jQ==}
+    engines: {node: '>=18'}
+
+  '@highlighters/react@2.1.1':
+    resolution: {integrity: sha512-jM4EnbjQJR0VAwfZdGpCKXZ7mpLIF1mT0dG3tRFsQKL6jG+akuz6QVYdPA/sKUH3uifAV2mXm7plKVciz6xIgw==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react: '>=18.0.0'
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -1727,6 +1743,13 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@highlighters/core@2.1.1': {}
+
+  '@highlighters/react@2.1.1(react@19.2.4)':
+    dependencies:
+      '@highlighters/core': 2.1.1
+      react: 19.2.4
 
   '@humanfs/core@0.19.1': {}
 

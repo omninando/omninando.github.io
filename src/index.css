@@ -1,49 +1,105 @@
 @import 'tailwindcss';
 @import './components/hero.css';
-@import './components/header.css';
 @import './components/experience.css';
 @import './components/footer.css';
 @import './components/resume.css';
 
 @theme {
-  --font-serif:
-    'Fraunces', ui-serif, 'Cormorant Garamond', Georgia, Cambria,
-    'Times New Roman', Times, serif;
-  --font-sans:
-    'Roboto', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-montserrat: 'Montserrat', sans-serif;
-  --font-league: 'League Script', serif;
   --tracking-tight: -0.02em;
-  --color-1: #f0ebd8;
-  --color-2: #f96f5d;
-  --color-3: #c06e52;
-  --color-4: #43281c;
-  --color-5: #48392a;
 }
 
 :root {
-  font-optical-sizing: auto;
-  background-color: var(--color-1);
+  color-scheme: light;
+  --paper: rgb(251, 251, 251);
+  --ink: #000;
+  --text-on-light: rgb(0 0 0 / 90%);
+  --text-on-dark: rgb(255 255 255 / 90%);
+  --title-on-light: rgb(0 0 0 / 60%);
+  --title-on-dark: rgb(255 255 255 / 50%);
+  --title: var(--title-on-light);
+  --inverse-title: var(--title-on-dark);
+  --text: var(--text-on-light);
+  --inverse-text: var(--text-on-dark);
+  --hairline: 0.66px;
+  --separator: color-mix(in srgb, currentColor 20%, transparent);
+  --bleed: 0.85rem;
+  --type-body: 0.875rem;
+  --type-line: 1.42857;
+  --type-regular: 350;
+  --type-emphasis: 600;
+  font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: var(--type-regular);
+  color: var(--text);
+  background-color: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: rgb(20, 20, 20);
+    --ink: #fff;
+    --title: var(--title-on-dark);
+    --inverse-title: var(--title-on-light);
+    --text: var(--text-on-dark);
+    --inverse-text: var(--text-on-light);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: rgb(20, 20, 20);
+  --ink: #fff;
+  --title: var(--title-on-dark);
+  --inverse-title: var(--title-on-light);
+  --text: var(--text-on-dark);
+  --inverse-text: var(--text-on-light);
+}
+
+:focus-visible {
+  outline: none;
+}
+
+.marker-link {
+  position: relative;
+  text-decoration: none;
+  color: inherit;
 }
 
 ::selection {
-  background: var(--color-2);
-  color: var(--color-1);
+  background: var(--ink);
+  color: var(--inverse-text);
   text-shadow: none;
 }
 
-@keyframes fadeIn {
+.separator {
+  width: calc(100% + var(--bleed) * 2);
+  margin-inline: calc(var(--bleed) * -1);
+  border: 0;
+  border-top: var(--hairline) solid var(--separator);
+}
+
+@keyframes block-enter {
   from {
     opacity: 0;
-    transform: translateY(5%);
+    filter: blur(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: none;
+    transform: none;
   }
 }
 
-.animate {
-  animation: fadeIn 1s cubic-bezier(0.46, 0.03, 0.52, 0.96) forwards;
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-enter] {
+    animation: block-enter 500ms ease backwards;
+    animation-delay: calc(var(--enter-step, 0) * 50ms);
+  }
+
+  [data-enter]:focus-within {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
 }

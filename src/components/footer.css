@@ -1,15 +1,26 @@
 .footer {
-  color: var(--color-3);
-  font-family: var(--font-montserrat);
-  transition: 0.2s;
-
-  & .link {
-    color: var(--color-3);
-    transition: 0.2s;
-
-    &:hover {
-      color: var(--color-4);
-      transition: 0.2s;
-    }
-  }
+  margin-top: 3rem;
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
 }
+
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 1.15rem;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+}
+
