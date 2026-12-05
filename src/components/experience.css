@@ -42,20 +42,6 @@
   outline: none;
 }
 
-/* Keep the hovered/focused row clear; quiet everything else. */
-@media (hover: hover) and (pointer: fine) {
-  .work-list:has(.work-row:hover) .work-row:not(:hover),
-  .work-list:has(.work-row:focus-visible) .work-row:not(:focus-visible) {
-    opacity: 0.34;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .work-list .work-row {
-    transition: opacity 160ms cubic-bezier(0.5, 0, 0.2, 1);
-  }
-}
-
 /* Nested products with benji-style L corner marker.
    On fine pointers: reveal only while the row is hovered or focused.
    No click / double-click expand. */
