@@ -110,6 +110,12 @@
   }
 }
 
+/* Instant theme flips: keep link/text colors readable (no mid-tone fade). */
+html.theme-switching,
+html.theme-switching * {
+  transition: none !important;
+}
+
 [data-highlighters-overlay] {
   z-index: 2 !important;
 }
