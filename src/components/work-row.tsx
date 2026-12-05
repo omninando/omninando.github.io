@@ -39,24 +39,16 @@ function WorkRowLabel({
   years,
   name,
   focus,
-  logoSrc,
   nameRef,
-}: WorkRowFields & {
+}: Omit<WorkRowFields, 'logoSrc'> & {
   nameRef: RefObject<HTMLSpanElement | null>
 }) {
   return (
     <>
       <span className="col-year">{years}</span>
       <Slash />
-      <span className="col-work">
-        <span className="col-name" ref={nameRef}>
-          {name}
-        </span>
-        {logoSrc ? (
-          <span className="col-logo" aria-hidden="true">
-            <img src={logoSrc} alt="" width={32} height={32} decoding="async" />
-          </span>
-        ) : null}
+      <span className="col-name" ref={nameRef}>
+        {name}
       </span>
       <span className="col-focus">{focus}</span>
     </>
@@ -150,9 +142,15 @@ export function WorkRowButton({
         years={years}
         name={name}
         focus={focus}
-        logoSrc={logoSrc}
         nameRef={marker.nameRef}
       />
+      {logoSrc ? (
+        <span className="work-preview" aria-hidden="true">
+          <span className="work-preview-icon">
+            <img src={logoSrc} alt="" width={64} height={64} decoding="async" />
+          </span>
+        </span>
+      ) : null}
     </button>
   )
 }
