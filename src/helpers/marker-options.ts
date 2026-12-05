@@ -15,44 +15,48 @@ function prefersReducedMotion() {
   )
 }
 
-/** Default link mark: imperfect highlighter stroke through the text. */
+const sharedInk = {
+  flow: 0.75,
+  viscosity: 0.4,
+  feathering: 0.55,
+  streakiness: 0.4,
+  dryout: 0.12,
+  startEndBuildup: 0.2,
+  flowFade: 0.45,
+} as const
+
+const sharedEdge = {
+  waviness: 1.4,
+  frequency: 14,
+  roughness: 0.7,
+  cap: 'round' as const,
+  radius: 2.5,
+}
+
+/** Resting link mark: imperfect highlighter underline (anirudh "people" stroke). */
 export function linkMarkOptions(): HighlightOptions {
   const dark = isDarkTheme()
   return {
-    markType: 'highlight',
-    color: dark ? 'rgb(255 255 255 / 32%)' : 'rgb(0 0 0 / 20%)',
+    markType: 'underline',
+    color: dark ? 'rgb(255 255 255 / 42%)' : 'rgb(0 0 0 / 28%)',
     opacity: 1,
     blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
-      width: 18,
-      thickness: 11,
-      angle: -11,
-      overshoot: 3.2,
-      overshootJitter: 2.2,
-      angleJitter: 6,
+      width: 15,
+      thickness: 6,
+      angle: 8,
+      overshoot: 2.2,
+      overshootJitter: 1.6,
+      angleJitter: 5,
     },
-    ink: {
-      flow: 0.78,
-      viscosity: 0.34,
-      feathering: 0.62,
-      streakiness: 0.5,
-      dryout: 0.16,
-      startEndBuildup: 0.26,
-      flowFade: 0.45,
-    },
-    edge: {
-      waviness: 1.7,
-      frequency: 11,
-      roughness: 0.88,
-      cap: 'round',
-      radius: 3,
-    },
-    paper: { absorbency: 0.48 },
+    ink: { ...sharedInk, feathering: 0.6, streakiness: 0.45 },
+    edge: { ...sharedEdge, waviness: 1.55, roughness: 0.8, frequency: 12 },
+    paper: { absorbency: 0.4 },
     renderer: 'svg',
     animation: {
       draw: !prefersReducedMotion(),
-      duration: 520,
+      duration: 420,
       easing: 'ease-out',
       direction: 'left-to-right',
       stagger: 0,
@@ -62,39 +66,45 @@ export function linkMarkOptions(): HighlightOptions {
   }
 }
 
-/** Keyboard focus: a slightly heavier marker stroke. */
+/** Keyboard focus: full highlighter band behind the word. */
 export function linkFocusOptions(): HighlightOptions {
+  const dark = isDarkTheme()
   return {
-    ...linkMarkOptions(),
-    color: isDarkTheme() ? 'rgb(255 255 255 / 40%)' : 'rgb(0 0 0 / 28%)',
+    markType: 'highlight',
+    color: dark ? 'rgb(255 255 255 / 34%)' : 'rgb(0 0 0 / 22%)',
+    opacity: 1,
+    blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
-      width: 19,
-      thickness: 13,
-      angle: -13,
-      overshoot: 3.6,
-      overshootJitter: 2.4,
-      angleJitter: 7,
+      width: 18,
+      thickness: 12,
+      angle: -10,
+      overshoot: 2.8,
+      overshootJitter: 1.8,
+      angleJitter: 5,
     },
     ink: {
-      flow: 0.82,
-      viscosity: 0.3,
-      feathering: 0.68,
-      streakiness: 0.55,
-      dryout: 0.14,
-      startEndBuildup: 0.28,
-      flowFade: 0.4,
+      ...sharedInk,
+      feathering: 0.62,
+      streakiness: 0.48,
     },
     edge: {
-      waviness: 1.85,
-      frequency: 10,
-      roughness: 0.95,
-      cap: 'round',
-      radius: 3.5,
+      ...sharedEdge,
+      waviness: 1.55,
+      roughness: 0.82,
+    },
+    paper: { absorbency: 0.45 },
+    renderer: 'svg',
+    animation: {
+      draw: !prefersReducedMotion(),
+      duration: 280,
+      easing: 'ease-out',
+      direction: 'left-to-right',
+      stagger: 0,
+      trigger: 'immediate',
     },
     seed: 29,
   }
 }
 
-/** @deprecated use linkMarkOptions */
 export const linkUnderlineOptions = linkMarkOptions

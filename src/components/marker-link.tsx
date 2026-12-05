@@ -12,6 +12,7 @@ import {
   linkFocusOptions,
   linkMarkOptions,
 } from '../helpers/marker-options'
+import { waitForEntrance } from '../helpers/wait-for-entrance'
 
 type MarkerLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children: ReactNode
@@ -37,7 +38,7 @@ const MarkerLink = ({
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
 
-    const syncTheme = () => {
+    const paint = () => {
       if (!mark) return
       const focused = node.matches(':focus-visible')
       mark.update(focused ? linkFocusOptions() : linkMarkOptions())
@@ -48,19 +49,23 @@ const MarkerLink = ({
       if (document.fonts?.ready) {
         await document.fonts.ready
       }
+      await waitForEntrance(node)
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      })
       if (cancelled || !ref.current) return
 
       mark = highlight(ref.current, linkMarkOptions())
       mark.show()
       markRef.current = mark
 
-      observer = new MutationObserver(syncTheme)
+      observer = new MutationObserver(paint)
       observer.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme'],
       })
       media = window.matchMedia('(prefers-color-scheme: dark)')
-      media.addEventListener('change', syncTheme)
+      media.addEventListener('change', paint)
     }
 
     void start()
@@ -68,7 +73,7 @@ const MarkerLink = ({
     return () => {
       cancelled = true
       observer?.disconnect()
-      media?.removeEventListener('change', syncTheme)
+      media?.removeEventListener('change', paint)
       mark?.remove()
       markRef.current = null
     }
