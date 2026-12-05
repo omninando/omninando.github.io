@@ -1,7 +1,10 @@
+import { copyFileSync, mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { fileURLToPath } from 'node:url'
+import { posts } from './src/writing/posts'
 
 function resumeRoute(): Plugin {
   const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
@@ -25,9 +28,26 @@ function resumeRoute(): Plugin {
   }
 }
 
+function githubPagesFallback(): Plugin {
+  return {
+    name: 'github-pages-spa-fallback',
+    apply: 'build',
+    closeBundle() {
+      const indexPath = resolve('dist/index.html')
+      const routes = ['writing', ...posts.map((post) => `writing/${post.slug}`)]
+      for (const route of routes) {
+        const dir = resolve('dist', route)
+        mkdirSync(dir, { recursive: true })
+        copyFileSync(indexPath, resolve(dir, 'index.html'))
+      }
+      copyFileSync(indexPath, resolve('dist/404.html'))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), resumeRoute()],
+  plugins: [react(), tailwindcss(), resumeRoute(), githubPagesFallback()],
   build: {
     rollupOptions: {
       input: {
