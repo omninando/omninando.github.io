@@ -37,17 +37,3 @@ export function WritingPostPage({ post }: { post: WritingPost }) {
     </article>
   )
 }
-
-export function WritingMissing() {
-  return (
-    <>
-      <p className="writing-back">
-        <MarkerLink href="/">Home</MarkerLink>
-      </p>
-      <h1 className="writing-page-title">Not found</h1>
-      <p className="writing-excerpt">
-        <MarkerLink href="/writing">Writing</MarkerLink>
-      </p>
-    </>
-  )
-}

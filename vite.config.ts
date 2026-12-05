@@ -40,6 +40,8 @@ function githubPagesFallback(): Plugin {
         mkdirSync(dir, { recursive: true })
         copyFileSync(indexPath, resolve(dir, 'index.html'))
       }
+      // GitHub Pages serves this file for unknown URLs and keeps the path,
+      // so the app can render the same 404 page it uses for unknown routes.
       copyFileSync(indexPath, resolve('dist/404.html'))
 
       // GitHub Pages serves resume/index.html at /resume/, but /resume (no

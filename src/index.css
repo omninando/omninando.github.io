@@ -5,6 +5,7 @@
 @import './components/footer.css';
 @import './components/resume.css';
 @import './components/writing.css';
+@import './components/not-found.css';
 
 @theme {
   --tracking-tight: -0.02em;

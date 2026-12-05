@@ -7,10 +7,11 @@ import Hero from './components/hero'
 import Resume from './components/resume'
 import SoftwareList from './components/software'
 import WritingList, { WritingIndex } from './components/writing'
-import { WritingMissing, WritingPostPage } from './components/writing-post'
+import NotFoundPage from './components/not-found'
+import { WritingPostPage } from './components/writing-post'
 import { armHoverSound } from './helpers/hover-sound'
 import { staggerEntrance } from './helpers/stagger-entrance'
-import { isResumePath, writingRoute } from './routes'
+import { isKnownPath, isResumePath, writingRoute } from './routes'
 import { getPost } from './writing/posts'
 
 function HomePage() {
@@ -44,24 +45,14 @@ function WritingRoute() {
 
   useEffect(() => {
     const previous = document.title
-    if (!route?.slug) {
-      document.title = 'Writing — Fernando Coelho'
-    } else if (!post) {
-      document.title = 'Not found — Fernando Coelho'
-    }
+    if (!route?.slug) document.title = 'Writing — Fernando Coelho'
     return () => {
       document.title = previous
     }
-  }, [post, route?.slug])
+  }, [route?.slug])
 
-  let page
-  if (!route?.slug) {
-    page = <WritingIndex />
-  } else if (post) {
-    page = <WritingPostPage post={post} />
-  } else {
-    page = <WritingMissing />
-  }
+  const page =
+    route?.slug && post ? <WritingPostPage post={post} /> : <WritingIndex />
 
   return (
     <div className="page">
@@ -83,6 +74,7 @@ function ResumePage() {
 }
 
 function App() {
+  if (!isKnownPath()) return <NotFoundPage />
   if (isResumePath()) return <ResumePage />
   if (writingRoute()) return <WritingRoute />
   return <HomePage />
