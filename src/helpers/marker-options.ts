@@ -23,10 +23,10 @@ export function linkActiveOptions(): HighlightOptions {
     renderer: 'svg',
     paper: { absorbency: 0.45 },
     markType: 'highlight',
-    // Light: soft graphite on paper. Dark: light ink on charcoal.
-    color: dark ? '#e8e8e8' : '#c8c8c8',
-    opacity: dark ? 0.55 : 0.9,
-    blendMode: dark ? 'screen' : 'multiply',
+    // Light: graphite multiply. Dark: warm chalk wash (normal — avoids milky screen glow).
+    color: dark ? '#d8d0c2' : '#c8c8c8',
+    opacity: dark ? 0.28 : 0.9,
+    blendMode: dark ? 'normal' : 'multiply',
     tip: {
       type: 'chisel',
       width: 17,
@@ -54,9 +54,9 @@ export function linkActiveOptions(): HighlightOptions {
     },
     animation: {
       draw: !reduce,
-      // Marker swipe: short + near-constant tip speed, light settle at the end.
-      duration: 140,
-      easing: 'cubic-bezier(0.25, 0, 0.15, 1)',
+      // Pencil stroke: tip hesitation, then commit through the word.
+      duration: 180,
+      easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
       direction: 'left-to-right',
       stagger: 0,
       trigger: 'immediate',
@@ -73,7 +73,7 @@ export function syncOverlayBlend() {
   )
   if (!overlay) return
   overlay.style.zIndex = '2'
-  overlay.style.mixBlendMode = isDarkTheme() ? 'screen' : 'multiply'
+  overlay.style.mixBlendMode = isDarkTheme() ? 'normal' : 'multiply'
 }
 
 /** @deprecated use linkActiveOptions */

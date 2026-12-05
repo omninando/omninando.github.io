@@ -1,6 +1,5 @@
 .work {
   padding-top: 1.5rem;
-  --row-hover: color-mix(in srgb, var(--ink) 6%, transparent);
   --row-pressed: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
@@ -46,28 +45,12 @@
   cursor: pointer;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .work-row {
-    transition: background-color 100ms cubic-bezier(0.19, 0.91, 0.38, 1);
-  }
-}
-
-@media (hover: hover) {
-  .work-row:hover {
-    background-color: var(--row-hover);
-    transition: none;
-  }
-}
-
 .work-row:focus-visible {
   outline: none;
-  background-color: var(--row-hover);
-  transition: none;
 }
 
-.work-row:active {
+.work-row:active:not([aria-expanded='true']) {
   background-color: var(--row-pressed);
-  transition: none;
 }
 
 .work-row[aria-expanded='true'] {
@@ -89,6 +72,7 @@
 }
 
 .col-name {
+  position: relative;
   font-weight: var(--type-emphasis);
   font-size: var(--type-body);
   line-height: var(--type-line);

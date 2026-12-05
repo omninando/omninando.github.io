@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { playHoverSound } from '../helpers/hover-sound'
 import { staggerEntrance } from '../helpers/stagger-entrance'
 import MarkerLink from './marker-link'
+import { WorkRowButton, WorkRowLink } from './work-row'
 
 interface Writing {
   href: string
@@ -131,25 +131,6 @@ const roles: (Role | WorkEntry)[] = [
   },
 ]
 
-const Slash: React.FC = () => (
-  <svg
-    className="slash"
-    width="16"
-    height="16"
-    viewBox="0 0 20 20"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M12.5 5.67 7.5 14.33"
-      stroke="var(--separator)"
-      strokeWidth="var(--hairline)"
-      vectorEffect="non-scaling-stroke"
-      strokeLinecap="round"
-    />
-  </svg>
-)
-
 const ExperienceList: React.FC = () => {
   const [active, setActive] = useState<Role | null>(null)
 
@@ -165,41 +146,28 @@ const ExperienceList: React.FC = () => {
         <span className="col-focus">Focus</span>
       </div>
       <ul className="work-list" data-enter>
-        {roles.map((role) => {
-          const label = (
-            <>
-              <span className="col-year">{role.years}</span>
-              <Slash />
-              <span className="col-name">{role.name}</span>
-              <span className="col-focus">{role.focus}</span>
-            </>
-          )
-          return (
-            <li key={role.id}>
-              {'summary' in role ? (
-                <button
-                  type="button"
-                  className="work-row"
-                  aria-expanded={role === active}
-                  onClick={() => setActive(role === active ? null : role)}
-                  onPointerEnter={playHoverSound}
-                >
-                  {label}
-                </button>
-              ) : (
-                <a
-                  className="work-row"
-                  href={role.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  onPointerEnter={playHoverSound}
-                >
-                  {label}
-                </a>
-              )}
-            </li>
-          )
-        })}
+        {roles.map((role) => (
+          <li key={role.id}>
+            {'summary' in role ? (
+              <WorkRowButton
+                years={role.years}
+                name={role.name}
+                focus={role.focus}
+                expanded={role === active}
+                onClick={() => setActive(role === active ? null : role)}
+              />
+            ) : (
+              <WorkRowLink
+                years={role.years}
+                name={role.name}
+                focus={role.focus}
+                href={role.href}
+                target="_blank"
+                rel="noreferrer"
+              />
+            )}
+          </li>
+        ))}
       </ul>
 
       {active && (
