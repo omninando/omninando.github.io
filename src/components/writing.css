@@ -1,0 +1,95 @@
+.writing-list .stack-line {
+  flex-wrap: wrap;
+  row-gap: 0.15rem;
+}
+
+.writing-excerpt {
+  margin: 0.1rem 0 0.9rem;
+  color: var(--title);
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+  text-wrap: pretty;
+}
+
+.writing-list li:last-child .writing-excerpt {
+  margin-bottom: 0;
+}
+
+.writing-back {
+  margin: 0 0 1.25rem;
+}
+
+.writing-page-title,
+.writing-post h1 {
+  margin: 0 0 0.75rem;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: var(--type-emphasis);
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.writing-dek,
+.writing-meta {
+  margin: 0 0 0.45rem;
+  color: var(--title);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
+
+.writing-origin {
+  margin: 0.35rem 0 1.35rem;
+}
+
+.writing-body p,
+.writing-body li {
+  margin: 0 0 1rem;
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+  text-wrap: pretty;
+}
+
+.writing-body h2,
+.writing-body h3 {
+  margin: 1.6rem 0 0.45rem;
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: var(--type-emphasis);
+  line-height: var(--type-line);
+}
+
+.writing-body h3 {
+  color: var(--title);
+}
+
+.writing-body blockquote {
+  margin: 0 0 1rem;
+  padding-left: 0.85rem;
+  border-left: var(--hairline) solid var(--separator);
+  color: var(--title);
+}
+
+.writing-body blockquote p {
+  margin: 0;
+}
+
+.writing-figure {
+  margin: 1rem 0 1.15rem;
+}
+
+.writing-figure img,
+.writing-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.writing-figure figcaption {
+  margin-top: 0.4rem;
+  color: var(--title);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
