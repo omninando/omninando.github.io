@@ -126,19 +126,21 @@ export function WorkRow({
         nameRef={marker.nameRef}
       />
       {products && products.length > 0 ? (
-        <ul className="work-made">
-          {products.map((product) => (
-            <li key={product.name}>
-              <div className="stack-line work-made-line">
-                <span>
-                  <span className="stack-name">{product.name}</span>
-                  <span className="stack-comma">, </span>
-                  <span className="stack-note">{product.note}</span>
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="work-made">
+          <ul className="work-made-inner" aria-label={`${company} products`}>
+            {products.map((product) => (
+              <li key={product.name}>
+                <div className="stack-line work-made-line">
+                  <span>
+                    <span className="stack-name">{product.name}</span>
+                    <span className="stack-comma">, </span>
+                    <span className="stack-note">{product.note}</span>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   )
