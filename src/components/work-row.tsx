@@ -2,6 +2,7 @@ import {
   useRef,
   type FocusEventHandler,
   type HTMLAttributes,
+  type MouseEventHandler,
   type PointerEventHandler,
   type RefObject,
 } from 'react'
@@ -56,6 +57,15 @@ function useWorkRowMarker() {
   return {
     rowRef,
     nameRef,
+    // Keep Tab focus for keyboard reveal; block mouse focus/selection so
+    // click and double-click cannot leave a sticky expanded row.
+    handleMouseDown: (
+      event: Parameters<MouseEventHandler<HTMLDivElement>>[0],
+      onMouseDown?: MouseEventHandler<HTMLDivElement>
+    ) => {
+      event.preventDefault()
+      onMouseDown?.(event)
+    },
     handlePointerEnter: (
       event: Parameters<PointerEventHandler<HTMLDivElement>>[0],
       onPointerEnter?: PointerEventHandler<HTMLDivElement>
@@ -96,6 +106,7 @@ export function WorkRow({
   role,
   dates,
   products,
+  onMouseDown,
   onPointerEnter,
   onPointerLeave,
   onFocus,
@@ -110,6 +121,7 @@ export function WorkRow({
       ref={marker.rowRef}
       className="work-row"
       tabIndex={0}
+      onMouseDown={(event) => marker.handleMouseDown(event, onMouseDown)}
       onPointerEnter={(event) =>
         marker.handlePointerEnter(event, onPointerEnter)
       }
