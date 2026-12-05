@@ -11,13 +11,7 @@
   width: calc(100% + var(--bleed) * 2);
   margin-inline: calc(var(--bleed) * -1);
   padding: 0.18rem var(--bleed);
-  border: 0;
-  border-radius: 0;
   color: inherit;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: default;
 }
 
 .work-row + .work-row,
@@ -32,14 +26,6 @@
 
 .work-row-copy {
   min-width: 0;
-}
-
-.work-row .stack-name {
-  position: relative;
-}
-
-.work-row:focus-visible {
-  outline: none;
 }
 
 @media (max-width: 560px) {
