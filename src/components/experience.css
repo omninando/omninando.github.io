@@ -77,7 +77,7 @@
   white-space: nowrap;
 }
 
-/* Cursor-follow company preview — soft gray plate, ash-style lens. */
+/* Cursor-follow company preview — ash-style lens, logo only. */
 .work-preview {
   position: fixed;
   top: 0;
@@ -88,14 +88,13 @@
   width: 4.75rem;
   height: 4.75rem;
   padding: 0;
-  border-radius: 1.15rem;
-  background: color-mix(in srgb, var(--paper) 82%, var(--ink) 18%);
-  box-shadow: var(--shadow-box-small);
+  background: transparent;
   opacity: 0;
   transform-origin: 0% center;
   pointer-events: none;
   will-change: transform, opacity;
-  overflow: hidden;
+  /* Keep overflow visible so squircle strokes aren't clipped by a plate. */
+  overflow: visible;
 }
 
 .work-preview-open {
@@ -107,7 +106,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 28%;
+  /* Single radius on the image — no parent clip fighting the stroke. */
+  border-radius: 1.15rem;
+  /*
+    Soft ambient lift only (blurry, no 0-spread ring). Inset outlines and
+    0 0 1px rings from --shadow-box-small read as clipped squircle strokes
+    on edge-flush logos under transform.
+  */
+  box-shadow: 0 4px 14px var(--color-ds-overlay-black-subtle);
 }
 
 @media (prefers-reduced-motion: no-preference) {
