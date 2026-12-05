@@ -5,6 +5,7 @@ import ExperienceList from './components/experience'
 import Footer from './components/footer'
 import Hero from './components/hero'
 import Resume from './components/resume'
+import SoftwareList from './components/software'
 import WritingList from './components/writing'
 import { armHoverSound } from './helpers/hover-sound'
 import { staggerEntrance } from './helpers/stagger-entrance'
@@ -21,6 +22,7 @@ function HomePage() {
         <Hero />
         <div className="stack">
           <ExperienceList />
+          <SoftwareList />
           <WritingList />
           <Elsewhere />
         </div>

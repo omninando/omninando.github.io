@@ -2,7 +2,7 @@ import { StackSection } from './stack-section'
 
 /**
  * Writing stack scaffold — real posts can land in a follow-up PR.
- * Keep the section so homepage stacking matches Work / Elsewhere.
+ * Keep the section so homepage stacking matches Work / Software / Elsewhere.
  */
 const WritingList = () => {
   return (
