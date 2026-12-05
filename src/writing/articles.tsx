@@ -246,85 +246,87 @@ export function AlemDasCoresArticle() {
         alt="A traffic light with two red arrows against a dark sunset sky"
         caption={
           <>
-            Essa foto veio{' '}
+            This photo came from{' '}
             <Ext href="http://nevery.deviantart.com/art/Colorblind-62093389">
-              daqui
+              here
             </Ext>
             .
           </>
         }
       />
       <p>
-        É interessante ver a reação das pessoas quando digo que sou daltônico.
-        Eu já estou acostumado com perguntas como &quot;que cor é essa?&quot;,
-        &quot;como você consegue ver o semáforo?&quot;, ou &quot;você consegue
-        ver {'{{insira a cor}}'}?&quot;. O mais interessante é como parece tão
-        alienígena para as pessoas, saberem que eu não tenho a mesma percepção
-        que elas sobre o mundo que vêem. O espanto é ainda maior quando digo que
-        estudo/trabalho com Design. Afinal, como pode alguém que não vê cores
-        trabalhar com algo que depende tanto destas?
+        It&apos;s interesting to see people&apos;s reaction when I say I&apos;m
+        colorblind. I&apos;m already used to questions like &quot;what color is
+        this?&quot;, &quot;how can you see the traffic light?&quot;, or
+        &quot;can you see {'{{insert the color}}'}?&quot;. What&apos;s most
+        interesting is how alien it seems to people that I don&apos;t perceive
+        the world they see the same way they do. The surprise is even greater
+        when I say I study and work in design. After all, how can someone who
+        doesn&apos;t see colors work with something that depends so much on
+        them?
       </p>
       <Figure
         src="/writing/alem-das-cores-problems.png"
         alt="Chart titled Color blind problems: people asking what color this is, color-based games, and traffic lights"
-        caption="“Problemas de daltonico: Pessoas perguntando que cor é essa; Jogos baseados em cores; Semáforos.” Tenso."
+        caption="“Colorblind problems: People asking what color this is; Color-based games; Traffic lights.” Tense."
       />
       <p>
-        Conversando muito e procurando nas interwebs sobre o assunto, percebi
-        que não é um assunto de conhecimento geral e a maior parte das pessoas
-        não sabe muito bem o que significa ou no que implica ser daltônico. De
-        fato existem várias fontes sobre Daltonismo ou mesmo Design acessível
-        para daltônicos, porém, infelizmente não é muito comum este tipo de
-        conteúdo em português. Quero, por meio deste e outros posts, tentar
-        disseminar mais sobre acessibilidade como um todo, já que não é apenas
-        uma questão de adequação e sim de vantagem competitiva.
+        After talking about it a lot and searching the interwebs, I realized it
+        isn&apos;t common knowledge, and most people don&apos;t really know what
+        being colorblind means or what it implies. There are plenty of sources
+        on color blindness, and even on design that&apos;s accessible to
+        colorblind people, but unfortunately this kind of content isn&apos;t
+        very common in Portuguese. Through this post and others, I want to
+        spread the word about accessibility as a whole, since it isn&apos;t only
+        a matter of compliance, but of competitive advantage.
       </p>
-      <h2>O mundo como eu vejo</h2>
+      <h2>The world as I see it</h2>
       <p>
-        Primeiro de tudo, não é como ver em preto e branco ou escalas de cinza,
-        entretanto, apesar de raros, existem casos de pessoas não vêem cor
-        alguma. Eu consigo ver a maior parte das cores, porém apenas
-        individualmente. O problema se dá principalmente em agrupamento de
-        cores, ainda mais se essas possuem o contraste semelhante. O tipo de
-        Daltonismo que possuo é a{' '}
+        First of all, it isn&apos;t like seeing in black and white or shades of
+        gray. Still, though they&apos;re rare, there are people who see no color
+        at all. I can see most colors, but only one at a time. The problem shows
+        up mainly when colors are grouped together, especially when they have
+        similar contrast. The kind of color blindness I have is{' '}
         <Ext href="https://en.wikipedia.org/wiki/Color_blindness#Classification">
-          Deuteranomalia
+          deuteranomaly
         </Ext>
-        , a mais comum, nos quais os tons de verde e vermelho não conseguem ser
-        diferenciados pelos receptores da retina.
+        , the most common, in which the retina&apos;s receptors can&apos;t tell
+        shades of green and red apart.
       </p>
       <Figure
         src="/writing/alem-das-cores-balloons.jpg"
         alt="The same house and balloons as seen with normal vision, deuteranopia, and protanopia"
         caption={
           <>
-            Yup, as duas primeiras fotos são iguais pra mim. Essa imagem veio{' '}
+            Yup, the first two photos look the same to me. This image came from{' '}
             <Ext href="http://wearecolorblind.com/article/a-quick-introduction-to-color-blindness/">
-              daqui
+              here
             </Ext>
             .
           </>
         }
       />
       <p>
-        Mas como eu sei que sou daltônico? É simples. Você com certeza já viu em
-        algum lugar, aqueles quadros com várias bolinhas coloridas com um
-        numeral formado entre estas bolinhas. É o{' '}
+        But how do I know I&apos;m colorblind? It&apos;s simple. You&apos;ve
+        surely seen, somewhere, those charts made of colored dots with a number
+        formed among them. It&apos;s the{' '}
         <Ext href="https://en.wikipedia.org/wiki/Ishihara_Test">
-          Teste de Ishihara
-        </Ext>{' '}
-        no qual consiste em:
+          Ishihara test
+        </Ext>
+        , which consists of:
       </p>
       <blockquote>
         <p>
-          “uma série de cartões{' '}
-          <Ext href="https://pt.wikipedia.org/wiki/Cor">coloridos</Ext>, cada um
-          contendo vários círculos feitos de cores ligeiramente diferentes das
-          cores daqueles situados nas proximidades. Seguindo o mesmo padrão,
-          alguns círculos estão agrupados no meio do cartão de forma a exibir um
-          número que somente será visível pelas pessoas que possuirem{' '}
-          <Ext href="https://pt.wikipedia.org/wiki/Vis%C3%A3o">visão</Ext>{' '}
-          normal.”
+          “a series of{' '}
+          <Ext href="https://en.wikipedia.org/wiki/Color">colored</Ext> cards,
+          each containing several circles made of colors slightly different from
+          the colors of those nearby. Following the same pattern, some circles
+          are grouped in the middle of the card so as to display a number that
+          will only be visible to people who have normal{' '}
+          <Ext href="https://en.wikipedia.org/wiki/Visual_perception">
+            vision
+          </Ext>
+          .”
         </p>
       </blockquote>
       <Figure
@@ -332,76 +334,74 @@ export function AlemDasCoresArticle() {
         alt="Ishihara color plate made of orange and green dots"
         caption={
           <>
-            Pessoas com visão normal devem ver claramente o numeral “74”.
-            Indivíduos com algum nivel de daltonismo podem ver o numero “21” ou
-            podem não ver numero algum. Essa foto veio{' '}
+            People with normal vision should clearly see the number “74”. People
+            with some degree of color blindness may see the number “21”, or may
+            not see a number at all. This photo came from{' '}
             <Ext href="https://en.wikipedia.org/wiki/Color_blindness#Classification">
-              daqui
+              here
             </Ext>
             .
           </>
         }
       />
-      <h2>Mas o que isso significa?</h2>
+      <h2>But what does that mean?</h2>
       <p>
-        Muita coisa. Significa que tudo que consumo e faço uso visualmente, seja
-        na TV, impresso ou online é afetado. Quando o que vejo é baseado
-        unicamente em cores, perde-se grande parte ou todo do sentido pra mim.
-        Se as combinações de cores não forem feitas com muito cuidado a mensagem
-        não é transmitida com clareza, ou não transmitida at all.
+        A lot. It means that everything I consume and use visually, whether on
+        TV, in print, or online, is affected. When what I see is based only on
+        color, most or all of the meaning is lost on me. If the color
+        combinations aren&apos;t made very carefully, the message isn&apos;t
+        conveyed clearly, or isn&apos;t conveyed at all.
       </p>
       <Figure
         src="/writing/alem-das-cores-fry.jpg"
         alt="Futurama still captioned not sure if mistake or doesn’t know the truth because color-blind"
-        caption="Eu, sempre que vejo algo baseado somente em cores. “Não tenho certeza se erro ou não sabe a verdade, porque daltônico”"
+        caption="Me, whenever I see something based only on color. “Not sure if mistake or doesn’t know the truth, because colorblind”"
       />
-      <h2>Como ver sem as cores</h2>
+      <h2>How to see without the colors</h2>
       <p>
-        Quando queremos consumir conteúdo ou fazer uso de uma ferramenta nós
-        daltônicos precisamos de algo natural e não intrusivo que auxilie o uso
-        das cores, como símbolos e padrões. Se isso não for possível, é
-        necessário utilizar cores com contrastes diferentes. Para ilustrar o que
-        quero dizer, temos o excelente trabalho do{' '}
-        <Ext href="http://www.trello.com">Trello</Ext>, ferramenta de
-        organização de tarefas, que possui modo daltônico e exibe, entre outras
-        coisas, padrões auxiliando as cores das labels.
+        When we want to take in some content or use a tool, we colorblind people
+        need something natural and unobtrusive that helps with color, like
+        symbols and patterns. When that isn&apos;t possible, the colors need
+        different contrasts. To illustrate what I mean, there&apos;s the
+        excellent work of <Ext href="http://www.trello.com">Trello</Ext>, a
+        task-organization tool that has a colorblind mode and shows, among other
+        things, patterns backing up the label colors.
       </p>
       <Figure
         src="/writing/alem-das-cores-trello.png"
         alt="Trello labels as solid colors, and the same labels with patterns in color blind friendly mode"
-        caption="Solução do Trello para tornar as labels acessíveis a daltonicos"
+        caption="Trello’s solution for making labels accessible to colorblind people"
       />
       <p>
-        Outro exemplo magnífico é{' '}
-        <Ext href="http://weplaydots.com/twodots.html">Two Dots</Ext>, um jogo
-        focado em fazer conexões com pontos de mesma cor que também tem um modo
-        daltônico. Sou fã incondicional, especialmente por seu esmero com Design
-        e Acessibilidade.
+        Another magnificent example is{' '}
+        <Ext href="http://weplaydots.com/twodots.html">Two Dots</Ext>, a game
+        about connecting dots of the same color that also has a colorblind mode.
+        I&apos;m an unconditional fan, especially for its care with design and
+        accessibility.
       </p>
       <Figure
         src="/writing/alem-das-cores-two-dots.png"
         alt="Two Dots board in color, and the same board with symbols added for color blind mode"
-        caption="O Two Dots auxilia a identificaçao dos pontos com simbolos"
+        caption="Two Dots helps tell the dots apart with symbols"
       />
-      <h2>Bom, mas porque isso tudo importa?</h2>
+      <h2>Okay, but why does all this matter?</h2>
       <p>
-        Porque quero fazer do mundo um lugar mais acessível e fazer as pessoas
-        conhecerem mais sobre esse assunto é um ótimo início. Mesmo que pessoas
-        com daltonismo e outros tipos de limitação representem uma pequena
-        parcela da população, é fundamental pensar em acessibilidade como forma
-        de inclusão e, porque não, vantagem competitiva. Se tivermos essa
-        concepção em todos os nossos projetos, será algo natural e não aquela
-        obrigação de cumprir tabela. Faremos mais coisas em que todos possam
-        usufruir igualmente, resultando numa experiência de usuário muito
-        melhor.
+        Because I want to make the world a more accessible place, and getting
+        people to know more about this subject is a great start. Even if people
+        with color blindness and other kinds of limitation are a small share of
+        the population, it&apos;s essential to think of accessibility as a form
+        of inclusion and, why not, a competitive advantage. If we carry that
+        idea into all of our projects, it becomes something natural, not an
+        obligation to tick a box. We&apos;ll make more things everyone can enjoy
+        equally, and the user experience will be much better.
       </p>
       <p>
-        Eu compartilharei mais sobre minhas experiências como daltônico e outros
-        assuntos relacionados a Design e Acessibilidade{' '}
-        <Ext href="http://medium.com/além-das-cores">aqui</Ext>. Quer entrar em
-        contato? Fale no{' '}
-        <Ext href="http://facebook.com/nandoacoelho">Feice</Ext> ou mande um{' '}
-        <Ext href="http://twitter.com/nandoacoelho">tuíte</Ext>!
+        I&apos;ll share more about my experiences as a colorblind person, and
+        other subjects related to design and accessibility,{' '}
+        <Ext href="http://medium.com/além-das-cores">here</Ext>. Want to get in
+        touch? Find me on{' '}
+        <Ext href="http://facebook.com/nandoacoelho">Facebook</Ext> or send a{' '}
+        <Ext href="http://twitter.com/nandoacoelho">tweet</Ext>!
       </p>
     </div>
   )
