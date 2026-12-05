@@ -3,6 +3,7 @@
 @import './components/header.css';
 @import './components/experience.css';
 @import './components/footer.css';
+@import './components/resume.css';
 
 @theme {
   --font-serif:
