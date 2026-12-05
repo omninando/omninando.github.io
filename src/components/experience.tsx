@@ -1,96 +1,115 @@
-import React from 'react'
-import useIntersectionObserver from '../helpers/intersection'
+import React, { useCallback, useState } from 'react'
+import { companyLogos } from '../helpers/company-logos'
+import { useFollowLens } from '../helpers/use-follow-lens'
+import { StackSection } from './stack-section'
+import { WorkRow } from './work-row'
 
-interface Experience {
-  role: string
-  company: string
-  yearsWorked: string
-  link: string
+interface Role {
+  id: string
+  years: string
+  name: string
+  focus: string
 }
 
-const experiences: Experience[] = [
-  {
-    role: 'Design Systems Engineer',
-    company: 'Legora',
-    link: 'https://www.legora.com',
-    yearsWorked: '2025 — Present',
-  },
-  {
-    role: 'Senior Frontend Engineer',
-    company: 'Typeform',
-    link: 'https://www.typeform.com',
-    yearsWorked: '2022 — 2025',
-  },
-  {
-    role: 'Software Engineer - Javascript',
-    company: 'Klarna',
-    link: 'https://www.klarna.com',
-    yearsWorked: '2020 — 2022',
-  },
-  {
-    role: 'Frontend Developer',
-    company: 'VTEX',
-    link: 'https://www.vtex.com',
-    yearsWorked: '2017 — 2020',
-  },
-  {
-    role: 'Web Engineer',
-    company: 'Huge inc.',
-    link: 'https://www.hugeinc.com',
-    yearsWorked: '2015 — 2017',
-  },
+const roles: Role[] = [
+  { id: 'legora', years: '’25–', name: 'Legora', focus: 'Design systems' },
+  { id: 'typeform', years: '’22–25', name: 'Typeform', focus: 'Design systems' },
+  { id: 'klarna', years: '’20–22', name: 'Klarna', focus: 'Klarna app' },
+  { id: 'vtex', years: '’17–20', name: 'VTEX', focus: 'Checkout' },
+  { id: 'huge', years: '’15–17', name: 'Huge', focus: 'Web' },
+  { id: 'dclick', years: '’15', name: 'DClick', focus: 'Web' },
 ]
 
-const ExperienceList: React.FC = () => {
-  const observerCallback: IntersectionObserverCallback = (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('animate')
-      }
-    })
-  }
+function finePointer() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
 
-  useIntersectionObserver(observerCallback, { threshold: 0.5 }, '.slide-up')
+const ExperienceList: React.FC = () => {
+  const [hoverId, setHoverId] = useState<string | null>(null)
+
+  const previewRole = hoverId
+    ? roles.find((role) => role.id === hoverId)
+    : null
+  const previewSrc = previewRole ? companyLogos[previewRole.id] : undefined
+  const lensOpen = Boolean(previewSrc)
+  const { style, moveTo } = useFollowLens(lensOpen)
+
+  const openPreview = useCallback(
+    (id: string, clientX: number, clientY: number) => {
+      const entering = hoverId === null
+      setHoverId(id)
+      moveTo(clientX, clientY, entering)
+    },
+    [hoverId, moveTo]
+  )
+
+  const closePreview = useCallback(() => {
+    setHoverId(null)
+  }, [])
 
   return (
-    <section className="experience-list-wrapper w-full flex justify-center align-center p-4 pb-20 md:p-0 md:pt-35">
-      <div className="experience-list w-full md:max-w-[90%]">
-        <h2 className="title uppercase font-medium font-sans text-xl pb-5">
-          Experience
-        </h2>
-        <ul className="list">
-          {experiences.map((experience, index) => (
-            <li
-              key={index}
-              className="item flex flex-col py-6 gap-2 opacity-0 slide-up"
-            >
-              <h3 className="role font-light font-serif italic text-3xl md:text-5xl">
-                {experience.role}
-              </h3>
-              <div className="flex gap-2 ">
-                <a
-                  href={experience.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="company font-normal text-xl"
-                >
-                  {experience.company}
-                </a>
-                |
-                <p className="years font-normal text-xl">
-                  {experience.yearsWorked}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="experience-list w-full flex justify-end py-4 opacity-0 slide-up">
-          <a href="/resume" className="button border rounded-xl px-4 py-2">
-            View Full Resumé
-          </a>
-        </div>
-      </div>
-    </section>
+    <StackSection id="work-label" title="Work">
+      <ul
+        className="work-list"
+        onPointerMove={(event) => {
+          if (event.pointerType === 'touch' || !hoverId || !finePointer()) return
+          moveTo(event.clientX, event.clientY, false)
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'touch') closePreview()
+        }}
+      >
+        {roles.map((role) => (
+          <li key={role.id}>
+            <WorkRow
+              years={role.years}
+              name={role.name}
+              focus={role.focus}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'touch' || !finePointer()) return
+                openPreview(role.id, event.clientX, event.clientY)
+              }}
+              onFocus={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect()
+                openPreview(
+                  role.id,
+                  rect.left + rect.width * 0.4,
+                  rect.top + rect.height / 2
+                )
+              }}
+              onBlur={() => {
+                if (hoverId === role.id) closePreview()
+              }}
+            />
+          </li>
+        ))}
+
+        {previewSrc ? (
+          <div
+            className={[
+              'work-preview',
+              style.ready ? 'work-preview-open' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${style.x}px, ${style.y}px, 0) rotate(${style.rotate}deg)`,
+            }}
+          >
+            <img
+              key={previewRole?.id}
+              className="work-preview-icon"
+              src={previewSrc}
+              alt=""
+              width={64}
+              height={64}
+              decoding="async"
+            />
+          </div>
+        ) : null}
+      </ul>
+    </StackSection>
   )
 }
 

@@ -1,0 +1,78 @@
+/* Benji-style stacked sections: muted side label + content column. */
+.stack {
+  padding-top: 2.5rem;
+}
+
+.stack-section {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+
+.stack-section + .stack-section {
+  padding-top: 1.5rem;
+}
+
+.stack-label {
+  margin: 0;
+  padding-top: 0.1875rem;
+  color: var(--title);
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+  letter-spacing: 0;
+}
+
+.stack-body {
+  min-width: 0;
+}
+
+.stack-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
+
+.stack-line a {
+  display: inline-block;
+  padding: 0.1875rem 0;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.stack-name {
+  color: var(--text);
+  font-weight: var(--type-emphasis);
+}
+
+.stack-note {
+  color: var(--title);
+  font-weight: var(--type-regular);
+}
+
+.stack-meta {
+  flex: 0 0 auto;
+  color: var(--title);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-feature-settings: 'onum', 'tnum';
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .stack-section {
+    display: block;
+  }
+
+  .stack-label {
+    margin-bottom: 0.35rem;
+  }
+}

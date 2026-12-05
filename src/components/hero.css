@@ -1,67 +1,55 @@
-.hero {
-  color: var(--color-4);
-  opacity: 0;
+.intro-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 1.25rem;
+}
 
-  &.animate {
-    animation-duration: 0.85s;
-  }
+.name {
+  margin: 0;
+  color: var(--title);
+  font-weight: var(--type-emphasis);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  letter-spacing: 0;
+}
 
-  & .name {
-    color: var(--color-5);
-  }
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-start: auto;
+  color: inherit;
+  cursor: pointer;
+}
 
-  .link {
-    position: relative;
+.theme-toggle:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid var(--ink);
+  outline-offset: -8px;
+}
 
-    & span {
-      display: inline-block;
-      color: var(--color-5);
-      transform: translateY(0);
-      transition: 0.2s;
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      width: 100%;
-      transform: scaleX(0);
-      height: 4px;
-      bottom: 8px;
-      left: 0;
-      background-color: var(--color-3);
-      transition: transform 0.25s ease-out;
-    }
-
-    &:hover::after {
-      transform: scaleX(1);
-      transform-origin: bottom center;
-    }
-
-    &:hover span {
-      color: var(--color-3);
-      transform: translateY(-4px);
-      transition: 0.2s;
-    }
-  }
-
-  .line-wrapper {
-    opacity: 0;
-    transform: translateY(20px);
-    display: block;
-  }
-
-  .line-wrapper.animate-line {
-    animation: lineSlideIn 0.65s cubic-bezier(0.46, 0.03, 0.52, 0.96) forwards;
+@media (hover: hover) {
+  .theme-toggle:hover svg {
+    opacity: 0.65;
   }
 }
 
-@keyframes lineSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle svg {
+    transition: opacity 140ms ease-out;
   }
 }
+
+.bio p {
+  margin: 0 0 1.25rem;
+  font-weight: var(--type-regular);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+

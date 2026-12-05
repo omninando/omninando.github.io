@@ -1,24 +1,147 @@
-.experience-list {
-  color: var(--color-4);
+.work-row {
+  display: grid;
+  grid-template-columns: 4.25rem 1.15rem minmax(0, 1fr) auto;
+  column-gap: 0.35rem;
+  align-items: baseline;
 }
 
-.item {
-  border-bottom: 1px solid var(--color-4);
+.col-year,
+.col-focus {
+  color: var(--title);
 }
 
-.item:first-child {
-  border-top: 2px solid var(--color-4);
+.work-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: visible;
 }
 
-.button {
-  cursor: pointer;
-  color: var(--color-1);
-  background: conic-gradient(var(--color-5) 0 0) top/100% 100% no-repeat;
-  transition: 0.2s;
+.work-row {
+  position: relative;
+  width: calc(100% + var(--bleed) * 2);
+  margin-inline: calc(var(--bleed) * -1);
+  padding: 0.42rem var(--bleed);
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: default;
 }
 
-.button:hover {
-  color: var(--color-5);
-  background-size: 100% 0%;
-  transition: 0.2s;
+.work-row:focus-visible {
+  outline: none;
+}
+
+/* Keep the hovered/focused row clear; quiet everything else. */
+@media (hover: hover) and (pointer: fine) {
+  .work-list:has(.work-row:hover) .work-row:not(:hover),
+  .work-list:has(.work-row:focus-visible) .work-row:not(:focus-visible) {
+    opacity: 0.34;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-list .work-row {
+    transition: opacity 160ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
+}
+
+.col-year {
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  font-feature-settings: 'onum';
+}
+
+.slash {
+  align-self: center;
+}
+
+.col-name {
+  position: relative;
+  font-weight: var(--type-emphasis);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  letter-spacing: 0;
+}
+
+.col-focus {
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Cursor-follow company preview — soft gray plate, ash-style lens. */
+.work-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  padding: 0.85rem;
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--paper) 82%, var(--ink) 18%);
+  box-shadow: var(--shadow-box-small);
+  opacity: 0;
+  transform-origin: 0% center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.work-preview-open {
+  opacity: 1;
+}
+
+.work-preview-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 28%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-preview {
+    transition: opacity 200ms ease-out;
+  }
+
+  .work-preview-icon {
+    animation: work-preview-in 200ms ease-out;
+  }
+}
+
+@keyframes work-preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .work-preview {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .work-row {
+    grid-template-columns: 3.6rem 1rem minmax(0, 1fr);
+  }
+
+  .col-focus {
+    display: none;
+  }
 }
