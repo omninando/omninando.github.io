@@ -42,87 +42,6 @@
   outline: none;
 }
 
-/* Nested products with benji-style L corner marker.
-   On fine pointers: reveal only while the row is hovered or keyboard-focused.
-   No sticky click / double-click expand. */
-.work-made {
-  margin: 0;
-  padding: 0;
-}
-
-.work-made-inner {
-  margin: 0;
-  padding: 0 0 0 1rem;
-  list-style: none;
-}
-
-.work-made-inner li {
-  position: relative;
-}
-
-.work-made-inner li::before {
-  content: '';
-  position: absolute;
-  top: 0.25rem;
-  left: calc(1px - 0.625rem);
-  width: 0.375rem;
-  height: 0.625rem;
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
-  border-width: 0 0 1px 1px;
-}
-
-.work-made-line {
-  justify-content: flex-start;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  /*
-    Match Leya Disclosure / AnimatedCollapsiblePanel motion:
-    height spring (--duration-ds-short + --ease-ds-spring-normal, bounce 0)
-    and opacity fade (--duration-ds-fast + --ease-ds-ease-out).
-  */
-  .work-made {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      grid-template-rows var(--duration-ds-short) var(--ease-ds-spring-normal),
-      opacity var(--duration-ds-fast) var(--ease-ds-ease-out),
-      visibility 0s linear var(--duration-ds-short);
-  }
-
-  .work-made-inner {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .work-row:hover .work-made,
-  .work-row:focus-visible .work-made {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      grid-template-rows var(--duration-ds-short) var(--ease-ds-spring-normal),
-      opacity var(--duration-ds-fast) var(--ease-ds-ease-out),
-      visibility 0s;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .work-made {
-    transition: none;
-  }
-
-  .work-row:hover .work-made,
-  .work-row:focus-visible .work-made {
-    transition: none;
-  }
-}
-
 @media (max-width: 560px) {
   .work-row-line {
     position: relative;
@@ -145,9 +64,5 @@
 
   .work-row-line .stack-note::first-letter {
     text-transform: uppercase;
-  }
-
-  .work-made-inner li::before {
-    top: 0.375rem;
   }
 }
