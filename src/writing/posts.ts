@@ -22,14 +22,14 @@ export const posts: WritingPost[] = [
   },
   {
     slug: 'alem-das-cores',
-    title: 'Além das Cores',
+    title: 'Beyond the Colors',
     date: '2015-06-27',
     dateLabel: 'June 2015',
-    publication: 'Além das Cores',
-    dek: 'Uma perspectiva um tanto diferente do mundo',
+    publication: 'Beyond the Colors',
+    dek: 'A somewhat different perspective on the world',
     originalUrl:
       'https://medium.com/alem-das-cores/al%C3%A9m-das-cores-40b371520df7',
-    lang: 'pt',
+    lang: 'en',
   },
 ]
 
