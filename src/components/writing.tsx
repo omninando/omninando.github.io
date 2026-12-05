@@ -15,7 +15,6 @@ function WritingItems() {
               {post.dateLabel}
             </time>
           </div>
-          <p className="writing-excerpt">{post.excerpt}</p>
         </li>
       ))}
     </ul>
