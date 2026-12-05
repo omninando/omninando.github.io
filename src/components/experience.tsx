@@ -46,13 +46,6 @@ const roles: Role[] = [
     dates: '2015 – 2017',
     href: 'https://www.hugeinc.com',
   },
-  {
-    id: 'dclick',
-    company: 'DClick',
-    role: 'Front End Developer',
-    dates: '2015',
-    href: 'http://dclick.com.br',
-  },
 ]
 
 const ExperienceList: React.FC = () => {

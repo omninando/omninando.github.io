@@ -25,7 +25,7 @@ const links = [
   {
     name: 'Résumé',
     note: 'site',
-    href: '/resume',
+    href: '/resume/',
   },
 ]
 

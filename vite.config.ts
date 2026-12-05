@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
@@ -41,6 +41,27 @@ function githubPagesFallback(): Plugin {
         copyFileSync(indexPath, resolve(dir, 'index.html'))
       }
       copyFileSync(indexPath, resolve('dist/404.html'))
+
+      // GitHub Pages serves resume/index.html at /resume/, but /resume (no
+      // trailing slash) can 404 after a project Pages site at that path was
+      // removed. Emit resume.html so /resume redirects to the styled page.
+      writeFileSync(
+        resolve('dist/resume.html'),
+        `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0;url=/resume/" />
+    <link rel="canonical" href="https://omninando.com/resume/" />
+    <title>Fernando Coelho — Resume</title>
+    <script>location.replace('/resume/' + location.search + location.hash)</script>
+  </head>
+  <body>
+    <p><a href="/resume/">Continue to resume</a></p>
+  </body>
+</html>
+`
+      )
     },
   }
 }
