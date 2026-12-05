@@ -60,6 +60,31 @@
   transition: none;
 }
 
+/* Keep the active/hovered row clear; quiet everything else. */
+@media (hover: hover) and (pointer: fine) {
+  .work-list:has(.work-row:hover) .work-row:not(:hover):not([aria-expanded='true']),
+  .work-list:has(.work-row:focus-visible)
+    .work-row:not(:focus-visible):not([aria-expanded='true']) {
+    opacity: 0.34;
+  }
+}
+
+.work-has-active .work-list .work-row:not([aria-expanded='true']) {
+  opacity: 0.34;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-has-active .work-list .work-row:not([aria-expanded='true']):hover {
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-list .work-row {
+    transition: opacity 160ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
+}
+
 .col-year {
   font-size: var(--type-body);
   line-height: var(--type-line);
@@ -71,11 +96,18 @@
   align-self: center;
 }
 
+.col-work {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
+
 .col-name {
   position: relative;
   font-weight: var(--type-emphasis);
-  font-size: var(--type-body);
-  line-height: var(--type-line);
   letter-spacing: 0;
 }
 
@@ -83,6 +115,44 @@
   font-size: var(--type-body);
   font-weight: var(--type-regular);
   line-height: var(--type-line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.col-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  border-radius: 28%;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.col-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Logo sits beside the name on hover/focus only — never owns the expanded row. */
+.work-row:hover:not([aria-expanded='true']) .col-logo,
+.work-row:focus-visible:not([aria-expanded='true']) .col-logo {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .col-logo {
+    transition:
+      opacity 160ms cubic-bezier(0.5, 0, 0.2, 1),
+      transform 160ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
 }
 
 .detail {
@@ -151,9 +221,23 @@
   margin: 1.1rem 0 0;
 }
 
-.detail-links a {
+/* Quiet secondary links — no marker, so they don't fight the selected row. */
+.detail-link {
+  color: var(--title);
   font-size: var(--type-body);
   line-height: var(--type-line);
+  text-decoration: none;
+}
+
+.detail-link:hover,
+.detail-link:focus-visible {
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .detail-link {
+    transition: color 180ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
 }
 
 @media (max-width: 640px) {

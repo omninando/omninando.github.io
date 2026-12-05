@@ -14,6 +14,7 @@ type WorkRowFields = {
   years: string
   name: string
   focus: string
+  logoSrc?: string
 }
 
 const Slash = () => (
@@ -39,6 +40,7 @@ function WorkRowLabel({
   years,
   name,
   focus,
+  logoSrc,
   nameRef,
 }: WorkRowFields & {
   nameRef: RefObject<HTMLSpanElement | null>
@@ -47,8 +49,15 @@ function WorkRowLabel({
     <>
       <span className="col-year">{years}</span>
       <Slash />
-      <span className="col-name" ref={nameRef}>
-        {name}
+      <span className="col-work">
+        <span className="col-name" ref={nameRef}>
+          {name}
+        </span>
+        {logoSrc ? (
+          <span className="col-logo" aria-hidden="true">
+            <img src={logoSrc} alt="" width={32} height={32} decoding="async" />
+          </span>
+        ) : null}
       </span>
       <span className="col-focus">{focus}</span>
     </>
@@ -111,6 +120,7 @@ export function WorkRowButton({
   years,
   name,
   focus,
+  logoSrc,
   expanded = false,
   onPointerEnter,
   onPointerLeave,
@@ -140,6 +150,7 @@ export function WorkRowButton({
         years={years}
         name={name}
         focus={focus}
+        logoSrc={logoSrc}
         nameRef={marker.nameRef}
       />
     </button>
@@ -153,6 +164,7 @@ export function WorkRowLink({
   years,
   name,
   focus,
+  logoSrc,
   onPointerEnter,
   onPointerLeave,
   onFocus,
@@ -179,6 +191,7 @@ export function WorkRowLink({
         years={years}
         name={name}
         focus={focus}
+        logoSrc={logoSrc}
         nameRef={marker.nameRef}
       />
     </a>

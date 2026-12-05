@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
+import { companyLogos } from '../helpers/company-logos'
 import { staggerEntrance } from '../helpers/stagger-entrance'
-import MarkerLink from './marker-link'
 import { WorkRowButton, WorkRowLink } from './work-row'
 
 interface Writing {
@@ -135,7 +135,10 @@ const ExperienceList: React.FC = () => {
   const [active, setActive] = useState<Role | null>(null)
 
   return (
-    <section className="work" aria-labelledby="work-label">
+    <section
+      className={['work', active ? 'work-has-active' : ''].filter(Boolean).join(' ')}
+      aria-labelledby="work-label"
+    >
       <h2 id="work-label" className="sr-only">
         Work
       </h2>
@@ -146,28 +149,33 @@ const ExperienceList: React.FC = () => {
         <span className="col-focus">Focus</span>
       </div>
       <ul className="work-list" data-enter>
-        {roles.map((role) => (
-          <li key={role.id}>
-            {'summary' in role ? (
-              <WorkRowButton
-                years={role.years}
-                name={role.name}
-                focus={role.focus}
-                expanded={role === active}
-                onClick={() => setActive(role === active ? null : role)}
-              />
-            ) : (
-              <WorkRowLink
-                years={role.years}
-                name={role.name}
-                focus={role.focus}
-                href={role.href}
-                target="_blank"
-                rel="noreferrer"
-              />
-            )}
-          </li>
-        ))}
+        {roles.map((role) => {
+          const logoSrc = companyLogos[role.id]
+          return (
+            <li key={role.id}>
+              {'summary' in role ? (
+                <WorkRowButton
+                  years={role.years}
+                  name={role.name}
+                  focus={role.focus}
+                  logoSrc={logoSrc}
+                  expanded={role === active}
+                  onClick={() => setActive(role === active ? null : role)}
+                />
+              ) : (
+                <WorkRowLink
+                  years={role.years}
+                  name={role.name}
+                  focus={role.focus}
+                  logoSrc={logoSrc}
+                  href={role.href}
+                  target="_blank"
+                  rel="noreferrer"
+                />
+              )}
+            </li>
+          )
+        })}
       </ul>
 
       {active && (
@@ -200,18 +208,24 @@ const ExperienceList: React.FC = () => {
           </ul>
           <p className="detail-links" data-enter>
             {active.href && active.site && (
-              <MarkerLink href={active.href} target="_blank" rel="noreferrer">
+              <a
+                className="detail-link"
+                href={active.href}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {active.site}
-              </MarkerLink>
+              </a>
             )}
             {active.writing && (
-              <MarkerLink
+              <a
+                className="detail-link"
                 href={active.writing.href}
                 target="_blank"
                 rel="noreferrer"
               >
                 {active.writing.label}
-              </MarkerLink>
+              </a>
             )}
           </p>
         </article>
