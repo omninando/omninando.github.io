@@ -1,9 +1,8 @@
 import {
-  useEffect,
   useRef,
-  type ButtonHTMLAttributes,
-  type FocusEvent,
-  type PointerEvent,
+  type FocusEventHandler,
+  type HTMLAttributes,
+  type PointerEventHandler,
   type RefObject,
 } from 'react'
 import { playHoverSound } from '../helpers/hover-sound'
@@ -13,7 +12,6 @@ type WorkRowFields = {
   years: string
   name: string
   focus: string
-  logoSrc?: string
 }
 
 const Slash = () => (
@@ -40,7 +38,7 @@ function WorkRowLabel({
   name,
   focus,
   nameRef,
-}: Omit<WorkRowFields, 'logoSrc'> & {
+}: WorkRowFields & {
   nameRef: RefObject<HTMLSpanElement | null>
 }) {
   return (
@@ -55,15 +53,10 @@ function WorkRowLabel({
   )
 }
 
-function useWorkRowMarker(expanded: boolean) {
-  const rowRef = useRef<HTMLElement>(null)
+function useWorkRowMarker() {
+  const rowRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLSpanElement>(null)
   const { showActive, showResting } = useMarkerHighlight(nameRef, rowRef)
-
-  useEffect(() => {
-    if (expanded) showActive()
-    else showResting(rowRef.current)
-  }, [expanded, showActive, showResting])
 
   const finePointer = () =>
     window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -72,63 +65,58 @@ function useWorkRowMarker(expanded: boolean) {
     rowRef,
     nameRef,
     handlePointerEnter: (
-      event: PointerEvent<HTMLElement>,
-      onPointerEnter?: (event: PointerEvent<HTMLElement>) => void
+      event: Parameters<PointerEventHandler<HTMLDivElement>>[0],
+      onPointerEnter?: PointerEventHandler<HTMLDivElement>
     ) => {
       playHoverSound()
       if (finePointer()) showActive()
       onPointerEnter?.(event)
     },
     handlePointerLeave: (
-      event: PointerEvent<HTMLElement>,
-      onPointerLeave?: (event: PointerEvent<HTMLElement>) => void
+      event: Parameters<PointerEventHandler<HTMLDivElement>>[0],
+      onPointerLeave?: PointerEventHandler<HTMLDivElement>
     ) => {
-      if (!expanded) showResting(rowRef.current)
+      showResting(rowRef.current)
       onPointerLeave?.(event)
     },
     handleFocus: (
-      event: FocusEvent<HTMLElement>,
-      onFocus?: (event: FocusEvent<HTMLElement>) => void
+      event: Parameters<FocusEventHandler<HTMLDivElement>>[0],
+      onFocus?: FocusEventHandler<HTMLDivElement>
     ) => {
       showActive()
       onFocus?.(event)
     },
     handleBlur: (
-      event: FocusEvent<HTMLElement>,
-      onBlur?: (event: FocusEvent<HTMLElement>) => void
+      event: Parameters<FocusEventHandler<HTMLDivElement>>[0],
+      onBlur?: FocusEventHandler<HTMLDivElement>
     ) => {
-      if (!expanded) showResting(rowRef.current)
+      showResting(rowRef.current)
       onBlur?.(event)
     },
   }
 }
 
-type WorkRowButtonProps = WorkRowFields &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'className'> & {
-    expanded?: boolean
-  }
+type WorkRowProps = WorkRowFields &
+  Omit<HTMLAttributes<HTMLDivElement>, 'className'>
 
-export function WorkRowButton({
+export function WorkRow({
   years,
   name,
   focus,
-  logoSrc,
-  expanded = false,
   onPointerEnter,
   onPointerLeave,
   onFocus,
   onBlur,
   ...props
-}: WorkRowButtonProps) {
-  const marker = useWorkRowMarker(expanded)
+}: WorkRowProps) {
+  const marker = useWorkRowMarker()
 
   return (
-    <button
+    <div
       {...props}
-      ref={marker.rowRef as RefObject<HTMLButtonElement>}
-      type="button"
+      ref={marker.rowRef}
       className="work-row"
-      aria-expanded={expanded}
+      tabIndex={0}
       onPointerEnter={(event) =>
         marker.handlePointerEnter(event, onPointerEnter)
       }
@@ -144,13 +132,6 @@ export function WorkRowButton({
         focus={focus}
         nameRef={marker.nameRef}
       />
-      {logoSrc ? (
-        <span className="work-preview" aria-hidden="true">
-          <span className="work-preview-icon">
-            <img src={logoSrc} alt="" width={64} height={64} decoding="async" />
-          </span>
-        </span>
-      ) : null}
-    </button>
+    </div>
   )
 }

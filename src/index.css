@@ -27,6 +27,26 @@
   --type-line: 1.42857;
   --type-regular: 350;
   --type-emphasis: 600;
+  /* Leya / Legora DS elevation (shadow-box-*) */
+  --color-ds-overlay-white-opaque: rgb(255 255 255 / 0.84);
+  --color-ds-overlay-white-ultra-thick: rgb(255 255 255 / 0.64);
+  --color-ds-overlay-white-ultra-thin: rgb(255 255 255 / 0.12);
+  --color-ds-overlay-white-subtle: rgb(255 255 255 / 0.08);
+  --color-ds-overlay-black-thin: rgb(40 40 40 / 0.16);
+  --color-ds-overlay-black-ultra-thin: rgb(40 40 40 / 0.12);
+  --color-ds-overlay-black-subtle: rgb(40 40 40 / 0.06);
+  --color-ds-box-effects-box-shadow-highlight: var(
+    --color-ds-overlay-white-opaque
+  );
+  --color-ds-box-effects-box-shadow-outline: var(
+    --color-ds-overlay-white-ultra-thick
+  );
+  --shadow-box-small:
+    inset 0.25px 1px 0px 0px var(--color-ds-box-effects-box-shadow-highlight),
+    inset 0px 0px 0px 0.66px var(--color-ds-box-effects-box-shadow-outline),
+    0px 0px 1px 0px var(--color-ds-overlay-black-thin),
+    0px 1px 2px 0px var(--color-ds-overlay-black-ultra-thin),
+    0px 2px 8px 0px var(--color-ds-overlay-black-subtle);
   font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
   font-weight: var(--type-regular);
   color: var(--text);
@@ -42,6 +62,12 @@
     --inverse-title: var(--title-on-light);
     --text: var(--text-on-dark);
     --inverse-text: var(--text-on-light);
+    --color-ds-box-effects-box-shadow-highlight: var(
+      --color-ds-overlay-white-ultra-thin
+    );
+    --color-ds-box-effects-box-shadow-outline: var(
+      --color-ds-overlay-white-subtle
+    );
   }
 }
 
@@ -53,6 +79,12 @@
   --inverse-title: var(--title-on-light);
   --text: var(--text-on-dark);
   --inverse-text: var(--text-on-light);
+  --color-ds-box-effects-box-shadow-highlight: var(
+    --color-ds-overlay-white-ultra-thin
+  );
+  --color-ds-box-effects-box-shadow-outline: var(
+    --color-ds-overlay-white-subtle
+  );
 }
 
 :focus-visible {
