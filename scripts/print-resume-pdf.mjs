@@ -90,7 +90,7 @@ try {
   await send('Page.navigate', { url })
   await send('Runtime.evaluate', {
     expression:
-      "document.fonts.ready.then(() => Promise.all([document.fonts.load('300 22pt Fraunces'), document.fonts.load('400 11pt Roboto')]))",
+      "document.fonts.ready.then(() => Promise.all([document.fonts.load('400 11pt Space Mono'), document.fonts.load('700 11pt Space Mono')]))",
     awaitPromise: true,
   })
   const printed = await send('Page.printToPDF', {

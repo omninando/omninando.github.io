@@ -1,4 +1,4 @@
-/* Resume page — same type, stack, and tokens as the homepage. */
+/* Resume page — Space Mono for screen and print/PDF. */
 .resume-page {
   width: min(38rem, calc(100% - 2.5rem));
   margin-inline: auto;
@@ -6,6 +6,16 @@
   min-height: 100vh;
   color: var(--text);
   background-color: var(--paper);
+  font-family: 'Space Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo,
+    Consolas, monospace;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.resume-page .resume-name,
+.resume-page .stack-name,
+.resume-page .resume-action {
+  font-weight: 700;
 }
 
 @media (min-width: 768px) {
@@ -154,6 +164,8 @@
     page: resume;
     color: #111 !important;
     background: #fff !important;
+    font-family: 'Space Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo,
+      Consolas, monospace !important;
   }
 
   .no-print,

@@ -54,6 +54,7 @@
   font-weight: var(--type-emphasis);
 }
 
+.stack-comma,
 .stack-note {
   color: var(--title);
   font-weight: var(--type-regular);

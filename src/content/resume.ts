@@ -61,7 +61,7 @@ export const resume = {
   ],
   experience: [
     {
-      role: 'Design Systems Engineer',
+      role: 'Senior Design Systems Engineer',
       company: 'Legora',
       href: 'https://www.legora.com/',
       dates: 'October 2025 - Present',
