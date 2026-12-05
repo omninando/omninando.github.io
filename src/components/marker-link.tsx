@@ -18,6 +18,15 @@ type MarkerLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children: ReactNode
 }
 
+function ensureOverlayOnTop() {
+  const overlay = document.querySelector<HTMLElement>(
+    '[data-highlighters-overlay]'
+  )
+  if (overlay) {
+    overlay.style.zIndex = '2'
+  }
+}
+
 const MarkerLink = ({
   children,
   className,
@@ -38,56 +47,74 @@ const MarkerLink = ({
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
 
-    const paint = () => {
-      if (!mark) return
-      const focused = node.matches(':focus-visible')
-      mark.update(focused ? linkFocusOptions() : linkMarkOptions())
+    const options = () =>
+      node.matches(':focus-visible') ? linkFocusOptions() : linkMarkOptions()
+
+    const remount = () => {
+      if (cancelled || !ref.current) return
+      mark?.remove()
+      mark = highlight(ref.current, options())
       mark.show()
+      markRef.current = mark
+      ensureOverlayOnTop()
     }
 
     const start = async () => {
       if (document.fonts?.ready) {
         await document.fonts.ready
       }
+      if (cancelled) return
+
+      // Visible immediately (may be slightly offset during entrance).
+      remount()
+
       await waitForEntrance(node)
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
       })
-      if (cancelled || !ref.current) return
+      if (cancelled) return
 
-      mark = highlight(ref.current, linkMarkOptions())
-      mark.show()
-      markRef.current = mark
-
-      observer = new MutationObserver(paint)
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-      })
-      media = window.matchMedia('(prefers-color-scheme: dark)')
-      media.addEventListener('change', paint)
+      // Fresh geometry after translateY settles.
+      remount()
     }
+
+    const onTheme = () => remount()
+    observer = new MutationObserver(onTheme)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+    media = window.matchMedia('(prefers-color-scheme: dark)')
+    media.addEventListener('change', onTheme)
 
     void start()
 
     return () => {
       cancelled = true
       observer?.disconnect()
-      media?.removeEventListener('change', paint)
+      media?.removeEventListener('change', onTheme)
       mark?.remove()
       markRef.current = null
     }
   }, [])
 
   const handleFocus = (event: FocusEvent<HTMLAnchorElement>) => {
-    markRef.current?.update(linkFocusOptions())
-    markRef.current?.show()
+    if (!ref.current) return
+    markRef.current?.remove()
+    const mark = highlight(ref.current, linkFocusOptions())
+    mark.show()
+    markRef.current = mark
+    ensureOverlayOnTop()
     onFocus?.(event)
   }
 
   const handleBlur = (event: FocusEvent<HTMLAnchorElement>) => {
-    markRef.current?.update(linkMarkOptions())
-    markRef.current?.show()
+    if (!ref.current) return
+    markRef.current?.remove()
+    const mark = highlight(ref.current, linkMarkOptions())
+    mark.show()
+    markRef.current = mark
+    ensureOverlayOnTop()
     onBlur?.(event)
   }
 

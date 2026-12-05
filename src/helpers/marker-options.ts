@@ -8,100 +8,69 @@ function isDarkTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-function prefersReducedMotion() {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
-
-const sharedInk = {
-  flow: 0.75,
-  viscosity: 0.4,
-  feathering: 0.55,
-  streakiness: 0.4,
-  dryout: 0.12,
-  startEndBuildup: 0.2,
-  flowFade: 0.45,
-} as const
-
-const sharedEdge = {
-  waviness: 1.4,
-  frequency: 14,
-  roughness: 0.7,
-  cap: 'round' as const,
-  radius: 2.5,
-}
-
-/** Resting link mark: imperfect highlighter underline (anirudh "people" stroke). */
+/** Resting + hover link mark: full highlighter stroke behind the word. */
 export function linkMarkOptions(): HighlightOptions {
   const dark = isDarkTheme()
   return {
-    markType: 'underline',
-    color: dark ? 'rgb(255 255 255 / 42%)' : 'rgb(0 0 0 / 28%)',
-    opacity: 1,
+    markType: 'highlight',
+    color: dark ? '#5a5a5a' : '#c8c8c8',
+    opacity: dark ? 0.9 : 0.85,
     blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
-      width: 15,
-      thickness: 6,
-      angle: 8,
-      overshoot: 2.2,
+      width: 16,
+      thickness: 12,
+      angle: -9,
+      overshoot: 2.5,
       overshootJitter: 1.6,
       angleJitter: 5,
     },
-    ink: { ...sharedInk, feathering: 0.6, streakiness: 0.45 },
-    edge: { ...sharedEdge, waviness: 1.55, roughness: 0.8, frequency: 12 },
-    paper: { absorbency: 0.4 },
-    renderer: 'svg',
-    animation: {
-      draw: !prefersReducedMotion(),
-      duration: 420,
-      easing: 'ease-out',
-      direction: 'left-to-right',
-      stagger: 0,
-      trigger: 'immediate',
+    ink: {
+      flow: 0.82,
+      viscosity: 0.32,
+      feathering: 0.58,
+      streakiness: 0.42,
+      dryout: 0.12,
+      startEndBuildup: 0.24,
+      flowFade: 0.4,
     },
+    edge: {
+      waviness: 1.6,
+      frequency: 12,
+      roughness: 0.85,
+      cap: 'round',
+      radius: 3,
+    },
+    paper: { absorbency: 0.45 },
+    renderer: 'svg',
+    // Instant paint — draw animation was easy to miss / stall.
+    animation: { draw: false },
     seed: 17,
   }
 }
 
-/** Keyboard focus: full highlighter band behind the word. */
+/** Keyboard focus: heavier marker stroke. */
 export function linkFocusOptions(): HighlightOptions {
   const dark = isDarkTheme()
   return {
-    markType: 'highlight',
-    color: dark ? 'rgb(255 255 255 / 34%)' : 'rgb(0 0 0 / 22%)',
+    ...linkMarkOptions(),
+    color: dark ? '#7a7a7a' : '#b0b0b0',
     opacity: 1,
-    blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
-      width: 18,
-      thickness: 12,
-      angle: -10,
-      overshoot: 2.8,
-      overshootJitter: 1.8,
-      angleJitter: 5,
-    },
-    ink: {
-      ...sharedInk,
-      feathering: 0.62,
-      streakiness: 0.48,
+      width: 17,
+      thickness: 13,
+      angle: -11,
+      overshoot: 3,
+      overshootJitter: 2,
+      angleJitter: 6,
     },
     edge: {
-      ...sharedEdge,
-      waviness: 1.55,
-      roughness: 0.82,
-    },
-    paper: { absorbency: 0.45 },
-    renderer: 'svg',
-    animation: {
-      draw: !prefersReducedMotion(),
-      duration: 280,
-      easing: 'ease-out',
-      direction: 'left-to-right',
-      stagger: 0,
-      trigger: 'immediate',
+      waviness: 1.75,
+      frequency: 11,
+      roughness: 0.92,
+      cap: 'round',
+      radius: 3.5,
     },
     seed: 29,
   }
