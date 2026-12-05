@@ -5,6 +5,7 @@ import ExperienceList from './components/experience'
 import Footer from './components/footer'
 import Hero from './components/hero'
 import Resume from './components/resume'
+import SoftwareList from './components/software'
 import WritingList, { WritingIndex } from './components/writing'
 import { WritingMissing, WritingPostPage } from './components/writing-post'
 import { armHoverSound } from './helpers/hover-sound'
@@ -23,6 +24,7 @@ function HomePage() {
         <Hero />
         <div className="stack">
           <ExperienceList />
+          <SoftwareList />
           <WritingList />
           <Elsewhere />
         </div>
