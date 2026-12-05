@@ -31,7 +31,7 @@ const links = [
 
 const Elsewhere = () => {
   return (
-    <StackSection id="elsewhere-label" title="Elsewhere">
+    <StackSection id="elsewhere-label" title="Where to find me">
       <ul className="stack-list">
         {links.map((link) => {
           const external = link.href.startsWith('http')

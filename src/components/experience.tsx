@@ -2,22 +2,79 @@ import React, { useCallback, useState } from 'react'
 import { companyLogos } from '../helpers/company-logos'
 import { useFollowLens } from '../helpers/use-follow-lens'
 import { StackSection } from './stack-section'
-import { WorkRow } from './work-row'
+import { WorkRow, type WorkProduct } from './work-row'
 
 interface Role {
   id: string
-  years: string
-  name: string
-  focus: string
+  company: string
+  role: string
+  dates: string
+  products?: WorkProduct[]
 }
 
 const roles: Role[] = [
-  { id: 'legora', years: '’25–', name: 'Legora', focus: 'Design systems' },
-  { id: 'typeform', years: '’22–25', name: 'Typeform', focus: 'Design systems' },
-  { id: 'klarna', years: '’20–22', name: 'Klarna', focus: 'Klarna app' },
-  { id: 'vtex', years: '’17–20', name: 'VTEX', focus: 'Checkout' },
-  { id: 'huge', years: '’15–17', name: 'Huge', focus: 'Web' },
-  { id: 'dclick', years: '’15', name: 'DClick', focus: 'Web' },
+  {
+    id: 'legora',
+    company: 'Legora',
+    role: 'Design Systems Engineer',
+    dates: '2025 – Present',
+  },
+  {
+    id: 'typeform',
+    company: 'Typeform',
+    role: 'Senior Software Engineer',
+    dates: '2022 – 2025',
+    products: [
+      {
+        name: 'Design System',
+        note: 'component library, tokens, and docs',
+      },
+      {
+        name: 'Experiments',
+        note: 'onboarding and form guidance',
+      },
+    ],
+  },
+  {
+    id: 'klarna',
+    company: 'Klarna',
+    role: 'Software Engineer',
+    dates: '2020 – 2022',
+    products: [
+      {
+        name: 'Klarna app',
+        note: 'in-store QR payments',
+      },
+      {
+        name: 'Hosted Payment Page',
+        note: 'merchant payment integration',
+      },
+    ],
+  },
+  {
+    id: 'vtex',
+    company: 'VTEX',
+    role: 'Front End Engineer',
+    dates: '2017 – 2020',
+    products: [
+      {
+        name: 'Checkout',
+        note: 'store checkout UI',
+      },
+    ],
+  },
+  {
+    id: 'huge',
+    company: 'Huge',
+    role: 'Web Engineer',
+    dates: '2015 – 2017',
+  },
+  {
+    id: 'dclick',
+    company: 'DClick',
+    role: 'Front End Developer',
+    dates: '2015',
+  },
 ]
 
 function finePointer() {
@@ -62,9 +119,10 @@ const ExperienceList: React.FC = () => {
         {roles.map((role) => (
           <li key={role.id}>
             <WorkRow
-              years={role.years}
-              name={role.name}
-              focus={role.focus}
+              company={role.company}
+              role={role.role}
+              dates={role.dates}
+              products={role.products}
               onPointerEnter={(event) => {
                 if (event.pointerType === 'touch' || !finePointer()) return
                 openPreview(role.id, event.clientX, event.clientY)

@@ -8,48 +8,40 @@ import {
 import { playHoverSound } from '../helpers/hover-sound'
 import { useMarkerHighlight } from '../helpers/use-marker-highlight'
 
-type WorkRowFields = {
-  years: string
+export type WorkProduct = {
   name: string
-  focus: string
+  note: string
 }
 
-const Slash = () => (
-  <svg
-    className="slash"
-    width="16"
-    height="16"
-    viewBox="0 0 20 20"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M12.5 5.67 7.5 14.33"
-      stroke="var(--separator)"
-      strokeWidth="var(--hairline)"
-      vectorEffect="non-scaling-stroke"
-      strokeLinecap="round"
-    />
-  </svg>
-)
+type WorkRowFields = {
+  company: string
+  role: string
+  dates: string
+  products?: WorkProduct[]
+}
 
 function WorkRowLabel({
-  years,
-  name,
-  focus,
+  company,
+  role,
+  dates,
   nameRef,
-}: WorkRowFields & {
+}: {
+  company: string
+  role: string
+  dates: string
   nameRef: RefObject<HTMLSpanElement | null>
 }) {
   return (
-    <>
-      <span className="col-year">{years}</span>
-      <Slash />
-      <span className="col-name" ref={nameRef}>
-        {name}
+    <div className="stack-line work-row-line">
+      <span className="work-row-copy">
+        <span className="stack-name" ref={nameRef}>
+          {company}
+        </span>
+        <span className="stack-comma">, </span>
+        <span className="stack-note">{role}</span>
       </span>
-      <span className="col-focus">{focus}</span>
-    </>
+      <span className="stack-meta">{dates}</span>
+    </div>
   )
 }
 
@@ -100,9 +92,10 @@ type WorkRowProps = WorkRowFields &
   Omit<HTMLAttributes<HTMLDivElement>, 'className'>
 
 export function WorkRow({
-  years,
-  name,
-  focus,
+  company,
+  role,
+  dates,
+  products,
   onPointerEnter,
   onPointerLeave,
   onFocus,
@@ -127,11 +120,26 @@ export function WorkRow({
       onBlur={(event) => marker.handleBlur(event, onBlur)}
     >
       <WorkRowLabel
-        years={years}
-        name={name}
-        focus={focus}
+        company={company}
+        role={role}
+        dates={dates}
         nameRef={marker.nameRef}
       />
+      {products && products.length > 0 ? (
+        <ul className="work-made">
+          {products.map((product) => (
+            <li key={product.name}>
+              <div className="stack-line work-made-line">
+                <span>
+                  <span className="stack-name">{product.name}</span>
+                  <span className="stack-comma">, </span>
+                  <span className="stack-note">{product.note}</span>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
