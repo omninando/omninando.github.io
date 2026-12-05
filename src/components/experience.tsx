@@ -85,12 +85,7 @@ const ExperienceList: React.FC = () => {
           ))}
         </ul>
         <div className="experience-list w-full flex justify-end py-4 opacity-0 slide-up">
-          <a
-            href="https://www.linkedin.com/in/nandocoelho"
-            target="_blank"
-            rel="noreferrer"
-            className="button border rounded-xl px-4 py-2"
-          >
+          <a href="/resume" className="button border rounded-xl px-4 py-2">
             View Full Resumé
           </a>
         </div>
