@@ -1,26 +1,21 @@
 .footer {
-  margin-top: 3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
   font-size: var(--type-body);
   font-weight: var(--type-regular);
   line-height: var(--type-line);
-}
-
-.footer-content {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1.5rem;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-top: 1.15rem;
+  color: var(--title);
 }
 
 .footer p {
   margin: 0;
 }
 
-.social-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
+.footer-home {
+  color: var(--text);
 }
-

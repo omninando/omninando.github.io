@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { companyLogos } from '../helpers/company-logos'
 import { useFollowLens } from '../helpers/use-follow-lens'
+import { StackSection } from './stack-section'
 import { WorkRow } from './work-row'
 
 interface Role {
@@ -47,19 +48,9 @@ const ExperienceList: React.FC = () => {
   }, [])
 
   return (
-    <section className="work" aria-labelledby="work-label">
-      <h2 id="work-label" className="sr-only">
-        Work
-      </h2>
-      <div className="work-head" aria-hidden="true" data-enter>
-        <span className="col-year">Year</span>
-        <span />
-        <span>Work</span>
-        <span className="col-focus">Focus</span>
-      </div>
+    <StackSection id="work-label" title="Work">
       <ul
         className="work-list"
-        data-enter
         onPointerMove={(event) => {
           if (event.pointerType === 'touch' || !hoverId || !finePointer()) return
           moveTo(event.clientX, event.clientY, false)
@@ -118,7 +109,7 @@ const ExperienceList: React.FC = () => {
           </div>
         ) : null}
       </ul>
-    </section>
+    </StackSection>
   )
 }
 

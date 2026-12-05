@@ -43,35 +43,7 @@ const Hero: React.FC = () => {
           </MarkerLink>
           .
         </p>
-        <p className="reach" data-enter>
-          Reach me at{' '}
-          <MarkerLink href="mailto:nandoacoelho@gmail.com">
-            nandoacoelho@gmail.com
-          </MarkerLink>
-          , on{' '}
-          <MarkerLink
-            href="https://www.linkedin.com/in/nandocoelho"
-            target="_blank"
-            rel="noreferrer"
-          >
-            LinkedIn
-          </MarkerLink>
-          , on{' '}
-          <MarkerLink href="https://x.com/omninando" target="_blank" rel="noreferrer">
-            X
-          </MarkerLink>
-          , or on{' '}
-          <MarkerLink
-            href="https://github.com/omninando"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub
-          </MarkerLink>
-          .
-        </p>
       </div>
-      <hr className="separator intro-rule" data-enter />
     </section>
   )
 }

@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import './App.css'
+import Elsewhere from './components/elsewhere'
 import ExperienceList from './components/experience'
 import Footer from './components/footer'
 import Hero from './components/hero'
 import Resume from './components/resume'
+import WritingList from './components/writing'
 import { armHoverSound } from './helpers/hover-sound'
 import { staggerEntrance } from './helpers/stagger-entrance'
 import { isResumePath } from './routes'
@@ -17,7 +19,11 @@ function HomePage() {
     <div className="page" ref={staggerEntrance}>
       <main>
         <Hero />
-        <ExperienceList />
+        <div className="stack">
+          <ExperienceList />
+          <WritingList />
+          <Elsewhere />
+        </div>
       </main>
       <Footer />
     </div>

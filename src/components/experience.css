@@ -1,21 +1,8 @@
-.work {
-  padding-top: 1.5rem;
-}
-
-.work-head,
 .work-row {
   display: grid;
   grid-template-columns: 4.25rem 1.15rem minmax(0, 1fr) auto;
   column-gap: 0.35rem;
   align-items: baseline;
-}
-
-.work-head {
-  padding: 0 0 0.45rem;
-  font-size: var(--type-body);
-  font-weight: var(--type-regular);
-  line-height: var(--type-line);
-  letter-spacing: 0;
 }
 
 .col-year,
@@ -150,7 +137,6 @@
 }
 
 @media (max-width: 640px) {
-  .work-head,
   .work-row {
     grid-template-columns: 3.6rem 1rem minmax(0, 1fr);
   }
