@@ -2,14 +2,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem 1.5rem;
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   font-size: var(--type-body);
   font-weight: var(--type-regular);
   line-height: var(--type-line);
-  color: var(--title);
 }
 
 .footer p {

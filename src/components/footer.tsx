@@ -3,16 +3,13 @@ import { isResumePath } from '../routes'
 import MarkerLink from './marker-link'
 
 const Footer: React.FC = () => {
-  const onResume = isResumePath()
+  if (!isResumePath()) return null
 
   return (
     <footer className="footer">
-      <p data-enter>© Fernando Coelho 2026</p>
-      {onResume ? (
-        <p className="footer-home" data-enter>
-          <MarkerLink href="/">Home</MarkerLink>
-        </p>
-      ) : null}
+      <p className="footer-home" data-enter>
+        <MarkerLink href="/">Home</MarkerLink>
+      </p>
     </footer>
   )
 }
