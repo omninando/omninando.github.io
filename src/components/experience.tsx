@@ -16,7 +16,7 @@ const roles: Role[] = [
   {
     id: 'legora',
     company: 'Legora',
-    role: 'Design Systems Engineer',
+    role: 'Senior Design Systems Engineer',
     dates: '2025 – Present',
   },
   {
