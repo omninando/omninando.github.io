@@ -69,10 +69,13 @@ function WritingRoute() {
 }
 
 function ResumePage() {
+  useEffect(() => {
+    armHoverSound()
+  }, [])
+
   return (
-    <div className="resume-page">
+    <div className="resume-page" ref={staggerEntrance}>
       <Resume />
-      <Footer />
     </div>
   )
 }
