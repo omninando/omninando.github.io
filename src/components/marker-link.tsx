@@ -8,11 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { playHoverSound } from '../helpers/hover-sound'
-import {
-  linkActiveOptions,
-  linkMarkOptions,
-  syncOverlayBlend,
-} from '../helpers/marker-options'
+import { linkActiveOptions, syncOverlayBlend } from '../helpers/marker-options'
 import { waitForEntrance } from '../helpers/wait-for-entrance'
 
 type MarkerLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -38,19 +34,15 @@ const MarkerLink = ({
     if (!node) return
 
     let cancelled = false
-    let mark: MarkHandle | null = null
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
 
-    const currentOptions = () =>
-      activeRef.current || node.matches(':focus-visible')
-        ? linkActiveOptions()
-        : linkMarkOptions()
-
-    const remount = () => {
-      if (cancelled || !ref.current || !readyRef.current) return
-      mark?.remove()
-      mark = highlight(ref.current, currentOptions())
+    const remountActive = () => {
+      if (cancelled || !ref.current || !readyRef.current || !activeRef.current) {
+        return
+      }
+      markRef.current?.remove()
+      const mark = highlight(ref.current, linkActiveOptions())
       mark.show()
       markRef.current = mark
       syncOverlayBlend()
@@ -60,7 +52,7 @@ const MarkerLink = ({
       if (document.fonts?.ready) {
         await document.fonts.ready
       }
-      // Wait for the page unblur before any underline appears.
+      // Wait for entrance so hover geometry isn't painted mid-unblur.
       await waitForEntrance(node)
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
@@ -68,10 +60,13 @@ const MarkerLink = ({
       if (cancelled) return
 
       readyRef.current = true
-      remount()
+      if (activeRef.current || node.matches(':focus-visible')) {
+        activeRef.current = true
+        remountActive()
+      }
     }
 
-    const onTheme = () => remount()
+    const onTheme = () => remountActive()
     observer = new MutationObserver(onTheme)
     observer.observe(document.documentElement, {
       attributes: true,
@@ -87,7 +82,7 @@ const MarkerLink = ({
       readyRef.current = false
       observer?.disconnect()
       media?.removeEventListener('change', onTheme)
-      mark?.remove()
+      markRef.current?.remove()
       markRef.current = null
     }
   }, [])
@@ -103,14 +98,11 @@ const MarkerLink = ({
   }
 
   const showResting = () => {
-    if (!ref.current || !readyRef.current) return
+    if (!ref.current) return
     activeRef.current = false
     if (ref.current.matches(':focus-visible')) return
     markRef.current?.remove()
-    const mark = highlight(ref.current, linkMarkOptions())
-    mark.show()
-    markRef.current = mark
-    syncOverlayBlend()
+    markRef.current = null
   }
 
   const handleFocus = (event: FocusEvent<HTMLAnchorElement>) => {
