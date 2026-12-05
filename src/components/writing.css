@@ -1,19 +1,18 @@
 .writing-list .stack-line {
-  flex-wrap: wrap;
-  row-gap: 0.15rem;
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
+.writing-list .marker-link {
+  flex: 1 1 auto;
 }
 
 .writing-excerpt {
-  margin: 0.1rem 0 0.9rem;
+  margin: 0;
   color: var(--title);
   font-size: var(--type-body);
   font-weight: var(--type-regular);
   line-height: var(--type-line);
-  text-wrap: pretty;
-}
-
-.writing-list li:last-child .writing-excerpt {
-  margin-bottom: 0;
 }
 
 .writing-back {
