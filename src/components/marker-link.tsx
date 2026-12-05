@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { playHoverSound } from '../helpers/hover-sound'
 import {
-  linkFocusOptions,
+  linkActiveOptions,
   linkMarkOptions,
 } from '../helpers/marker-options'
 import { waitForEntrance } from '../helpers/wait-for-entrance'
@@ -33,10 +33,12 @@ const MarkerLink = ({
   onFocus,
   onBlur,
   onPointerEnter,
+  onPointerLeave,
   ...props
 }: MarkerLinkProps) => {
   const ref = useRef<HTMLAnchorElement>(null)
   const markRef = useRef<MarkHandle | null>(null)
+  const activeRef = useRef(false)
 
   useEffect(() => {
     const node = ref.current
@@ -47,13 +49,15 @@ const MarkerLink = ({
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
 
-    const options = () =>
-      node.matches(':focus-visible') ? linkFocusOptions() : linkMarkOptions()
+    const currentOptions = () =>
+      activeRef.current || node.matches(':focus-visible')
+        ? linkActiveOptions()
+        : linkMarkOptions()
 
     const remount = () => {
       if (cancelled || !ref.current) return
       mark?.remove()
-      mark = highlight(ref.current, options())
+      mark = highlight(ref.current, currentOptions())
       mark.show()
       markRef.current = mark
       ensureOverlayOnTop()
@@ -65,7 +69,6 @@ const MarkerLink = ({
       }
       if (cancelled) return
 
-      // Visible immediately (may be slightly offset during entrance).
       remount()
 
       await waitForEntrance(node)
@@ -74,7 +77,6 @@ const MarkerLink = ({
       })
       if (cancelled) return
 
-      // Fresh geometry after translateY settles.
       remount()
     }
 
@@ -98,29 +100,48 @@ const MarkerLink = ({
     }
   }, [])
 
-  const handleFocus = (event: FocusEvent<HTMLAnchorElement>) => {
+  const showActive = () => {
     if (!ref.current) return
+    activeRef.current = true
     markRef.current?.remove()
-    const mark = highlight(ref.current, linkFocusOptions())
+    const mark = highlight(ref.current, linkActiveOptions())
     mark.show()
     markRef.current = mark
     ensureOverlayOnTop()
-    onFocus?.(event)
   }
 
-  const handleBlur = (event: FocusEvent<HTMLAnchorElement>) => {
+  const showResting = () => {
     if (!ref.current) return
+    activeRef.current = false
+    if (ref.current.matches(':focus-visible')) return
     markRef.current?.remove()
     const mark = highlight(ref.current, linkMarkOptions())
     mark.show()
     markRef.current = mark
     ensureOverlayOnTop()
+  }
+
+  const handleFocus = (event: FocusEvent<HTMLAnchorElement>) => {
+    showActive()
+    onFocus?.(event)
+  }
+
+  const handleBlur = (event: FocusEvent<HTMLAnchorElement>) => {
+    showResting()
     onBlur?.(event)
   }
 
   const handlePointerEnter = (event: PointerEvent<HTMLAnchorElement>) => {
     playHoverSound()
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      showActive()
+    }
     onPointerEnter?.(event)
+  }
+
+  const handlePointerLeave = (event: PointerEvent<HTMLAnchorElement>) => {
+    showResting()
+    onPointerLeave?.(event)
   }
 
   return (
@@ -131,6 +152,7 @@ const MarkerLink = ({
       onFocus={handleFocus}
       onBlur={handleBlur}
       onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
     >
       {children}
     </a>

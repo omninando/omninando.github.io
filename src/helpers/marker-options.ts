@@ -8,67 +8,81 @@ function isDarkTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-/** Resting + hover link mark: full highlighter stroke behind the word. */
+const shared = {
+  renderer: 'svg' as const,
+  animation: { draw: false as const },
+  paper: { absorbency: 0.45 },
+}
+
+/** Resting link mark: thick imperfect underline (second reference image). */
 export function linkMarkOptions(): HighlightOptions {
   const dark = isDarkTheme()
   return {
-    markType: 'highlight',
-    color: dark ? '#5a5a5a' : '#c8c8c8',
-    opacity: dark ? 0.9 : 0.85,
+    ...shared,
+    markType: 'underline',
+    color: dark ? '#6e6e6e' : '#c4c4c4',
+    opacity: 1,
     blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
-      width: 16,
-      thickness: 12,
-      angle: -9,
-      overshoot: 2.5,
-      overshootJitter: 1.6,
-      angleJitter: 5,
+      width: 15,
+      thickness: 6.5,
+      angle: 6,
+      overshoot: 2.2,
+      overshootJitter: 1.5,
+      angleJitter: 4,
     },
     ink: {
-      flow: 0.82,
-      viscosity: 0.32,
-      feathering: 0.58,
-      streakiness: 0.42,
+      flow: 0.8,
+      viscosity: 0.35,
+      feathering: 0.55,
+      streakiness: 0.4,
       dryout: 0.12,
-      startEndBuildup: 0.24,
+      startEndBuildup: 0.22,
       flowFade: 0.4,
     },
     edge: {
-      waviness: 1.6,
+      waviness: 1.5,
       frequency: 12,
-      roughness: 0.85,
+      roughness: 0.8,
       cap: 'round',
       radius: 3,
     },
-    paper: { absorbency: 0.45 },
-    renderer: 'svg',
-    // Instant paint — draw animation was easy to miss / stall.
-    animation: { draw: false },
     seed: 17,
   }
 }
 
-/** Keyboard focus: heavier marker stroke. */
-export function linkFocusOptions(): HighlightOptions {
+/** Hover / focus: full highlighter band behind the word (first reference). */
+export function linkActiveOptions(): HighlightOptions {
   const dark = isDarkTheme()
   return {
-    ...linkMarkOptions(),
-    color: dark ? '#7a7a7a' : '#b0b0b0',
-    opacity: 1,
+    ...shared,
+    markType: 'highlight',
+    color: dark ? '#5a5a5a' : '#c8c8c8',
+    opacity: dark ? 0.95 : 0.9,
+    blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
       width: 17,
       thickness: 13,
-      angle: -11,
+      angle: -10,
       overshoot: 3,
       overshootJitter: 2,
       angleJitter: 6,
     },
+    ink: {
+      flow: 0.85,
+      viscosity: 0.3,
+      feathering: 0.62,
+      streakiness: 0.48,
+      dryout: 0.12,
+      startEndBuildup: 0.26,
+      flowFade: 0.4,
+    },
     edge: {
-      waviness: 1.75,
+      waviness: 1.7,
       frequency: 11,
-      roughness: 0.92,
+      roughness: 0.9,
       cap: 'round',
       radius: 3.5,
     },
@@ -76,4 +90,6 @@ export function linkFocusOptions(): HighlightOptions {
   }
 }
 
+/** @deprecated use linkActiveOptions */
+export const linkFocusOptions = linkActiveOptions
 export const linkUnderlineOptions = linkMarkOptions
