@@ -1,10 +1,12 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { posts } from './src/writing/posts'
+// Plain JavaScript so `node scripts/generate-og.mjs` can import it without a loader.
+// @ts-expect-error no declaration file for the .mjs module.
+import { applySocial, pageForPath, socialPages } from './scripts/og-pages.mjs'
 
 function resumeRoute(): Plugin {
   const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
@@ -28,21 +30,31 @@ function resumeRoute(): Plugin {
   }
 }
 
-function githubPagesFallback(): Plugin {
+function socialMeta(): Plugin {
+  const pages = socialPages()
+
   return {
-    name: 'github-pages-spa-fallback',
+    name: 'social-meta',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        const entry = pageForPath(ctx.path ?? '/', pages)
+        return entry ? applySocial(html, entry) : html
+      },
+    },
     apply: 'build',
     closeBundle() {
       const indexPath = resolve('dist/index.html')
-      const routes = ['writing', ...posts.map((post) => `writing/${post.slug}`)]
-      for (const route of routes) {
-        const dir = resolve('dist', route)
-        mkdirSync(dir, { recursive: true })
-        copyFileSync(indexPath, resolve(dir, 'index.html'))
-      }
+      const homeHtml = readFileSync(indexPath, 'utf8')
       // GitHub Pages serves this file for unknown URLs and keeps the path,
       // so the app can render the same 404 page it uses for unknown routes.
       copyFileSync(indexPath, resolve('dist/404.html'))
+      for (const entry of [pages.writing, ...pages.essays]) {
+        if (!entry.route) continue
+        const dir = resolve('dist', entry.route)
+        mkdirSync(dir, { recursive: true })
+        writeFileSync(resolve(dir, 'index.html'), applySocial(homeHtml, entry))
+      }
 
       // GitHub Pages serves resume/index.html at /resume/, but /resume (no
       // trailing slash) can 404 after a project Pages site at that path was
@@ -70,7 +82,7 @@ function githubPagesFallback(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), resumeRoute(), githubPagesFallback()],
+  plugins: [react(), tailwindcss(), resumeRoute(), socialMeta()],
   build: {
     rollupOptions: {
       input: {
