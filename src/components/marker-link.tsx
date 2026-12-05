@@ -11,20 +11,12 @@ import { playHoverSound } from '../helpers/hover-sound'
 import {
   linkActiveOptions,
   linkMarkOptions,
+  syncOverlayBlend,
 } from '../helpers/marker-options'
 import { waitForEntrance } from '../helpers/wait-for-entrance'
 
 type MarkerLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children: ReactNode
-}
-
-function ensureOverlayOnTop() {
-  const overlay = document.querySelector<HTMLElement>(
-    '[data-highlighters-overlay]'
-  )
-  if (overlay) {
-    overlay.style.zIndex = '2'
-  }
 }
 
 const MarkerLink = ({
@@ -39,6 +31,7 @@ const MarkerLink = ({
   const ref = useRef<HTMLAnchorElement>(null)
   const markRef = useRef<MarkHandle | null>(null)
   const activeRef = useRef(false)
+  const readyRef = useRef(false)
 
   useEffect(() => {
     const node = ref.current
@@ -55,28 +48,26 @@ const MarkerLink = ({
         : linkMarkOptions()
 
     const remount = () => {
-      if (cancelled || !ref.current) return
+      if (cancelled || !ref.current || !readyRef.current) return
       mark?.remove()
       mark = highlight(ref.current, currentOptions())
       mark.show()
       markRef.current = mark
-      ensureOverlayOnTop()
+      syncOverlayBlend()
     }
 
     const start = async () => {
       if (document.fonts?.ready) {
         await document.fonts.ready
       }
-      if (cancelled) return
-
-      remount()
-
+      // Wait for the page unblur before any underline appears.
       await waitForEntrance(node)
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
       })
       if (cancelled) return
 
+      readyRef.current = true
       remount()
     }
 
@@ -93,6 +84,7 @@ const MarkerLink = ({
 
     return () => {
       cancelled = true
+      readyRef.current = false
       observer?.disconnect()
       media?.removeEventListener('change', onTheme)
       mark?.remove()
@@ -101,24 +93,24 @@ const MarkerLink = ({
   }, [])
 
   const showActive = () => {
-    if (!ref.current) return
+    if (!ref.current || !readyRef.current) return
     activeRef.current = true
     markRef.current?.remove()
     const mark = highlight(ref.current, linkActiveOptions())
     mark.show()
     markRef.current = mark
-    ensureOverlayOnTop()
+    syncOverlayBlend()
   }
 
   const showResting = () => {
-    if (!ref.current) return
+    if (!ref.current || !readyRef.current) return
     activeRef.current = false
     if (ref.current.matches(':focus-visible')) return
     markRef.current?.remove()
     const mark = highlight(ref.current, linkMarkOptions())
     mark.show()
     markRef.current = mark
-    ensureOverlayOnTop()
+    syncOverlayBlend()
   }
 
   const handleFocus = (event: FocusEvent<HTMLAnchorElement>) => {

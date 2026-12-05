@@ -8,9 +8,15 @@ function isDarkTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
 const shared = {
   renderer: 'svg' as const,
-  animation: { draw: false as const },
   paper: { absorbency: 0.45 },
 }
 
@@ -20,8 +26,9 @@ export function linkMarkOptions(): HighlightOptions {
   return {
     ...shared,
     markType: 'underline',
-    color: dark ? '#6e6e6e' : '#c4c4c4',
-    opacity: 1,
+    // Light: soft graphite on paper. Dark: light ink on charcoal.
+    color: dark ? '#d0d0d0' : '#c4c4c4',
+    opacity: dark ? 0.75 : 1,
     blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
@@ -48,18 +55,20 @@ export function linkMarkOptions(): HighlightOptions {
       cap: 'round',
       radius: 3,
     },
+    animation: { draw: false },
     seed: 17,
   }
 }
 
-/** Hover / focus: full highlighter band behind the word (first reference). */
+/** Hover / focus: full highlighter band, drawn start → end. */
 export function linkActiveOptions(): HighlightOptions {
   const dark = isDarkTheme()
+  const reduce = prefersReducedMotion()
   return {
     ...shared,
     markType: 'highlight',
-    color: dark ? '#5a5a5a' : '#c8c8c8',
-    opacity: dark ? 0.95 : 0.9,
+    color: dark ? '#e8e8e8' : '#c8c8c8',
+    opacity: dark ? 0.55 : 0.9,
     blendMode: dark ? 'screen' : 'multiply',
     tip: {
       type: 'chisel',
@@ -86,8 +95,27 @@ export function linkActiveOptions(): HighlightOptions {
       cap: 'round',
       radius: 3.5,
     },
+    animation: {
+      draw: !reduce,
+      duration: 480,
+      easing: 'ease-out',
+      direction: 'left-to-right',
+      stagger: 0,
+      trigger: 'immediate',
+      repeat: false,
+    },
     seed: 29,
   }
+}
+
+/** Sync the shared overlay blend with the current theme. */
+export function syncOverlayBlend() {
+  const overlay = document.querySelector<HTMLElement>(
+    '[data-highlighters-overlay]'
+  )
+  if (!overlay) return
+  overlay.style.zIndex = '2'
+  overlay.style.mixBlendMode = isDarkTheme() ? 'screen' : 'multiply'
 }
 
 /** @deprecated use linkActiveOptions */
