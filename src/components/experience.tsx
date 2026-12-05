@@ -1,13 +1,12 @@
 import React from 'react'
 import { StackSection } from './stack-section'
-import { WorkRow, type WorkProduct } from './work-row'
+import { WorkRow } from './work-row'
 
 interface Role {
   id: string
   company: string
   role: string
   dates: string
-  products?: WorkProduct[]
 }
 
 const roles: Role[] = [
@@ -22,44 +21,18 @@ const roles: Role[] = [
     company: 'Typeform',
     role: 'Senior Software Engineer',
     dates: '2022 – 2025',
-    products: [
-      {
-        name: 'Design System',
-        note: 'component library, tokens, and docs',
-      },
-      {
-        name: 'Experiments',
-        note: 'onboarding and form guidance',
-      },
-    ],
   },
   {
     id: 'klarna',
     company: 'Klarna',
     role: 'Software Engineer',
     dates: '2020 – 2022',
-    products: [
-      {
-        name: 'Klarna app',
-        note: 'in-store QR payments',
-      },
-      {
-        name: 'Hosted Payment Page',
-        note: 'merchant payment integration',
-      },
-    ],
   },
   {
     id: 'vtex',
     company: 'VTEX',
     role: 'Front End Engineer',
     dates: '2017 – 2020',
-    products: [
-      {
-        name: 'Checkout',
-        note: 'store checkout UI',
-      },
-    ],
   },
   {
     id: 'huge',
@@ -85,7 +58,6 @@ const ExperienceList: React.FC = () => {
               company={role.company}
               role={role.role}
               dates={role.dates}
-              products={role.products}
             />
           </li>
         ))}

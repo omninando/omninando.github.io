@@ -9,16 +9,10 @@ import {
 import { playHoverSound } from '../helpers/hover-sound'
 import { useMarkerHighlight } from '../helpers/use-marker-highlight'
 
-export type WorkProduct = {
-  name: string
-  note: string
-}
-
 type WorkRowFields = {
   company: string
   role: string
   dates: string
-  products?: WorkProduct[]
 }
 
 function WorkRowLabel({
@@ -57,8 +51,7 @@ function useWorkRowMarker() {
   return {
     rowRef,
     nameRef,
-    // Keep Tab focus for keyboard reveal; block mouse focus/selection so
-    // click and double-click cannot leave a sticky expanded row.
+    // Keep Tab focus for the marker highlight; block mouse focus/selection.
     handleMouseDown: (
       event: Parameters<MouseEventHandler<HTMLDivElement>>[0],
       onMouseDown?: MouseEventHandler<HTMLDivElement>
@@ -105,7 +98,6 @@ export function WorkRow({
   company,
   role,
   dates,
-  products,
   onMouseDown,
   onPointerEnter,
   onPointerLeave,
@@ -137,23 +129,6 @@ export function WorkRow({
         dates={dates}
         nameRef={marker.nameRef}
       />
-      {products && products.length > 0 ? (
-        <div className="work-made">
-          <ul className="work-made-inner" aria-label={`${company} products`}>
-            {products.map((product) => (
-              <li key={product.name}>
-                <div className="stack-line work-made-line">
-                  <span>
-                    <span className="stack-name">{product.name}</span>
-                    <span className="stack-comma">, </span>
-                    <span className="stack-note">{product.note}</span>
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </div>
   )
 }
