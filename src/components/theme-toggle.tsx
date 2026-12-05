@@ -4,6 +4,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { playThemeToggleSound } from '../helpers/hover-sound'
 
 type Theme = 'light' | 'dark' | null
 
@@ -65,6 +66,7 @@ export default function ThemeToggle() {
 
   function toggle() {
     const next = dark ? 'light' : 'dark'
+    playThemeToggleSound(next === 'dark')
     setTheme(next)
     try {
       localStorage.setItem('theme', next)
