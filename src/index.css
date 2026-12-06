@@ -34,6 +34,11 @@
   --hairline: 0.66px;
   --separator: color-mix(in srgb, var(--ink) 18%, var(--paper));
   --stroke: inset 0 0 0 var(--hairline) var(--separator);
+  /* Shortcut frames are 1rem with 0.55rem of pad. The squircle is that
+     inner curve, shared by key caps, modifiers, and inline chord chips. */
+  --frame-radius: 1rem;
+  --frame-pad: 0.55rem;
+  --squircle: calc(var(--frame-radius) - var(--frame-pad));
   --bleed: 0.85rem;
   --type-body: 0.875rem;
   --type-line: 1.42857;
