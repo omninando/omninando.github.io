@@ -15,6 +15,9 @@ function prefersReducedMotion() {
   )
 }
 
+/** Same length as the hover pencil, so a load mark and a hover mark are one stroke. */
+export const PENCIL_DRAW_MS = 180
+
 function pencil(dark: boolean): HighlightOptions {
   return {
     renderer: 'svg',
@@ -63,7 +66,7 @@ export function linkActiveOptions(): HighlightOptions {
     animation: {
       draw: !reduce,
       // Pencil stroke: tip hesitation, then commit through the word.
-      duration: 180,
+      duration: PENCIL_DRAW_MS,
       easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
       direction: 'left-to-right',
       stagger: 0,
@@ -87,6 +90,20 @@ export function linkRestingOptions(): HighlightOptions {
       trigger: 'immediate',
       repeat: false,
     },
+  }
+}
+
+/**
+ * First paint of a home-page bio link: the resting pencil, drawn start → end.
+ * Articles and the résumé keep {@link linkRestingOptions} (already drawn).
+ */
+export function linkEntranceOptions(): HighlightOptions {
+  const stroke = linkActiveOptions().animation
+  return {
+    ...linkRestingOptions(),
+    animation: stroke
+      ? { ...stroke, draw: !prefersReducedMotion() }
+      : undefined,
   }
 }
 

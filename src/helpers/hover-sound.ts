@@ -2,38 +2,79 @@ const HOVER_COOLDOWN_MS = 40
 
 let context: AudioContext | null = null
 let lastHoverAt = 0
-let unlocked = false
+let lastPrimeAt = 0
+let armed = false
 
 function getContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext
   if (!AudioCtx) return null
-  context ??= new AudioCtx()
+  if (!context || context.state === 'closed') {
+    // Smallest buffer the browser will allow, so the chirp is not queued
+    // behind a playback-sized output delay.
+    try {
+      context = new AudioCtx({ latencyHint: 'interactive' })
+    } catch {
+      context = new AudioCtx()
+    }
+  }
   return context
 }
 
-function unlock() {
-  const audio = getContext()
-  if (!audio) return
-  if (audio.state === 'suspended') {
-    void audio.resume()
-  }
-  if (audio.state === 'running') {
-    unlocked = true
+/**
+ * A 10ms near-silent blip started inside the gesture. iOS will not play later
+ * sounds until something has actually started; this is not a long ramp, and
+ * nothing waits for it to finish.
+ */
+function prime(audio: AudioContext) {
+  const now = performance.now()
+  if (now - lastPrimeAt < 50) return
+  lastPrimeAt = now
+  try {
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    gain.gain.value = 0.0001
+    osc.connect(gain)
+    gain.connect(audio.destination)
+    const at = audio.currentTime
+    osc.start(at)
+    osc.stop(at + 0.01)
+    osc.onended = () => {
+      osc.disconnect()
+      gain.disconnect()
+    }
+  } catch {
+    // Unlock is best-effort. The tap still goes through.
   }
 }
 
-function onFirstGesture() {
-  unlock()
-  if (unlocked) {
-    window.removeEventListener('pointerdown', onFirstGesture, true)
-    window.removeEventListener('keydown', onFirstGesture, true)
-  }
+function wake(audio: AudioContext) {
+  if (audio.state === 'running') return
+  // resume() settles off the gesture. Waiting on it — or bailing while the
+  // context is still suspended — is what makes the chirp land late.
+  void audio.resume()
+  prime(audio)
+}
+
+function onGesture() {
+  const audio = getContext()
+  if (!audio) return
+  wake(audio)
 }
 
 export function armHoverSound() {
-  if (typeof window === 'undefined') return
-  window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true })
-  window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true })
+  if (typeof window === 'undefined' || armed) return
+  armed = true
+  const options = { capture: true, passive: true } as const
+  window.addEventListener('pointerdown', onGesture, options)
+  window.addEventListener('touchstart', onGesture, options)
+  window.addEventListener('keydown', onGesture, options)
+}
+
+function canPlay(audio: AudioContext, force: boolean) {
+  if (force || audio.state === 'running') return true
+  // Hover before any gesture must not schedule into a suspended timeline.
+  // Those notes pile up at time zero and all play late, when audio finally starts.
+  return navigator.userActivation?.isActive === true
 }
 
 function playTone({
@@ -43,6 +84,7 @@ function playTone({
   duration,
   peakGain,
   attack = 0.004,
+  force = false,
 }: {
   type: OscillatorType
   fromHz: number
@@ -50,37 +92,52 @@ function playTone({
   duration: number
   peakGain: number
   attack?: number
+  force?: boolean
 }) {
   const audio = getContext()
-  if (!audio) return
-  if (audio.state === 'suspended') {
-    void audio.resume()
-  }
-  if (audio.state !== 'running') return
+  if (!audio || !canPlay(audio, force)) return
+  wake(audio)
 
-  const start = audio.currentTime + 0.005
-  const osc = audio.createOscillator()
-  const gain = audio.createGain()
-  osc.type = type
-  osc.frequency.setValueAtTime(fromHz, start)
-  osc.frequency.exponentialRampToValueAtTime(toHz, start + duration)
-  gain.gain.setValueAtTime(1e-4, start)
-  gain.gain.exponentialRampToValueAtTime(peakGain, start + attack)
-  gain.gain.exponentialRampToValueAtTime(1e-4, start + duration)
-  osc.connect(gain)
-  gain.connect(audio.destination)
-  osc.start(start)
-  osc.stop(start + duration + 0.02)
-  osc.onended = () => {
-    osc.disconnect()
-    gain.disconnect()
+  try {
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = type
+    osc.connect(gain)
+    gain.connect(audio.destination)
+    // Read the clock after the graph exists. The first read on a just-started
+    // context is still 0 while the playhead is already a quantum ahead, and an
+    // exponential ramp from that stale time turns into a long stall.
+    const start = audio.currentTime + 0.005
+    osc.frequency.setValueAtTime(fromHz, start)
+    osc.frequency.exponentialRampToValueAtTime(toHz, start + duration)
+    gain.gain.setValueAtTime(1e-4, start)
+    gain.gain.exponentialRampToValueAtTime(peakGain, start + attack)
+    gain.gain.exponentialRampToValueAtTime(1e-4, start + duration)
+    osc.start(start)
+    osc.stop(start + duration + 0.02)
+    osc.onended = () => {
+      osc.disconnect()
+      gain.disconnect()
+    }
+  } catch {
+    // A scheduling failure must not block navigation or the theme switch.
   }
 }
 
-/** Short rising chirp, same envelope as anirudh.info row/hover links. */
-export function playHoverSound() {
+/**
+ * Short rising chirp, same envelope as anirudh.info row/hover links.
+ * `fromTouch` schedules during the press itself. Callers must not await it.
+ */
+export function playHoverSound(fromTouch = false) {
   if (typeof window === 'undefined') return
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  // Don't construct a context on a bare hover. That work belongs to the gesture.
+  if (
+    !fromTouch &&
+    navigator.userActivation?.isActive !== true &&
+    (!context || context.state !== 'running')
+  ) {
+    return
+  }
 
   const now = performance.now()
   if (now - lastHoverAt < HOVER_COOLDOWN_MS) return
@@ -92,49 +149,61 @@ export function playHoverSound() {
     toHz: 1480,
     duration: 0.045,
     peakGain: 0.045,
+    force: fromTouch,
   })
 }
 
 /**
  * Soft two-step flip for the theme switch — lower triangle, not the link chirp.
  * Falls when entering dark, rises when entering light.
+ * Starts on the gesture even if the context is still suspended.
  */
 export function playThemeToggleSound(toDark: boolean) {
   if (typeof window === 'undefined') return
 
   const audio = getContext()
   if (!audio) return
-  if (audio.state === 'suspended') {
-    void audio.resume()
-  }
-  if (audio.state !== 'running') return
+  wake(audio)
 
-  const start = audio.currentTime + 0.005
-  const step = 0.055
-  const first = toDark ? 520 : 380
-  const second = toDark ? 360 : 560
-
-  const playStep = (fromHz: number, toHz: number, at: number) => {
-    const osc = audio.createOscillator()
-    const gain = audio.createGain()
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(fromHz, at)
-    osc.frequency.exponentialRampToValueAtTime(toHz, at + step)
-    gain.gain.setValueAtTime(1e-4, at)
-    gain.gain.exponentialRampToValueAtTime(0.055, at + 0.006)
-    gain.gain.exponentialRampToValueAtTime(1e-4, at + step)
-    osc.connect(gain)
-    gain.connect(audio.destination)
-    osc.start(at)
-    osc.stop(at + step + 0.03)
-    osc.onended = () => {
-      osc.disconnect()
-      gain.disconnect()
+  try {
+    const step = 0.055
+    const first = toDark ? 520 : 380
+    const second = toDark ? 360 : 560
+    const nodes = [first, second].map(() => {
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'triangle'
+      osc.connect(gain)
+      gain.connect(audio.destination)
+      return { osc, gain }
+    })
+    // After the nodes are connected, so the steps are not parked on a stale
+    // currentTime of 0.
+    const start = audio.currentTime + 0.005
+    const playStep = (
+      node: { osc: OscillatorNode; gain: GainNode },
+      fromHz: number,
+      toHz: number,
+      at: number
+    ) => {
+      node.osc.frequency.setValueAtTime(fromHz, at)
+      node.osc.frequency.exponentialRampToValueAtTime(toHz, at + step)
+      node.gain.gain.setValueAtTime(1e-4, at)
+      node.gain.gain.exponentialRampToValueAtTime(0.055, at + 0.006)
+      node.gain.gain.exponentialRampToValueAtTime(1e-4, at + step)
+      node.osc.start(at)
+      node.osc.stop(at + step + 0.03)
+      node.osc.onended = () => {
+        node.osc.disconnect()
+        node.gain.disconnect()
+      }
     }
-  }
 
-  playStep(first, (first + second) / 2, start)
-  playStep((first + second) / 2, second, start + step * 0.85)
+    playStep(nodes[0], first, (first + second) / 2, start)
+    playStep(nodes[1], (first + second) / 2, second, start + step * 0.85)
+  } catch {
+    // The switch still happens if audio scheduling throws.
+  }
 }
 
 declare global {
