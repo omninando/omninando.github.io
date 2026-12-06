@@ -23,6 +23,18 @@ function essayTitle(entry) {
   return entry.title.replace(/ — Fernando Coelho$/, '')
 }
 
+// React escapes apostrophes in server HTML. Compare the text a reader sees.
+function textOf(html) {
+  return html
+    .replace(/&#x27;/gi, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&')
+}
+
 function targets() {
   const pages = socialPages()
   return [
@@ -114,7 +126,7 @@ export async function prerenderBodies() {
         throw new Error(`${page.file} has no empty #root to fill.`)
       }
       const rendered = render(page.pathname)
-      if (!rendered.includes(page.needle)) {
+      if (!textOf(rendered).includes(page.needle)) {
         throw new Error(`Prerender of ${page.pathname} did not include “${page.needle}”.`)
       }
       const { shell: withPreloads, body } = hoistImagePreloads(shell, rendered)

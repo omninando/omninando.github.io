@@ -11,7 +11,7 @@ export type WritingPost = {
 
 export const posts: WritingPost[] = [
   {
-    slug: 'a-shortcut-is-a-promise-about-a-key',
+    slug: 'youre-probably-doing-shortcuts-wrong',
     title: 'You\'re probably doing shortcuts wrong',
     date: '2026-12-06',
     dateLabel: 'December 2026',

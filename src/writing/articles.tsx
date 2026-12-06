@@ -505,7 +505,7 @@ export function AlemDasCoresArticle() {
 }
 
 export function ArticleBody({ slug }: { slug: string }) {
-  if (slug === 'a-shortcut-is-a-promise-about-a-key') {
+  if (slug === 'youre-probably-doing-shortcuts-wrong') {
     return <ShortcutPromiseArticle />
   }
   if (slug === 'design-system-documentation-at-scale') {
