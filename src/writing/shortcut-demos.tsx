@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   altGlyph,
   altName,
@@ -244,25 +252,46 @@ function ModifierBar({
   )
 }
 
+const DownKeys = createContext<ReadonlySet<string>>(new Set())
+
 function KeyButton({
+  code,
   main,
   corner,
   role,
   label,
   onPress,
 }: {
+  code: string
   main: string
   corner: string
   role?: 'hit' | 'ghost'
   label: string
   onPress: () => void
 }) {
+  const down = useContext(DownKeys)
+  const held = down.has(code)
+
   return (
     <button
       type="button"
-      className="shortcut-key"
+      className={held ? 'shortcut-key is-held' : 'shortcut-key'}
       data-role={role}
       aria-label={label}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        pressDrawnKey(event.currentTarget, code, true)
+      }}
+      onPointerUp={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        }
+        pressDrawnKey(event.currentTarget, code, false)
+      }}
+      onPointerCancel={(event) =>
+        pressDrawnKey(event.currentTarget, code, false)
+      }
       onClick={onPress}
     >
       {corner ? (
@@ -304,6 +333,7 @@ function Report({ readout }: { readout: Readout }) {
 type BoardHandlers = {
   onActivate: (code: string, source: KeySource) => void
   onHold: (key: string, down: boolean) => void
+  onDown: (code: string, pressed: boolean) => void
   onRelease: () => void
 }
 
@@ -372,6 +402,14 @@ function pickShortcutBoard() {
   return best
 }
 
+function pressDrawnKey(host: HTMLElement, code: string, pressed: boolean) {
+  for (const board of shortcutBoards) {
+    if (!board.el.contains(host)) continue
+    board.handlers.current.onDown(code, pressed)
+    return
+  }
+}
+
 function claimBoard(board: BoardEntry) {
   if (shortcutOwner && shortcutOwner !== board)
     shortcutOwner.handlers.current.onRelease()
@@ -397,12 +435,17 @@ function onShortcutKeyDown(event: KeyboardEvent) {
   if (event.repeat || !KEY_CODE.test(event.code)) return
   claimBoard(board)
   event.preventDefault()
+  board.handlers.current.onDown(event.code, true)
   board.handlers.current.onActivate(event.code, event)
 }
 
 function onShortcutKeyUp(event: KeyboardEvent) {
-  if (!modifierFromKey(event.key)) return
-  shortcutOwner?.handlers.current.onHold(event.key, false)
+  if (modifierFromKey(event.key)) {
+    shortcutOwner?.handlers.current.onHold(event.key, false)
+    return
+  }
+  if (!KEY_CODE.test(event.code)) return
+  shortcutOwner?.handlers.current.onDown(event.code, false)
 }
 
 function onShortcutWindowBlur() {
@@ -434,10 +477,32 @@ function TryBoard({
   children: ReactNode
 }) {
   const boardRef = useRef<HTMLDivElement>(null)
-  const handlers = useRef<BoardHandlers>({ onActivate, onHold, onRelease })
+  const [down, setDown] = useState<ReadonlySet<string>>(() => new Set())
+  const handlers = useRef<BoardHandlers>({
+    onActivate,
+    onHold,
+    onDown: () => {},
+    onRelease,
+  })
 
   useEffect(() => {
-    handlers.current = { onActivate, onHold, onRelease }
+    handlers.current = {
+      onActivate,
+      onHold,
+      onDown: (code, pressed) => {
+        setDown((current) => {
+          if (pressed === current.has(code)) return current
+          const next = new Set(current)
+          if (pressed) next.add(code)
+          else next.delete(code)
+          return next
+        })
+      },
+      onRelease: () => {
+        setDown(new Set())
+        onRelease()
+      },
+    }
   })
 
   useEffect(() => {
@@ -478,10 +543,10 @@ function TryBoard({
       onBlur={(event) => {
         const next = event.relatedTarget
         if (next instanceof Node && event.currentTarget.contains(next)) return
-        onRelease()
+        handlers.current.onRelease()
       }}
     >
-      {children}
+      <DownKeys.Provider value={down}>{children}</DownKeys.Provider>
     </div>
   )
 }
@@ -520,6 +585,7 @@ function Cluster({
       {layout.id === 'mac-br' && far ? (
         <div className="shortcut-far">
           <KeyButton
+            code="KeyQ"
             main={far.base}
             corner={cornerGlyph(layout, 'KeyQ')}
             role={roleFor('KeyQ')}
@@ -538,6 +604,7 @@ function Cluster({
               return (
                 <KeyButton
                   key={code}
+                  code={code}
                   main={key.base}
                   corner={cornerGlyph(layout, code)}
                   role={roleFor(code)}
@@ -1121,6 +1188,7 @@ export function BindingDemo() {
                     return (
                       <KeyButton
                         key={code}
+                        code={code}
                         main={key.base}
                         corner={key.shift}
                         role={role}
@@ -1350,6 +1418,7 @@ export function SequenceDemo() {
               {(['KeyG', 'KeyA'] as const).map((code) => (
                 <KeyButton
                   key={code}
+                  code={code}
                   main={code === 'KeyG' ? 'G' : 'A'}
                   corner=""
                   label={code === 'KeyG' ? 'G' : 'A'}

@@ -506,6 +506,18 @@
   outline-offset: 2px;
 }
 
+.shortcut-key:active,
+.shortcut-key.is-held {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--stroke);
+}
+
+.shortcut-key[data-role='ghost']:active,
+.shortcut-key[data-role='ghost'].is-held {
+  outline: none;
+}
+
 .shortcut-letters {
   display: flex;
   flex-direction: column;
@@ -627,6 +639,8 @@
   }
 
   .shortcut-key[data-role='hit'],
+  .shortcut-key.is-held,
+  .shortcut-key:active,
   .shortcut-mod[aria-pressed='true'],
   .shortcut-mod.is-held,
   .shortcut-choice input:checked {
