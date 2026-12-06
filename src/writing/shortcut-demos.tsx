@@ -666,14 +666,14 @@ export function SlashPromiseDemo() {
 
   useEffect(() => {
     return watchExampleLayouts({
-      onSwitch() {
-        layoutTouched.current = false
-      },
-      onLayouts(found) {
-        if (layoutTouched.current) return
+      onLayouts(found, reason) {
+        if (reason === 'read' && layoutTouched.current) return
+        if (reason === 'change') layoutTouched.current = false
         setLayoutId(found.layout)
-        setOpen(false)
-        setReadout({ text: '' })
+        if (reason === 'change') {
+          setOpen(false)
+          setReadout({ text: '' })
+        }
       },
     })
   }, [])
@@ -1015,18 +1015,18 @@ export function BindingDemo() {
 
   useEffect(() => {
     return watchExampleLayouts({
-      onSwitch() {
-        lettersTouched.current = false
-        layoutTouched.current = false
-      },
-      onLayouts(found) {
+      onLayouts(found, reason) {
+        if (reason === 'change') {
+          lettersTouched.current = false
+          layoutTouched.current = false
+        }
         if (!lettersTouched.current) {
           setLettersId(found.letters)
-          setLetterReadout({ text: '' })
+          if (reason === 'change') setLetterReadout({ text: '' })
         }
         if (!layoutTouched.current) {
           setLayoutId(found.layout)
-          setPunctReadout({ text: '' })
+          if (reason === 'change') setPunctReadout({ text: '' })
         }
       },
     })

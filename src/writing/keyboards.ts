@@ -505,8 +505,6 @@ export type ExampleLayouts = {
 }
 
 type LayoutWatcher = {
-  /** The layout changed. Clear a manual pick before the new map arrives. */
-  onSwitch: () => void
   onLayouts: (found: ExampleLayouts, reason: 'read' | 'change') => void
 }
 
@@ -531,69 +529,92 @@ function layoutsFromMap(map: LayoutMapLike): ExampleLayouts {
 
 const layoutWatchers = new Set<LayoutWatcher>()
 let layoutListening = false
-let layoutGeneration = 0
-let layoutRead: Promise<ExampleLayouts | null> | null = null
+let layoutPoll: number | null = null
+let announced: ExampleLayouts | null = null
+let layoutReading = false
+let layoutRefreshAgain = false
 
 function readLayouts(): Promise<ExampleLayouts | null> {
-  if (layoutRead) return layoutRead
   const keyboard = readerKeyboard()
-  const generation = layoutGeneration
   if (!keyboard?.getLayoutMap) return Promise.resolve(null)
-  const task = keyboard
-    .getLayoutMap()
-    .then(
-      (map) => layoutsFromMap(map),
-      () => null
-    )
-    .then((found) => {
-      if (layoutRead === task) layoutRead = null
-      return generation === layoutGeneration ? found : null
-    })
-  layoutRead = task
-  return task
+  return keyboard.getLayoutMap().then(
+    (map) => layoutsFromMap(map),
+    () => null
+  )
 }
 
-function onLayoutChange() {
-  layoutGeneration += 1
-  layoutRead = null
-  for (const watcher of layoutWatchers) watcher.onSwitch()
-  const generation = layoutGeneration
+function publish(found: ExampleLayouts) {
+  const previous = announced
+  announced = found
+  const reason = previous ? 'change' : 'read'
+  if (
+    previous &&
+    previous.layout === found.layout &&
+    previous.letters === found.letters
+  ) {
+    return
+  }
+  for (const watcher of layoutWatchers) watcher.onLayouts(found, reason)
+}
+
+function refreshLayouts() {
+  if (layoutReading) {
+    layoutRefreshAgain = true
+    return
+  }
+  layoutReading = true
   void readLayouts().then((found) => {
-    if (!found || generation !== layoutGeneration) return
-    for (const watcher of layoutWatchers) watcher.onLayouts(found, 'change')
+    layoutReading = false
+    if (found) publish(found)
+    if (!layoutRefreshAgain) return
+    layoutRefreshAgain = false
+    refreshLayouts()
   })
 }
 
-function listenForLayoutChange() {
+function onLayoutSignal() {
+  refreshLayouts()
+}
+
+function onVisibility() {
+  if (document.visibilityState === 'hidden') return
+  refreshLayouts()
+}
+
+/** Chromium often never fires layoutchange, so the map is read again on a timer. */
+function startLayoutWatch() {
   if (layoutListening) return
-  const keyboard = readerKeyboard()
-  if (!keyboard?.addEventListener) return
-  keyboard.addEventListener('layoutchange', onLayoutChange)
   layoutListening = true
+  const keyboard = readerKeyboard()
+  keyboard?.addEventListener('layoutchange', onLayoutSignal)
+  window.addEventListener('focus', onLayoutSignal)
+  document.addEventListener('visibilitychange', onVisibility)
+  layoutPoll = window.setInterval(() => {
+    if (document.visibilityState === 'hidden') return
+    refreshLayouts()
+  }, 400)
 }
 
-function stopListeningForLayoutChange() {
+function stopLayoutWatch() {
   if (!layoutListening) return
-  readerKeyboard()?.removeEventListener('layoutchange', onLayoutChange)
   layoutListening = false
+  readerKeyboard()?.removeEventListener('layoutchange', onLayoutSignal)
+  window.removeEventListener('focus', onLayoutSignal)
+  document.removeEventListener('visibilitychange', onVisibility)
+  if (layoutPoll !== null) {
+    window.clearInterval(layoutPoll)
+    layoutPoll = null
+  }
 }
 
-/** Read the layout map, then again whenever the browser reports a layout change. */
+/** Read the layout map, then again when the keyboard layout changes. */
 export function watchExampleLayouts(watcher: LayoutWatcher) {
   layoutWatchers.add(watcher)
-  listenForLayoutChange()
-  const generation = layoutGeneration
-  void readLayouts().then((found) => {
-    if (
-      !found ||
-      !layoutWatchers.has(watcher) ||
-      generation !== layoutGeneration
-    )
-      return
-    watcher.onLayouts(found, 'read')
-  })
+  startLayoutWatch()
+  if (announced) watcher.onLayouts(announced, 'read')
+  refreshLayouts()
   return () => {
     layoutWatchers.delete(watcher)
-    if (layoutWatchers.size === 0) stopListeningForLayoutChange()
+    if (layoutWatchers.size === 0) stopLayoutWatch()
   }
 }
