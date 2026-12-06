@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -13,7 +14,7 @@ import MarkerLink from './marker-link'
 /**
  * Section outline adapted from Legora's design-system TableOfContents.
  * A rail of dashes lengthens toward the pointer or the focused heading.
- * The heading list uses this site's type, theme, and marker links.
+ * The tooltip shows only that heading. Narrow screens keep the full list.
  * One tab stop lands on the current section; Arrow keys, Home, and End move.
  */
 export type TocItem = {
@@ -80,7 +81,7 @@ function TocLinks({
   indicatedId?: string
   tabStopId?: string
   onClick: (event: MouseEvent<HTMLAnchorElement>, id: string) => void
-  onKeyDown: (event: KeyboardEvent<HTMLAnchorElement>, id: string) => void
+  onKeyDown: (event: KeyboardEvent<HTMLElement>, id: string) => void
   onPointerEnter: (id: string) => void
   onFocus: (id: string) => void
 }) {
@@ -128,9 +129,12 @@ export function TableOfContents({
   activeId,
   onSelect,
 }: TableOfContentsProps) {
+  const navRef = useRef<HTMLElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const tipRef = useRef<HTMLDivElement>(null)
   const scrubRef = useRef<{ pointerId: number; id: string } | null>(null)
+  const fromKeyboard = useRef(false)
   const [focusedId, setFocusedId] = useState<string | undefined>()
   const [hoveredId, setHoveredId] = useState<string | undefined>()
   const indicatedId = hoveredId ?? focusedId
@@ -154,6 +158,19 @@ export function TableOfContents({
     )
   }
 
+  function focusControl(id: string) {
+    const rail = railRef.current
+    const railVisible =
+      rail != null && getComputedStyle(rail).display !== 'none'
+    if (railVisible) {
+      rail
+        .querySelector<HTMLElement>(`[data-toc-id="${CSS.escape(id)}"]`)
+        ?.focus({ preventScroll: true })
+      return
+    }
+    linkFor(id)?.focus({ preventScroll: true })
+  }
+
   function moveFocus(id: string, delta: 1 | -1 | 'start' | 'end') {
     if (items.length === 0) return
     let nextId: string | undefined
@@ -165,8 +182,9 @@ export function TableOfContents({
       nextId = items[(index + delta + items.length) % items.length]?.id
     }
     if (!nextId) return
+    fromKeyboard.current = true
     setFocusedId(nextId)
-    linkFor(nextId)?.focus({ preventScroll: true })
+    focusControl(nextId)
   }
 
   useEffect(() => {
@@ -200,15 +218,44 @@ export function TableOfContents({
   useEffect(() => {
     const panel = panelRef.current
     if (!panel || !focusedId) return
+    if (getComputedStyle(panel).display === 'none') return
     const link = linkFor(focusedId)
     if (link) scrollChildIntoView(panel, link)
   }, [focusedId, items])
 
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const rail = railRef.current
+    const tip = tipRef.current
+    if (!nav || !rail || !tip || !indicatedId) return
+
+    const measure = () => {
+      const dash = rail.querySelector<HTMLElement>(
+        `[data-toc-id="${CSS.escape(indicatedId)}"]`
+      )
+      if (!dash) return
+      scrollChildIntoView(rail, dash)
+      const navRect = nav.getBoundingClientRect()
+      const dashRect = dash.getBoundingClientRect()
+      const next = dashRect.top + dashRect.height / 2 - navRect.top
+      tip.style.top = `${next}px`
+    }
+
+    measure()
+    rail.addEventListener('scroll', measure, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      rail.removeEventListener('scroll', measure)
+      window.removeEventListener('resize', measure)
+    }
+  }, [indicatedId, items])
+
   function onDashPointerDown(
-    event: ReactPointerEvent<HTMLDivElement>,
+    event: ReactPointerEvent<HTMLButtonElement>,
     id: string
   ) {
     if (event.button !== 0) return
+    fromKeyboard.current = false
     event.preventDefault()
     const node = event.currentTarget
     if (node.hasPointerCapture(event.pointerId)) {
@@ -219,7 +266,7 @@ export function TableOfContents({
   }
 
   function onDashPointerEnter(
-    event: ReactPointerEvent<HTMLDivElement>,
+    event: ReactPointerEvent<HTMLButtonElement>,
     id: string
   ) {
     setHoveredId(id)
@@ -242,7 +289,7 @@ export function TableOfContents({
     onSelect(id, event.detail === 0)
   }
 
-  function onLinkKeyDown(event: KeyboardEvent<HTMLAnchorElement>, id: string) {
+  function onItemKeyDown(event: KeyboardEvent<HTMLElement>, id: string) {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       moveFocus(id, 1)
@@ -283,21 +330,28 @@ export function TableOfContents({
 
   if (items.length < 2) return null
 
+  const tipItem = items.find((item) => item.id === indicatedId)
+
   return (
     <nav
       className="toc"
       aria-label="On this page"
+      ref={navRef}
       onBlur={onNavBlur}
       onPointerLeave={onNavPointerLeave}
     >
-      <div className="toc-rail" aria-hidden="true" ref={railRef}>
+      <div
+        className={hoveredId ? 'toc-rail is-tracking' : 'toc-rail'}
+        ref={railRef}
+      >
         {items.map((item, index) => {
           const distance =
             pointerIndex < 0 ? null : Math.abs(index - pointerIndex)
           const emphasized = distance === 0 || item.id === activeId
           return (
-            <div
+            <button
               key={item.id}
+              type="button"
               data-toc-id={item.id}
               className={emphasized ? 'toc-dash is-hot' : 'toc-dash'}
               style={
@@ -305,13 +359,47 @@ export function TableOfContents({
                   '--toc-dash-width': dashWidth(distance),
                 } as CSSProperties
               }
+              tabIndex={item.id === tabStopId ? 0 : -1}
+              aria-current={item.id === activeId ? 'location' : undefined}
+              aria-label={item.label}
               onPointerDown={(event) => onDashPointerDown(event, item.id)}
               onPointerEnter={(event) => onDashPointerEnter(event, item.id)}
+              onFocus={(event) => {
+                if (
+                  !fromKeyboard.current &&
+                  !event.currentTarget.matches(':focus-visible')
+                ) {
+                  return
+                }
+                setFocusedId(item.id)
+              }}
+              onKeyDown={(event) => onItemKeyDown(event, item.id)}
+              onClick={(event) => {
+                if (event.detail !== 0) return
+                onSelect(item.id, true)
+              }}
             >
-              <span className="toc-dash-mark" />
-            </div>
+              <span className="toc-dash-mark" aria-hidden="true" />
+            </button>
           )
         })}
+      </div>
+      <div
+        className={tipItem ? 'toc-tip is-open' : 'toc-tip'}
+        ref={tipRef}
+        aria-hidden="true"
+      >
+        {tipItem ? (
+          <MarkerLink
+            href={`#${tipItem.id}`}
+            className="toc-link"
+            tabIndex={-1}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => onLinkClick(event, tipItem.id)}
+          >
+            {tipItem.label}
+          </MarkerLink>
+        ) : null}
       </div>
       <div className="toc-panel" ref={panelRef}>
         <p className="toc-kicker" aria-hidden="true">
@@ -323,7 +411,7 @@ export function TableOfContents({
           indicatedId={indicatedId}
           tabStopId={tabStopId}
           onClick={onLinkClick}
-          onKeyDown={onLinkKeyDown}
+          onKeyDown={onItemKeyDown}
           onPointerEnter={setHoveredId}
           onFocus={setFocusedId}
         />

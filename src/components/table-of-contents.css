@@ -1,4 +1,4 @@
-/* Wide screens: dash rail on the viewport edge, heading list on hover or focus.
+/* Wide screens: dash rail on the viewport edge, one heading in the tooltip.
    Narrow screens: the list sits in the article, where a rail would cover the text. */
 .toc {
   position: fixed;
@@ -34,8 +34,19 @@
   width: 100%;
   margin: 0;
   padding: 0.28rem 0.15rem;
+  border: 0;
+  background: none;
   color: var(--title);
+  font: inherit;
+  line-height: 0;
   cursor: pointer;
+  touch-action: none;
+  appearance: none;
+}
+
+.toc-dash:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
 
 .toc-dash.is-hot {
@@ -50,6 +61,7 @@
   background: currentColor;
 }
 
+.toc-tip,
 .toc-panel {
   position: absolute;
   inset-inline-start: calc(100% - 2px);
@@ -57,10 +69,6 @@
   translate: 0 -50%;
   width: max-content;
   max-width: min(16rem, 42vw);
-  max-height: min(60dvh, calc(100dvh - 2rem));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
   padding: 0.55rem 0.75rem 0.65rem;
   border-radius: 0.5rem;
   background: var(--paper);
@@ -69,6 +77,7 @@
   pointer-events: none;
 }
 
+.toc-tip::before,
 .toc-panel::before {
   content: '';
   position: absolute;
@@ -77,10 +86,27 @@
   width: 0.55rem;
 }
 
-.toc:hover .toc-panel,
-.toc:focus-within .toc-panel {
+.toc-tip.is-open {
   opacity: 1;
   pointer-events: auto;
+}
+
+.toc-tip .toc-link {
+  display: block;
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+  text-wrap: pretty;
+}
+
+/* The full outline is the narrow-screen list. Wide screens use the tooltip. */
+.toc-panel {
+  display: none;
+  max-height: min(60dvh, calc(100dvh - 2rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 .toc-kicker {
@@ -133,6 +159,16 @@
     transition: color 180ms ease;
   }
 
+  /* Width follows the pointer in the same frame. It eases only after the pointer leaves. */
+  .toc-rail.is-tracking .toc-dash-mark {
+    transition-property: background-color;
+  }
+
+  .toc-rail.is-tracking .toc-dash {
+    transition-property: none;
+  }
+
+  .toc-tip,
   .toc-panel {
     transition: opacity 160ms ease;
   }
@@ -146,13 +182,13 @@
     margin: 0 0 1.25rem;
   }
 
-  .toc-rail {
+  .toc-rail,
+  .toc-tip {
     display: none;
   }
 
-  .toc-panel,
-  .toc:hover .toc-panel,
-  .toc:focus-within .toc-panel {
+  .toc-panel {
+    display: block;
     position: static;
     translate: none;
     width: auto;
@@ -180,11 +216,13 @@
     margin: 0 0 1rem;
   }
 
-  .toc-rail {
+  .toc-rail,
+  .toc-tip {
     display: none;
   }
 
   .toc-panel {
+    display: block;
     position: static;
     translate: none;
     opacity: 1;
