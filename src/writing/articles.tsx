@@ -56,22 +56,24 @@ function Clip({
 
   return (
     <div className="writing-clip">
-      <video
-        id={id}
-        ref={videoRef}
-        src={src}
-        width={width}
-        height={height}
-        style={frameStyle(width, height)}
-        autoPlay={!reduce}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-label={alt}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
+      <div className="writing-figure-frame">
+        <video
+          id={id}
+          ref={videoRef}
+          src={src}
+          width={width}
+          height={height}
+          style={frameStyle(width, height)}
+          autoPlay={!reduce}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label={alt}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+      </div>
       <button
         type="button"
         className="writing-clip-control"
@@ -112,13 +114,15 @@ function Figure({
       {video ? (
         <Clip src={src} alt={alt} width={width} height={height} />
       ) : (
-        <img
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          style={frameStyle(width, height)}
-        />
+        <div className="writing-figure-frame">
+          <img
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            style={frameStyle(width, height)}
+          />
+        </div>
       )}
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
@@ -128,12 +132,6 @@ function Figure({
 export function DesignSystemArticle() {
   return (
     <div className="writing-body">
-      <Figure
-        src="/writing/design-system-cover.jpg"
-        width={1400}
-        height={732}
-        alt="Cover for Design System Documentation at Scale, showing the Echo documentation site"
-      />
       <p>
         In today’s fast-paced development environment, maintaining up-to-date
         design system documentation while minimizing maintenance overhead
@@ -342,21 +340,6 @@ export function DesignSystemArticle() {
 export function AlemDasCoresArticle() {
   return (
     <div className="writing-body">
-      <Figure
-        src="/writing/alem-das-cores-cover.jpg"
-        width={1400}
-        height={933}
-        alt="A traffic light with two red arrows against a dark sunset sky"
-        caption={
-          <>
-            This photo came from{' '}
-            <Ext href="http://nevery.deviantart.com/art/Colorblind-62093389">
-              here
-            </Ext>
-            .
-          </>
-        }
-      />
       <p>
         It&apos;s interesting to see people&apos;s reaction when I say I&apos;m
         colorblind. I&apos;m already used to questions like &quot;what color is
