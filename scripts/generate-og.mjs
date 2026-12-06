@@ -26,9 +26,9 @@ const families = {
     emphasisWeight: 600,
   },
   mono: {
-    name: 'Space Mono',
-    regular: 'SpaceMono-Regular.ttf',
-    emphasis: 'SpaceMono-Bold.ttf',
+    name: 'Martian Mono',
+    regular: 'MartianMono-Regular.ttf',
+    emphasis: 'MartianMono-Bold.ttf',
     regularWeight: 400,
     emphasisWeight: 700,
   },

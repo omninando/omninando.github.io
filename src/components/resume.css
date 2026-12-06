@@ -1,4 +1,4 @@
-/* Resume page — Space Mono for screen and print/PDF. */
+/* Resume page — Martian Mono Condensed for screen and print/PDF. */
 .resume-page {
   width: min(38rem, calc(100% - 2.5rem));
   margin-inline: auto;
@@ -6,8 +6,10 @@
   min-height: 100vh;
   color: var(--text);
   background-color: var(--paper);
-  font-family: 'Space Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo,
+  font-family: 'Martian Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo,
     Consolas, monospace;
+  /* Width 75 matches the condensed cut loaded from Google Fonts. */
+  font-stretch: 75%;
   font-weight: 400;
   letter-spacing: -0.01em;
 }
@@ -18,7 +20,7 @@
   font-weight: 700;
 }
 
-/* Space Mono body is 400. Links, including names inside them, stay there. */
+/* Martian Mono body is 400. Links, including names inside them, stay there. */
 .resume-page a,
 .resume-page a:hover,
 .resume-page a:focus,
@@ -193,8 +195,9 @@
     page: resume;
     color: #111 !important;
     background: #fff !important;
-    font-family: 'Space Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo,
+    font-family: 'Martian Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo,
       Consolas, monospace !important;
+    font-stretch: 75% !important;
   }
 
   .no-print,
