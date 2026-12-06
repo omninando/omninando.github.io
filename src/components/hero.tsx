@@ -19,8 +19,8 @@ const Hero: React.FC = () => {
           , an agentic operating system for legal work.
         </p>
         <p data-enter>
-          I am very passionate about accessibility and consistency of design
-          intent.
+          Most of my work comes down to accessibility and to making design
+          intent survive implementation.
         </p>
         <p data-enter>
           Before this I spent three years at{' '}
