@@ -40,6 +40,10 @@
   --frame-radius: 1rem;
   --frame-pad: 0.55rem;
   --squircle: calc(var(--frame-radius) - var(--frame-pad));
+  /* Containers and the heading tooltip draw true squircles where the browser
+     can. A squircle looks tighter than a circular arc of the same radius, so
+     their radius doubles to keep the corners as soft. */
+  --squircle-stretch: 1;
   --page-width: 550px;
   --bleed: 0.85rem;
   --type-body: 0.875rem;
@@ -74,6 +78,12 @@
   font-weight: var(--type-regular);
   color: var(--text);
   background-color: var(--paper);
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --squircle-stretch: 2;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
