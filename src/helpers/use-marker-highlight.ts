@@ -1,11 +1,31 @@
 import { highlight, type MarkHandle } from '@highlighters/core'
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
-import { linkActiveOptions, syncOverlayBlend } from './marker-options'
+import {
+  linkActiveOptions,
+  linkRestingOptions,
+  syncOverlayBlend,
+} from './marker-options'
 import { waitForEntrance } from './wait-for-entrance'
 
 type MarkerHighlightControls = {
   showActive: () => void
   showResting: (host?: HTMLElement | null) => void
+}
+
+const RUNNING_TEXT = '.bio, .writing-body, .writing-origin, .resume-entry-title'
+
+function inRunningText(target: HTMLElement) {
+  return Boolean(target.closest(RUNNING_TEXT))
+}
+
+function paintMark(target: HTMLElement, active: boolean) {
+  const mark = highlight(
+    target,
+    active ? linkActiveOptions() : linkRestingOptions()
+  )
+  mark.show()
+  syncOverlayBlend()
+  return mark
 }
 
 /**
@@ -30,20 +50,17 @@ export function useMarkerHighlight(
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
 
-    const remountActive = () => {
-      if (
-        cancelled ||
-        !targetRef.current ||
-        !readyRef.current ||
-        !activeRef.current
-      ) {
+    const remount = () => {
+      const current = targetRef.current
+      if (cancelled || !current || !readyRef.current) return
+      const active = activeRef.current
+      if (!active && !inRunningText(current)) {
+        markRef.current?.remove()
+        markRef.current = null
         return
       }
       markRef.current?.remove()
-      const mark = highlight(targetRef.current, linkActiveOptions())
-      mark.show()
-      markRef.current = mark
-      syncOverlayBlend()
+      markRef.current = paintMark(current, active)
     }
 
     const start = async () => {
@@ -59,11 +76,11 @@ export function useMarkerHighlight(
       readyRef.current = true
       if (activeRef.current || host.matches(':focus-visible')) {
         activeRef.current = true
-        remountActive()
       }
+      remount()
     }
 
-    const onTheme = () => remountActive()
+    const onTheme = () => remount()
     observer = new MutationObserver(onTheme)
     observer.observe(document.documentElement, {
       attributes: true,
@@ -85,23 +102,24 @@ export function useMarkerHighlight(
   }, [targetRef, hostRef])
 
   const showActive = useCallback(() => {
-    if (!targetRef.current || !readyRef.current) return
+    const target = targetRef.current
+    if (!target || !readyRef.current) return
     activeRef.current = true
     markRef.current?.remove()
-    const mark = highlight(targetRef.current, linkActiveOptions())
-    mark.show()
-    markRef.current = mark
-    syncOverlayBlend()
+    markRef.current = paintMark(target, true)
   }, [targetRef])
 
   const showResting = useCallback(
     (host?: HTMLElement | null) => {
-      activeRef.current = false
       if (host?.matches(':focus-visible')) return
+      activeRef.current = false
+      const target = targetRef.current
       markRef.current?.remove()
       markRef.current = null
+      if (!target || !readyRef.current || !inRunningText(target)) return
+      markRef.current = paintMark(target, false)
     },
-    []
+    [targetRef]
   )
 
   return { showActive, showResting }

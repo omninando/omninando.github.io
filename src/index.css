@@ -23,7 +23,6 @@
   --inverse-title: var(--title-on-dark);
   --text: var(--text-on-light);
   --inverse-text: var(--text-on-dark);
-  --marker-underline: #bdbdbd;
   --hairline: 0.66px;
   --separator: color-mix(in srgb, currentColor 20%, transparent);
   --bleed: 0.85rem;
@@ -66,7 +65,6 @@
     --inverse-title: var(--title-on-light);
     --text: var(--text-on-dark);
     --inverse-text: var(--text-on-light);
-    --marker-underline: rgb(216 208 194 / 78%);
     --color-ds-box-effects-box-shadow-highlight: var(
       --color-ds-overlay-white-ultra-thin
     );
@@ -84,7 +82,6 @@
   --inverse-title: var(--title-on-light);
   --text: var(--text-on-dark);
   --inverse-text: var(--text-on-light);
-  --marker-underline: rgb(216 208 194 / 78%);
   --color-ds-box-effects-box-shadow-highlight: var(
     --color-ds-overlay-white-ultra-thin
   );
@@ -108,27 +105,12 @@
   color: var(--text);
 }
 
-/* Links in a sentence: a marker stroke stands in for the underline. */
+/* The resting highlighter sits behind these, so the letters use body ink. */
 .bio .marker-link,
 .writing-body .marker-link,
 .writing-origin .marker-link,
 .resume-entry-title .marker-link {
-  text-decoration-line: underline;
-  text-decoration-thickness: 0.42em;
-  text-decoration-color: var(--marker-underline);
-  text-underline-offset: 0.05em;
-  text-decoration-skip-ink: none;
-}
-
-.bio .marker-link:hover,
-.bio .marker-link:focus-visible,
-.writing-body .marker-link:hover,
-.writing-body .marker-link:focus-visible,
-.writing-origin .marker-link:hover,
-.writing-origin .marker-link:focus-visible,
-.resume-entry-title .marker-link:hover,
-.resume-entry-title .marker-link:focus-visible {
-  text-decoration-line: none;
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: no-preference) {
