@@ -199,7 +199,7 @@ function Caps({
     .filter(Boolean)
     .join(' ')
   return (
-    <span className="shortcut-caps" aria-label={spoken}>
+    <span className="shortcut-caps" role="img" aria-label={spoken}>
       <Cap>{commandGlyph(platform)}</Cap>
       {alt ? <Cap>{altGlyph(platform)}</Cap> : null}
       {shift ? <Cap>⇧</Cap> : null}
@@ -1086,7 +1086,7 @@ export function SequenceDemo() {
         <div className="shortcut-line">
           <span>Go to chats</span>
           {mode === 'letters' ? (
-            <span className="shortcut-caps" aria-label="G then A">
+            <span className="shortcut-caps" role="img" aria-label="G then A">
               <Cap>G</Cap>
               <span className="shortcut-then" aria-hidden="true">
                 then

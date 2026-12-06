@@ -129,6 +129,15 @@ a:focus-visible .stack-name {
   color: var(--text);
 }
 
+/* Captions and quotes are muted, so a color shift is not enough to show a link. */
+.writing-figure figcaption .marker-link,
+.writing-body blockquote .marker-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .marker-link {
     transition: color 180ms cubic-bezier(0.5, 0, 0.2, 1);
