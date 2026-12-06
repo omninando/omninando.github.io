@@ -13,9 +13,9 @@ import MarkerLink from './marker-link'
 /**
  * Section outline adapted from Legora's design-system TableOfContents.
  * Dashes stay short until the pointer comes within 32px, then lengthen
- * toward it with no width tween. Leaving eases them back. The heading list
- * scales in beside the dash under the pointer, the way the design-system
- * tooltip does, and uses this site's type, theme, and marker links.
+ * toward it with no width tween. Leaving eases them back. The tooltip
+ * shows only the heading under the pointer or keyboard focus, and scales
+ * in beside that dash. Narrow screens keep the full list.
  * One tab stop lands on the current section; Arrow keys, Home, and End move.
  */
 export type TocItem = {
@@ -388,7 +388,10 @@ export function TableOfContents({
 
   useEffect(() => {
     const panel = panelRef.current
+    const rail = railRef.current
     if (!panel || !focusedId) return
+    // Wide screens show one heading, so the panel is not a scrolling list.
+    if (rail && getComputedStyle(rail).display !== 'none') return
     const link = linkFor(focusedId)
     if (link) scrollChildIntoView(panel, link)
   }, [focusedId, items])

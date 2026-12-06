@@ -1,11 +1,11 @@
-/* Wide screens: dash rail on the viewport edge, heading list beside the dash
-   under the pointer or the focused heading.
+/* Wide screens: dash rail on the viewport edge, and a tooltip with only the
+   heading under the pointer or keyboard focus.
    Narrow screens: the list sits in the article, where a rail would cover the text.
 
    Motion matches Legora's design-system TableOfContents and its tooltip:
    dash width, opacity, and color use ease-out (0.19, 0.91, 0.38, 1) at
-   250ms, 400ms, and 100ms. While the pointer is tracking, width and color
-   snap so the rail does not lag. The list scales from 0.9 and fades over
+   250ms, 400ms, and 100ms.    While the pointer is tracking, width and color
+   snap so the rail does not lag. The tooltip scales from 0.9 and fades over
    250ms, the same enter as the design-system tooltip, and waits 100ms to close. */
 .toc {
   position: fixed;
@@ -133,6 +133,31 @@
   color: var(--text);
 }
 
+/* The box names one heading. The other links stay available to the keyboard. */
+.toc-kicker {
+  display: none;
+}
+
+.toc-panel ol,
+.toc-panel ol ol,
+.toc-panel li + li {
+  margin: 0;
+  padding: 0;
+}
+
+.toc-panel .toc-link:not(.is-indicated) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .toc-dash-mark {
     transition-property: width, opacity, color;
@@ -185,6 +210,31 @@
   .toc-panel::before {
     content: none;
   }
+
+  .toc-kicker {
+    display: block;
+  }
+
+  .toc-panel ol ol {
+    margin-top: 2px;
+    padding-inline-start: 0.75rem;
+  }
+
+  .toc-panel li + li {
+    margin-top: 2px;
+  }
+
+  .toc-panel .toc-link:not(.is-indicated) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    pointer-events: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -221,5 +271,30 @@
     box-shadow: none;
     background: none;
     padding: 0;
+  }
+
+  .toc-kicker {
+    display: block;
+  }
+
+  .toc-panel ol ol {
+    margin-top: 2px;
+    padding-inline-start: 0.75rem;
+  }
+
+  .toc-panel li + li {
+    margin-top: 2px;
+  }
+
+  .toc-panel .toc-link:not(.is-indicated) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    pointer-events: auto;
   }
 }
