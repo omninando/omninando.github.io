@@ -35,8 +35,8 @@ function HomePage() {
   )
 }
 
-function WritingRoute() {
-  const route = writingRoute()
+function WritingRoute({ pathname }: { pathname?: string }) {
+  const route = writingRoute(pathname)
   const post = route?.slug ? getPost(route.slug) : undefined
 
   useEffect(() => {
@@ -73,10 +73,10 @@ function ResumePage() {
   )
 }
 
-function App() {
-  if (!isKnownPath()) return <NotFoundPage />
-  if (isResumePath()) return <ResumePage />
-  if (writingRoute()) return <WritingRoute />
+function App({ pathname }: { pathname?: string }) {
+  if (!isKnownPath(pathname)) return <NotFoundPage />
+  if (isResumePath(pathname)) return <ResumePage />
+  if (writingRoute(pathname)) return <WritingRoute pathname={pathname} />
   return <HomePage />
 }
 

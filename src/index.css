@@ -172,12 +172,14 @@ html.theme-switching * {
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-enter] {
+  /* Prerendered markup is in the first response. Start the entrance once the
+     app has hydrated, so the stagger is already set and does not replay. */
+  html.app-ready [data-enter] {
     animation: block-enter 500ms ease backwards;
     animation-delay: calc(var(--enter-step, 0) * 50ms);
   }
 
-  [data-enter]:focus-within {
+  html.app-ready [data-enter]:focus-within {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;

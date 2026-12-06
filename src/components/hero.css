@@ -26,6 +26,32 @@
   cursor: pointer;
 }
 
+.theme-toggle svg {
+  grid-area: 1 / 1;
+}
+
+.theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-icon-sun {
+    display: none;
+  }
+
+  :root:not([data-theme]) .theme-icon-moon {
+    display: block;
+  }
+}
+
 .theme-toggle:focus-visible {
   border-radius: 999px;
   outline: 2px solid var(--ink);
