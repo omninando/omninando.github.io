@@ -25,6 +25,11 @@
 }
 
 .pig {
+  /* The preview breaks out of the text column. At column width the canvas
+     shrinks so far that the backdrop grain and layered shadows average out. */
+  --pig-width: min(52rem, calc(100vw - 2.5rem));
+  width: var(--pig-width);
+  margin-inline: calc((100% - var(--pig-width)) / 2);
   padding: var(--frame-pad);
   border-radius: calc(var(--frame-radius) * var(--squircle-stretch));
   corner-shape: squircle;
@@ -39,14 +44,14 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, calc(24rem * var(--pig-ratio, 1.7778)));
+  width: min(100%, calc(32rem * var(--pig-ratio, 1.7778)));
   margin-inline: auto;
   overflow: hidden;
   border-radius: calc(
     (var(--frame-radius) - var(--frame-pad)) * var(--squircle-stretch)
   );
   corner-shape: squircle;
-  background: #d3d3d3 url('/experiments/product-image-generator/backdrop.webp')
+  background: #d3d3d3 url('/experiments/product-image-generator/backdrop.png')
     center / 100% 100% no-repeat;
   transition: box-shadow 0.15s ease;
 }

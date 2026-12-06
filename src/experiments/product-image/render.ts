@@ -13,7 +13,9 @@ export const RATIOS: Record<Ratio, { width: number; height: number }> = {
 }
 
 const PADDING = 100
-const RADIUS = 20
+// Squircle corners read smaller than round ones at the same radius, so the
+// radius doubles, as --squircle-stretch does for the site's containers.
+const RADIUS = 20 * 2
 const BORDER_WIDTH = 1
 const BORDER_COLOR = 'white'
 const PLATE = 'rgba(255, 255, 255, 0.7)'
@@ -71,14 +73,36 @@ function tracePlate(
   ctx.beginPath()
   ctx.moveTo(x + tl, y)
   ctx.lineTo(x + width - tr, y)
-  if (tr) ctx.quadraticCurveTo(x + width, y, x + width, y + tr)
+  squircleCorner(ctx, x + width - tr, y + tr, tr, -Math.PI / 2)
   ctx.lineTo(x + width, y + height - br)
-  if (br) ctx.quadraticCurveTo(x + width, y + height, x + width - br, y + height)
+  squircleCorner(ctx, x + width - br, y + height - br, br, 0)
   ctx.lineTo(x + bl, y + height)
-  if (bl) ctx.quadraticCurveTo(x, y + height, x, y + height - bl)
+  squircleCorner(ctx, x + bl, y + height - bl, bl, Math.PI / 2)
   ctx.lineTo(x, y + tl)
-  if (tl) ctx.quadraticCurveTo(x, y, x + tl, y)
+  squircleCorner(ctx, x + tl, y + tl, tl, Math.PI)
   ctx.closePath()
+}
+
+// The superellipse |x|^4 + |y|^4 = 1, the curve CSS `corner-shape: squircle`
+// draws, traced as a quarter turn from `start` around the corner's centre.
+function squircleCorner(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  start: number
+) {
+  if (!radius) return
+  const steps = 48
+  for (let i = 1; i <= steps; i++) {
+    const angle = start + (i / steps) * (Math.PI / 2)
+    const cos = Math.cos(angle)
+    const sin = Math.sin(angle)
+    ctx.lineTo(
+      cx + radius * Math.sign(cos) * Math.sqrt(Math.abs(cos)),
+      cy + radius * Math.sign(sin) * Math.sqrt(Math.abs(sin))
+    )
+  }
 }
 
 function placement(

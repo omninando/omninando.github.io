@@ -16,7 +16,7 @@ import {
   type Ratio,
 } from './render'
 
-const BACKDROP_SRC = '/experiments/product-image-generator/backdrop.webp'
+const BACKDROP_SRC = '/experiments/product-image-generator/backdrop.png'
 
 const DEFAULTS = {
   ratio: '16:9' as Ratio,
