@@ -46,7 +46,7 @@ function socialMeta(): Plugin {
     closeBundle() {
       const indexPath = resolve('dist/index.html')
       const homeHtml = readFileSync(indexPath, 'utf8')
-      // Writing pages and the 404 are copies of the homepage shell. Person
+      // Writing, experiment pages and the 404 are copies of the homepage shell. Person
       // markup belongs on the home page only.
       const shell = homeHtml.replace(
         /\n?[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>/,
@@ -57,7 +57,12 @@ function socialMeta(): Plugin {
       // Title and description are this page's own; it does not canonicalize
       // to the homepage.
       writeFileSync(resolve('dist/404.html'), applySocial(shell, notFoundPage()))
-      for (const entry of [pages.writing, ...pages.essays]) {
+      for (const entry of [
+        pages.writing,
+        ...pages.essays,
+        pages.experimentsIndex,
+        ...pages.experiments,
+      ]) {
         if (!entry.route) continue
         const dir = resolve('dist', entry.route)
         mkdirSync(dir, { recursive: true })

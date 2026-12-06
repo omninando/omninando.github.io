@@ -1,3 +1,4 @@
+import { getExperiment } from './experiments/experiments'
 import { getPost } from './writing/posts'
 
 function currentPath(pathname?: string) {
@@ -29,8 +30,19 @@ export function writingRoute(pathname?: string) {
   return null
 }
 
+export function experimentsRoute(pathname?: string) {
+  const path = normalizePath(currentPath(pathname))
+  if (path === '/experiments') return { slug: null }
+  if (path.startsWith('/experiments/')) {
+    return { slug: decodeURIComponent(path.slice('/experiments/'.length)) }
+  }
+  return null
+}
+
 export function isKnownPath(pathname?: string) {
   if (isHomePath(pathname) || isResumePath(pathname)) return true
+  const experiment = experimentsRoute(pathname)
+  if (experiment) return !experiment.slug || Boolean(getExperiment(experiment.slug))
   const writing = writingRoute(pathname)
   if (!writing) return false
   if (!writing.slug) return true

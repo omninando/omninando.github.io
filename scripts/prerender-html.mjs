@@ -58,6 +58,16 @@ function targets() {
       pathname: entry.pathname,
       needle: essayTitle(entry),
     })),
+    {
+      file: 'dist/experiments/index.html',
+      pathname: pages.experimentsIndex.pathname,
+      needle: 'Experiments',
+    },
+    ...pages.experiments.map((entry) => ({
+      file: path.join('dist', entry.route, 'index.html'),
+      pathname: entry.pathname,
+      needle: essayTitle(entry),
+    })),
   ]
 }
 
@@ -97,6 +107,8 @@ function assertShell(file, html) {
     'https://omninando.com/writing/',
     'https://omninando.com/writing/design-system-documentation-at-scale/',
     'https://omninando.com/writing/alem-das-cores/',
+    'https://omninando.com/experiments/',
+    'https://omninando.com/experiments/product-image-generator/',
     'https://omninando.com/resume/',
   ]) {
     if (!sitemap.includes(`<loc>${loc}</loc>`)) {
@@ -135,7 +147,7 @@ export async function prerenderBodies() {
       }
       const html = withPreloads.replace(ROOT_MARKER, `<div id="root">${body}</div>`)
       if (page.pathname === '/') assertShell(page.file, body)
-      if (page.pathname.startsWith('/writing/')) {
+      if (/^\/(writing|experiments)\//.test(page.pathname)) {
         const canonical = `https://omninando.com${page.pathname}`
         if (!html.includes(`rel="canonical" href="${canonical}"`)) {
           throw new Error(`${page.file} canonical is not ${canonical}.`)

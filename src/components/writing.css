@@ -20,11 +20,11 @@
 }
 
 .writing-page-title {
-  margin: 0 0 0.75rem;
+  margin: calc(48em / 49) 0 calc(16em / 49);
   color: var(--text);
-  font-size: 1.25rem;
+  font-size: var(--type-body);
   font-weight: var(--type-emphasis);
-  line-height: 1.3;
+  line-height: calc(3 / 2);
   letter-spacing: 0;
   text-wrap: balance;
 }
