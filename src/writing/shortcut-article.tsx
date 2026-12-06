@@ -27,7 +27,7 @@ export function ShortcutPromiseArticle() {
         opens. Linear and Google Calendar also use that key to search. Some of
         them let you change the shortcut. The one they ship is still slash.
       </p>
-      <h2>Where slash went</h2>
+      <h2>You look for slash and the key types something else</h2>
       <p>
         On a Swedish keyboard, slash is <code>Shift + 7</code>. The key in the
         US slash spot types a hyphen. German keyboards do the same, on Windows
@@ -68,7 +68,7 @@ export function ShortcutPromiseArticle() {
         which key moved.
       </p>
       <SlashPromiseDemo />
-      <h2>Who it breaks for</h2>
+      <h2>This is fine until it is not your keyboard</h2>
       <p>
         Most keyboards are not US. It is worse if you stay on the keyboard. A
         screen reader user reads the shortcut and presses the key it names. If
