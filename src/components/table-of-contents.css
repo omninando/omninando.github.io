@@ -1,0 +1,201 @@
+/* Wide screens: dash rail in the margin, heading list on hover or focus.
+   Narrow screens: the list sits in the article. Breakpoint matches a column
+   that still leaves room for the rail (page width is min(38rem, 100% - 2.5rem)). */
+.toc {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: max(
+    0.75rem,
+    calc(50% - min(19rem, 50% - 1.25rem) - 2.85rem)
+  );
+  margin: 0;
+}
+
+.toc-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 2rem;
+  max-height: min(60dvh, calc(100dvh - 2rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.toc-rail::-webkit-scrollbar,
+.toc-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.toc-dash {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0.28rem 0.15rem;
+  color: var(--title);
+  cursor: pointer;
+}
+
+.toc-dash.is-hot {
+  color: var(--text);
+}
+
+.toc-dash-mark {
+  display: block;
+  height: 1px;
+  width: var(--toc-dash-width, 0.5rem);
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.toc-panel {
+  position: absolute;
+  inset-inline-start: calc(100% - 2px);
+  top: 50%;
+  translate: 0 -50%;
+  width: max-content;
+  max-width: min(16rem, 42vw);
+  max-height: min(60dvh, calc(100dvh - 2rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0.55rem 0.75rem 0.65rem;
+  border-radius: 0.5rem;
+  background: var(--paper);
+  box-shadow: var(--shadow-box-small);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toc-panel::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  width: 0.55rem;
+}
+
+.toc:hover .toc-panel,
+.toc:focus-within .toc-panel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toc-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--title);
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+}
+
+.toc-panel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-panel ol ol {
+  margin-top: 0.15rem;
+  padding-inline-start: 0.75rem;
+}
+
+.toc-panel li + li {
+  margin-top: 0.15rem;
+}
+
+.toc-panel .toc-link {
+  display: block;
+  color: var(--title);
+  font-size: var(--type-body);
+  font-weight: var(--type-regular);
+  line-height: var(--type-line);
+  text-wrap: pretty;
+}
+
+.toc-panel .toc-link.is-current,
+.toc-panel .toc-link.is-indicated,
+.toc-panel .toc-link:hover,
+.toc-panel .toc-link:focus-visible {
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc-dash-mark {
+    transition:
+      width 180ms cubic-bezier(0.5, 0, 0.2, 1),
+      background-color 180ms ease;
+  }
+
+  .toc-dash {
+    transition: color 180ms ease;
+  }
+
+  .toc-panel {
+    transition: opacity 160ms ease;
+  }
+}
+
+@media (max-width: 899px) {
+  .toc {
+    position: static;
+    translate: none;
+    inset-inline-start: auto;
+    margin: 0 0 1.25rem;
+  }
+
+  .toc-rail {
+    display: none;
+  }
+
+  .toc-panel,
+  .toc:hover .toc-panel,
+  .toc:focus-within .toc-panel {
+    position: static;
+    translate: none;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .toc-panel::before {
+    content: none;
+  }
+}
+
+@media print {
+  .toc {
+    position: static;
+    translate: none;
+    inset-inline-start: auto;
+    margin: 0 0 1rem;
+  }
+
+  .toc-rail {
+    display: none;
+  }
+
+  .toc-panel {
+    position: static;
+    translate: none;
+    opacity: 1;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+}
