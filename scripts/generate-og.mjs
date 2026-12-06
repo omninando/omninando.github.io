@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { openSync } from 'fontkit'
+import { buildMarkGeometry, resolveOptions } from '@highlighters/core/path'
 import sharp from 'sharp'
 import { OG_HEIGHT, OG_WIDTH, socialPages } from './og-pages.mjs'
 
@@ -12,6 +13,9 @@ const outDir = path.join(root, 'public/og')
 const PAPER = '#fbfbfb'
 const INK = '#191919'
 const MUTED = '#646464'
+const MARK = '#c8c8c8'
+// Body line box the site's chisel marker is tuned for.
+const BODY_LINE = 20
 
 const families = {
   sans: {
@@ -84,6 +88,74 @@ function escapeText(value) {
     .replace(/>/g, '&gt;')
 }
 
+function markerOptions(lineHeight) {
+  const scale = lineHeight / BODY_LINE
+  return resolveOptions({
+    renderer: 'svg',
+    paper: { absorbency: 0.45 },
+    markType: 'highlight',
+    color: MARK,
+    opacity: 0.9,
+    blendMode: 'multiply',
+    tip: {
+      type: 'chisel',
+      width: 17 * scale,
+      thickness: 13 * scale,
+      angle: -10,
+      overshoot: 3 * scale,
+      overshootJitter: 2 * scale,
+      angleJitter: 6,
+    },
+    ink: {
+      flow: 0.85,
+      viscosity: 0.3,
+      feathering: 0.62,
+      streakiness: 0.48,
+      dryout: 0.12,
+      startEndBuildup: 0.26,
+      flowFade: 0.4,
+    },
+    edge: {
+      waviness: 1.7 * scale,
+      frequency: 11 * scale,
+      roughness: 0.9,
+      cap: 'round',
+      radius: 3.5 * scale,
+    },
+    seed: 29,
+  })
+}
+
+function markerSeed(text) {
+  let hash = 29
+  for (const char of text) hash = (Math.imul(hash, 33) + char.charCodeAt(0)) >>> 0
+  return hash
+}
+
+function markerMarkup(file, text, size, x, baseline) {
+  const face = font(file)
+  const upem = face.unitsPerEm
+  const cap = ((face.capHeight || face.ascent * 0.72) / upem) * size
+  const descent = Math.abs((face.descent / upem) * size)
+  const padTop = size * 0.06
+  const padBottom = Math.max(size * 0.08, descent * 0.35)
+  const seed = markerSeed(text)
+  const line = {
+    left: x,
+    top: baseline - cap - padTop,
+    width: measure(file, text, size),
+    height: cap + padTop + padBottom,
+    seed,
+    isFirst: true,
+    isLast: true,
+  }
+  const geo = buildMarkGeometry(line, markerOptions(line.height), seed)
+  const path = geo.clipPath.replace(/^path\("/, '').replace(/"\)$/, '')
+  const flowGain = 1 + 0.35 * (0.85 - 0.3)
+  const alpha = Math.min(1, 0.9 * 0.805 * flowGain * (geo.pool.layerScale ?? 1))
+  return `<g transform="translate(${geo.box.x.toFixed(2)} ${geo.box.y.toFixed(2)})" opacity="${alpha.toFixed(3)}" style="mix-blend-mode:multiply"><path d="${path}" fill="${MARK}"/></g>`
+}
+
 function textNode({ x, y, size, weight, fill, family, content, anchor }) {
   const align = anchor ? ` text-anchor="${anchor}"` : ''
   return `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}"${align}>${escapeText(content)}</text>`
@@ -114,7 +186,8 @@ function buildLines(card, spec) {
       weight: spec.emphasisWeight,
       fill: INK,
       file: spec.emphasis,
-      gap: index === titleLines.length - 1 ? 26 : 4,
+      mark: true,
+      gap: index === titleLines.length - 1 ? 26 : 16,
     })
   })
 
@@ -178,8 +251,12 @@ async function renderCard(entry) {
   const footerBlock = lines.at(-1).size * 0.28 + 72
   let y = Math.round((OG_HEIGHT - (blockHeight + footerBlock)) / 2 + lines[0].size * 0.8)
   const nodes = []
+  const marks = []
 
   lines.forEach((line, index) => {
+    if (line.mark) {
+      marks.push(markerMarkup(line.file, line.text, line.size, padX, y))
+    }
     nodes.push(
       textNode({
         x: padX,
@@ -215,6 +292,7 @@ async function renderCard(entry) {
 <svg width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <defs><style type="text/css"><![CDATA[${css}]]></style></defs>
   <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="${PAPER}"/>
+  ${marks.join('\n  ')}
   ${nodes.join('\n  ')}
   <line x1="${padX}" y1="${ruleY}" x2="${OG_WIDTH - padX}" y2="${ruleY}" stroke="#000" stroke-opacity="0.2" stroke-width="1"/>
   ${textNode({
