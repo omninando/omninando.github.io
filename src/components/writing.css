@@ -216,6 +216,8 @@
 }
 
 .shortcut-demo {
+  --frame-radius: 1rem;
+  --frame-pad: 0.55rem;
   margin: 0.35rem 0 0.15rem;
   padding: 0.9rem 0.95rem 0.8rem;
   border: 0;
@@ -358,6 +360,7 @@
   height: 1.35rem;
   padding: 0 0.28rem;
   border: 0;
+  border-radius: calc(var(--frame-radius) - var(--frame-pad));
   box-shadow: var(--stroke);
   color: var(--text);
   font-family: 'Space Mono', ui-monospace, monospace;
