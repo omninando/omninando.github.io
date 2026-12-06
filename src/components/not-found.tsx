@@ -18,14 +18,14 @@ export default function NotFoundPage() {
   }, [])
 
   return (
-    <div className="not-found" ref={staggerEntrance}>
-      <div className="not-found-bar" data-enter>
-        <p className="not-found-home">
-          <MarkerLink href="/">Home</MarkerLink>
-        </p>
-        <ThemeToggle />
-      </div>
-      <main className="not-found-main">
+    <div className="page" ref={staggerEntrance}>
+      <main>
+        <div className="intro-heading" data-enter>
+          <p className="not-found-home">
+            <MarkerLink href="/">Home</MarkerLink>
+          </p>
+          <ThemeToggle />
+        </div>
         <h1 className="not-found-title" data-enter>
           <span className="not-found-code">404</span> this is not the page
           you're looking for
