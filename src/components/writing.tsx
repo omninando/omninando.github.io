@@ -34,14 +34,14 @@ const WritingList = () => {
 export function WritingIndex() {
   return (
     <>
-      <div className="intro-heading" data-enter>
+      <div className="intro-heading">
         <p className="writing-back">
           <HomeLink />
         </p>
         <ThemeToggle />
       </div>
       <section aria-labelledby="writing-page-label">
-        <h1 id="writing-page-label" className="writing-page-title" data-enter>
+        <h1 id="writing-page-label" className="writing-page-title">
           Writing
         </h1>
         <WritingItems />

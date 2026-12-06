@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { armHoverSound } from '../helpers/hover-sound'
-import { staggerEntrance } from '../helpers/stagger-entrance'
 import HomeLink from './home-link'
 import ThemeToggle from './theme-toggle'
 
@@ -18,15 +17,15 @@ export default function NotFoundPage() {
   }, [])
 
   return (
-    <div className="page" ref={staggerEntrance}>
+    <div className="page">
       <main>
-        <div className="intro-heading" data-enter>
+        <div className="intro-heading">
           <p className="not-found-home">
             <HomeLink />
           </p>
           <ThemeToggle />
         </div>
-        <h1 className="not-found-title" data-enter>
+        <h1 className="not-found-title">
           <span className="not-found-code">404</span> this is not the page
           you're looking for
         </h1>
