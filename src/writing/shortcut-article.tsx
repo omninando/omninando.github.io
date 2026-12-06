@@ -114,6 +114,22 @@ export function ShortcutPromiseArticle() {
         it.
       </p>
       <BindingDemo />
+      <h2>If you want it to last, ask Chrome</h2>
+      <p>
+        A list of layouts gets old the day a new keyboard ships. Chrome already
+        has the{' '}
+        <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/Keyboard_API">
+          Keyboard API
+        </Ext>
+        . Ask it for the layout map, and each physical key comes back with the
+        glyph it prints. The hint uses that glyph. You do not add a row for a
+        keyboard you have never seen. Chrome also says when the layout changes.
+        Ask again, and the hint follows the keyboard they just switched to.
+      </p>
+      <p>
+        Where the API is not there yet, keep the US label, and keep the chord
+        off zoom.
+      </p>
       <p>
         <code>G, then a letter</code>, is the usual go-to shortcut.{' '}
         <code>G then A</code> jumps to a page. Fast, if you can see the keys.{' '}
@@ -138,8 +154,8 @@ export function ShortcutPromiseArticle() {
         yours.
       </p>
       <p>
-        Slash feels obvious. So does <code>G then a letter</code>. Sure, on a
-        US keyboard, with no screen reader in the way. That is the trap. If the
+        Slash feels obvious. So does <code>G then a letter</code>. Sure, on a US
+        keyboard, with no screen reader in the way. That is the trap. If the
         hint only works on your keyboard, the shortcut is wrong.
       </p>
     </div>

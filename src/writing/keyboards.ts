@@ -499,32 +499,101 @@ export function exampleLayoutsFromMap(map: LayoutMapLike): {
   return { layout, letters }
 }
 
-let layoutMapRead: Promise<{
+export type ExampleLayouts = {
   layout: LayoutId
   letters: LetterLayoutId
-} | null> | null = null
+}
 
-/** Read the reader's layout once. Missing API or a failed read stays on US. */
-export function readExampleLayouts() {
-  if (layoutMapRead) return layoutMapRead
-  layoutMapRead = (async () => {
-    const keyboard = (
-      navigator as Navigator & {
-        keyboard?: { getLayoutMap?: () => Promise<LayoutMapLike> }
-      }
-    ).keyboard
-    if (!keyboard?.getLayoutMap) return null
-    try {
-      const map = await keyboard.getLayoutMap()
-      return exampleLayoutsFromMap({
-        get(code) {
-          const value = map.get(code)
-          return value ? value : undefined
-        },
-      })
-    } catch {
-      return null
-    }
-  })()
-  return layoutMapRead
+type LayoutWatcher = {
+  /** The layout changed. Clear a manual pick before the new map arrives. */
+  onSwitch: () => void
+  onLayouts: (found: ExampleLayouts, reason: 'read' | 'change') => void
+}
+
+type LayoutKeyboard = EventTarget & {
+  getLayoutMap?: () => Promise<LayoutMapLike>
+}
+
+function readerKeyboard(): LayoutKeyboard | null {
+  const keyboard = (navigator as Navigator & { keyboard?: LayoutKeyboard })
+    .keyboard
+  return keyboard ?? null
+}
+
+function layoutsFromMap(map: LayoutMapLike): ExampleLayouts {
+  return exampleLayoutsFromMap({
+    get(code) {
+      const value = map.get(code)
+      return value ? value : undefined
+    },
+  })
+}
+
+const layoutWatchers = new Set<LayoutWatcher>()
+let layoutListening = false
+let layoutGeneration = 0
+let layoutRead: Promise<ExampleLayouts | null> | null = null
+
+function readLayouts(): Promise<ExampleLayouts | null> {
+  if (layoutRead) return layoutRead
+  const keyboard = readerKeyboard()
+  const generation = layoutGeneration
+  if (!keyboard?.getLayoutMap) return Promise.resolve(null)
+  const task = keyboard
+    .getLayoutMap()
+    .then(
+      (map) => layoutsFromMap(map),
+      () => null
+    )
+    .then((found) => {
+      if (layoutRead === task) layoutRead = null
+      return generation === layoutGeneration ? found : null
+    })
+  layoutRead = task
+  return task
+}
+
+function onLayoutChange() {
+  layoutGeneration += 1
+  layoutRead = null
+  for (const watcher of layoutWatchers) watcher.onSwitch()
+  const generation = layoutGeneration
+  void readLayouts().then((found) => {
+    if (!found || generation !== layoutGeneration) return
+    for (const watcher of layoutWatchers) watcher.onLayouts(found, 'change')
+  })
+}
+
+function listenForLayoutChange() {
+  if (layoutListening) return
+  const keyboard = readerKeyboard()
+  if (!keyboard?.addEventListener) return
+  keyboard.addEventListener('layoutchange', onLayoutChange)
+  layoutListening = true
+}
+
+function stopListeningForLayoutChange() {
+  if (!layoutListening) return
+  readerKeyboard()?.removeEventListener('layoutchange', onLayoutChange)
+  layoutListening = false
+}
+
+/** Read the layout map, then again whenever the browser reports a layout change. */
+export function watchExampleLayouts(watcher: LayoutWatcher) {
+  layoutWatchers.add(watcher)
+  listenForLayoutChange()
+  const generation = layoutGeneration
+  void readLayouts().then((found) => {
+    if (
+      !found ||
+      !layoutWatchers.has(watcher) ||
+      generation !== layoutGeneration
+    )
+      return
+    watcher.onLayouts(found, 'read')
+  })
+  return () => {
+    layoutWatchers.delete(watcher)
+    if (layoutWatchers.size === 0) stopListeningForLayoutChange()
+  }
 }

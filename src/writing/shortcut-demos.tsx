@@ -15,7 +15,7 @@ import {
   cornerGlyph,
   detectPlatform,
   drawerChord,
-  readExampleLayouts,
+  watchExampleLayouts,
   layouts,
   layoutOrder,
   letterLayouts,
@@ -660,16 +660,17 @@ export function SlashPromiseDemo() {
   const command = commandName(platform)
 
   useEffect(() => {
-    let cancel = false
-    void readExampleLayouts().then((found) => {
-      if (cancel || !found || layoutTouched.current) return
-      setLayoutId(found.layout)
-      setOpen(false)
-      setReadout({ text: '' })
+    return watchExampleLayouts({
+      onSwitch() {
+        layoutTouched.current = false
+      },
+      onLayouts(found) {
+        if (layoutTouched.current) return
+        setLayoutId(found.layout)
+        setOpen(false)
+        setReadout({ text: '' })
+      },
     })
-    return () => {
-      cancel = true
-    }
   }, [])
 
   function activate(code: string, source: KeySource) {
@@ -992,21 +993,22 @@ export function BindingDemo() {
   const target = letterTarget(lettersId)
 
   useEffect(() => {
-    let cancel = false
-    void readExampleLayouts().then((found) => {
-      if (cancel || !found) return
-      if (!lettersTouched.current) {
-        setLettersId(found.letters)
-        setLetterReadout({ text: '' })
-      }
-      if (!layoutTouched.current) {
-        setLayoutId(found.layout)
-        setPunctReadout({ text: '' })
-      }
+    return watchExampleLayouts({
+      onSwitch() {
+        lettersTouched.current = false
+        layoutTouched.current = false
+      },
+      onLayouts(found) {
+        if (!lettersTouched.current) {
+          setLettersId(found.letters)
+          setLetterReadout({ text: '' })
+        }
+        if (!layoutTouched.current) {
+          setLayoutId(found.layout)
+          setPunctReadout({ text: '' })
+        }
+      },
     })
-    return () => {
-      cancel = true
-    }
   }, [])
 
   function pressLetter(code: string, source: KeySource) {
