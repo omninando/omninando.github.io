@@ -7,6 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { playHoverSound } from '../helpers/hover-sound'
+import { useMarkerHighlight } from '../helpers/use-marker-highlight'
 import {
   altGlyph,
   altName,
@@ -656,6 +658,9 @@ export function SlashPromiseDemo() {
   const [readout, setReadout] = useState<Readout>({ text: '' })
   const mods = useModifiers()
   const noteId = useId()
+  const resetRef = useRef<HTMLButtonElement>(null)
+  const { showActive: showResetMark, showResting: restResetMark } =
+    useMarkerHighlight(resetRef)
   const layout = layouts[layoutId]
   const command = commandName(platform)
 
@@ -872,7 +877,23 @@ export function SlashPromiseDemo() {
           />
         </TryBoard>
         <Report readout={readout} />
-        <button type="button" className="shortcut-reset" onClick={reset}>
+        <button
+          type="button"
+          ref={resetRef}
+          className="shortcut-reset marker-link"
+          onClick={reset}
+          onFocus={() => showResetMark()}
+          onBlur={() => restResetMark(resetRef.current)}
+          onPointerEnter={() => {
+            playHoverSound()
+            if (
+              window.matchMedia('(hover: hover) and (pointer: fine)').matches
+            ) {
+              showResetMark()
+            }
+          }}
+          onPointerLeave={() => restResetMark(resetRef.current)}
+        >
           Reset
         </button>
       </div>

@@ -604,8 +604,6 @@
   font: inherit;
   font-size: var(--type-body);
   line-height: var(--type-line);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
   cursor: pointer;
 }
 
