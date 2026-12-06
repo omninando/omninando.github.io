@@ -14,12 +14,12 @@ export function ShortcutPromiseArticle() {
   return (
     <div className="writing-body">
       <p>
-        ⌘ / opens the keyboard shortcuts drawer, and the first row of that
-        drawer usually is the same chord. On a US keyboard that is a good
-        shortcut. Slash has its own key, unshifted, beside the right Shift, and
-        the question mark sits on top of it. Slash for help and question mark
-        for help are the same move. The hint says hold this modifier and press
-        this key, and the drawer opens. It assumes a US keyboard.
+        <code>⌘ /</code> opens the keyboard shortcuts drawer, and the first row
+        of that drawer usually is the same chord. On a US keyboard that is a
+        good shortcut. Slash has its own key, unshifted, beside the right Shift,
+        and the question mark sits on top of it. Slash for help and question
+        mark for help are the same move. The hint says hold this modifier and
+        press this key, and the drawer opens. It assumes a US keyboard.
       </p>
       <p>
         Claude, ChatGPT, Linear, Slack, and Google Calendar all give{' '}
@@ -29,28 +29,27 @@ export function ShortcutPromiseArticle() {
       </p>
       <h2>Where slash went</h2>
       <p>
-        On a Swedish keyboard, slash is Shift + 7. The key in the US slash
-        spot types a hyphen. German keyboards do the same, on Windows and on a
-        Mac. You read ⌘ / and try it two ways. Both fail. The key in the slash
-        spot sends ⌘ -, and the browser zooms out before the app ever sees it.
-        The key that actually types a slash is ⌘ ⇧ 7. The hint never said that.
-        On a Mac that chord shows up as the digit 7, because with ⌘ held the
-        browser reports the unshifted character. A check for <code>/</code>{' '}
-        misses it.
+        On a Swedish keyboard, slash is <code>Shift + 7</code>. The key in the
+        US slash spot types a hyphen. German keyboards do the same, on Windows
+        and on a Mac. You read <code>⌘ /</code> and try it two ways. Both fail.
+        The key in the slash spot sends <code>⌘ -</code>, and the browser zooms
+        out before the app ever sees it. The key that actually types a slash is{' '}
+        <code>⌘ ⇧ 7</code>. The hint never said that. On a Mac that chord shows
+        up as the digit 7, because with ⌘ held the browser reports the unshifted
+        character. A check for <code>/</code> misses it.
       </p>
       <p>
-        Brazilian Portuguese goes the other way. On ABNT2, Windows and Linux
-        put slash on an extra key between the period and the right Shift. No
-        shift, question mark above it. The US slash key types a semicolon. The
-        hint is right about the character. A check for a key named{' '}
-        <code>Slash</code> still never fires, because that key is{' '}
-        <code>IntlRo</code>. Same layout on an Apple keyboard, no extra key, so
-        slash moves to Option + Q, over on the far left.
+        Brazilian Portuguese goes the other way. On ABNT2, Windows and Linux put
+        slash on an extra key between the period and the right Shift. No shift,
+        question mark above it. The US slash key types a semicolon. The hint is
+        right about the character. A check for a key named <code>Slash</code>{' '}
+        still never fires, because that key is <code>IntlRo</code>. Same layout
+        on an Apple keyboard, no extra key, so slash moves to{' '}
+        <code>Option + Q</code>, over on the far left.
       </p>
       <p>
         Brackets, backslash, and the apostrophe move too. On Swedish and German
-        keyboards the square brackets need AltGr on Windows and Option on a
-        Mac.{' '}
+        keyboards the square brackets need AltGr on Windows and Option on a Mac.{' '}
         <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key">
           <code>event.key</code>
         </Ext>{' '}
@@ -74,35 +73,36 @@ export function ShortcutPromiseArticle() {
         Most keyboards are not US. It is worse if you stay on the keyboard. A
         screen reader user reads the shortcut and presses the key it names. If
         that key is somewhere else, nothing says why the drawer stayed shut.
-        Switch and dictation send a key by the character's name. On their
-        layout that name is a different physical key, often with a modifier the
-        hint left out. Type with one hand and every extra modifier costs you.
+        Switch and dictation send a key by the character's name. On their layout
+        that name is a different physical key, often with a modifier the hint
+        left out. Type with one hand and every extra modifier costs you.
       </p>
       <p>
         <Ext href="https://www.w3.org/WAI/WCAG21/Understanding/character-key-shortcuts.html">
           WCAG 2.1.4, Character Key Shortcuts
         </Ext>{' '}
         is about a letter or a punctuation mark that fires on its own. People
-        need a way to turn it off, remap it, or limit it to when that control
-        is focused.         Speech input and stray keys hit it all the time. The notes also say
-        the combo for a character changes with the keyboard. Tie the shortcut
-        to the character, and it is a different shortcut for different people.
+        need a way to turn it off, remap it, or limit it to when that control is
+        focused. Speech input and stray keys hit it all the time. The notes also
+        say the combo for a character changes with the keyboard. Tie the
+        shortcut to the character, and it is a different shortcut for different
+        people.
       </p>
       <h2>What to bind</h2>
       <p>
         The shortcut has to fire from the key the hint names, on every layout.
       </p>
       <p>
-        Letters follow the character. ⌘ K is the key with K printed on it, on
-        AZERTY, QWERTZ, and Dvorak. A layout with no Latin letters uses the US
-        spot for that letter. Punctuation and digits follow position.{' '}
-        <code>/</code> has no stable home, so <code>event.code</code> is the
-        name you keep. Lint fails a letter checked against a position name, and
-        a shortcut with no modifier. The message quotes 2.1.4.
+        Letters follow the character. <code>⌘ K</code> is the key with K printed
+        on it, on AZERTY, QWERTZ, and Dvorak. A layout with no Latin letters
+        uses the US spot for that letter. Punctuation and digits follow
+        position. <code>/</code> has no stable home, so <code>event.code</code>{' '}
+        is the name you keep. Lint fails a letter checked against a position
+        name, and a shortcut with no modifier. The message quotes 2.1.4.
       </p>
       <p>
-        If you bind a position, the hint has to show what that key prints.
-        Where Chromium's{' '}
+        If you bind a position, the hint has to show what that key prints. Where
+        Chromium's{' '}
         <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/Keyboard/getLayoutMap">
           layout map
         </Ext>{' '}
@@ -110,13 +110,13 @@ export function ShortcutPromiseArticle() {
         keyboard the bracket shortcut's hint shows å. If there is no map, the
         cap keeps the US label and the chord stays off the browser's zoom. The
         drawer's own shortcut does the same. If the slash position prints a
-        hyphen, the chord changes so it does not zoom, and the hint changes
-        with it.
+        hyphen, the chord changes so it does not zoom, and the hint changes with
+        it.
       </p>
       <BindingDemo />
       <p>
-        G, then a letter, is the usual go-to shortcut. G then A jumps to a
-        page. Fast, if you can see the keys.{' '}
+        <code>G, then a letter</code>, is the usual go-to shortcut.{' '}
+        <code>G then A</code> jumps to a page. Fast, if you can see the keys.{' '}
         <Ext href="https://www.freedomscientific.com/training/jaws/hotkeys/">
           JAWS
         </Ext>{' '}
@@ -131,15 +131,15 @@ export function ShortcutPromiseArticle() {
       <h2>Next to the key cap</h2>
       <p>
         The letter-or-position rule is next to the code that draws a key cap.
-        The drawer, the menus, and search all go through it.
-        The design system says the rule in one line, so the next shortcut has
-        to follow it. Bind the key the hint names. Label the cap with what that
-        key prints. Try it on a keyboard that is not yours.
+        The drawer, the menus, and search all go through it. The design system
+        says the rule in one line, so the next shortcut has to follow it. Bind
+        the key the hint names. Label the cap with what that key prints. Try it
+        on a keyboard that is not yours.
       </p>
       <p>
-        Slash feels obvious. So does G then a letter. They are obvious on a US
-        keyboard, with no screen reader in the way. That is the trap. If the
-        hint only works on your keyboard, the shortcut is wrong.
+        Slash feels obvious. So does <code>G then a letter</code>. They are
+        obvious on a US keyboard, with no screen reader in the way. That is the
+        trap. If the hint only works on your keyboard, the shortcut is wrong.
       </p>
     </div>
   )

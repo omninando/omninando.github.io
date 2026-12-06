@@ -404,21 +404,6 @@ export function reportedCharacter(key: KeyDef, mods: Mods, platform: Platform) {
   return producedCharacter(key, mods)
 }
 
-export function slashSummary(layout: Layout, platform: Platform) {
-  const alt = altName(platform)
-  switch (layout.id) {
-    case 'us':
-      return 'Slash is its own key, left of the right Shift.'
-    case 'sv':
-    case 'de':
-      return 'Slash is Shift 7. The key in the US slash position types a hyphen.'
-    case 'abnt2':
-      return 'Slash is the extra key before the right Shift. The US slash key types a semicolon.'
-    case 'mac-br':
-      return `Slash is ${alt} Q, on the far left. The US slash key types a semicolon.`
-  }
-}
-
 export function cornerGlyph(layout: Layout, code: string) {
   const key = layout.keys[code]
   if (!key) return ''

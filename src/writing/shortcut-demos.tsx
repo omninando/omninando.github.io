@@ -21,7 +21,6 @@ import {
   producedCharacter,
   reportedCharacter,
   SLASH_ROWS,
-  slashSummary,
   speak,
   LETTER_ROWS,
   type KeyDef,
@@ -42,7 +41,7 @@ type KeySource = {
 } | null
 
 type Readout = {
-  text: string
+  text: ReactNode
   eventKey?: string
   eventCode?: string
 }
@@ -100,7 +99,7 @@ function Choice({
   value: string
   checked: boolean
   onChange: () => void
-  label: string
+  label: ReactNode
 }) {
   return (
     <label className="shortcut-choice">
@@ -124,7 +123,7 @@ function RadioRow<T extends string>({
 }: {
   legend: string
   value: T
-  options: { id: T; name: string }[]
+  options: { id: T; name: ReactNode }[]
   onChange: (id: T) => void
 }) {
   const name = useId()
@@ -485,7 +484,12 @@ export function SlashPromiseDemo() {
       const next = Math.max(40, zoom - 10)
       setZoom(next)
       setReadout({
-        text: `${line} Zoomed to ${next} percent. The browser took ${command} hyphen before the app heard it.`,
+        text: (
+          <>
+            {line} Zoomed to {next} percent. The browser took{' '}
+            <code>{command} hyphen</code> before the app heard it.
+          </>
+        ),
         eventKey: reported,
         eventCode: code,
       })
@@ -504,16 +508,22 @@ export function SlashPromiseDemo() {
     if (!active.alt && reported === '/') {
       const state = open ? 'closed' : 'opened'
       setOpen(!open)
-      const caveat =
-        active.shift && code === 'Digit7'
-          ? ` The hint said ${command} slash, not ${command} Shift 7.`
-          : ''
-      const intl =
-        code === 'IntlRo'
-          ? ' A matcher looking for a key named Slash never fires, because this key is IntlRo.'
-          : ''
       setReadout({
-        text: `${line} The drawer ${state}.${caveat}${intl}`,
+        text: (
+          <>
+            {line} The drawer {state}.
+            {active.shift && code === 'Digit7' ? (
+              <>
+                {' '}
+                The hint said <code>{command} slash</code>, not{' '}
+                <code>{command} Shift 7</code>.
+              </>
+            ) : null}
+            {code === 'IntlRo'
+              ? ' A matcher looking for a key named Slash never fires, because this key is IntlRo.'
+              : null}
+          </>
+        ),
         eventKey: reported,
         eventCode: code,
       })
@@ -595,7 +605,7 @@ export function SlashPromiseDemo() {
           aria-live="polite"
           aria-atomic="true"
         >
-          {slashSummary(layout, platform)} {platformNote}
+          <SlashFacts layout={layout} platform={platform} /> {platformNote}
         </p>
         <div className="shortcut-stage">
           <p className="shortcut-zoom">
@@ -652,7 +662,7 @@ export function SlashPromiseDemo() {
       <figcaption>
         The filled key types a slash. The dashed key is the US slash position
         when that key prints something else. The hint still says{' '}
-        {commandGlyph(platform)} /.
+        <code>{commandGlyph(platform)} /</code>.
       </figcaption>
     </figure>
   )
@@ -687,19 +697,63 @@ function letterSummary(id: LetterLayoutId) {
   }
 }
 
-function bindingSummary(
-  layout: Layout,
-  mapAvailable: boolean,
+function SlashFacts({
+  layout,
+  platform,
+}: {
+  layout: Layout
   platform: Platform
-) {
-  if (!mapAvailable) {
-    return `The layout map is missing. The cap keeps the US slash label, and the chord adds Shift so it stays off zoom. ${slashSummary(layout, platform)}`
+}) {
+  const alt = altName(platform)
+  switch (layout.id) {
+    case 'us':
+      return <>Slash is its own key, left of the right Shift.</>
+    case 'sv':
+    case 'de':
+      return (
+        <>
+          Slash is <code>Shift 7</code>. The key in the US slash position types
+          a hyphen.
+        </>
+      )
+    case 'abnt2':
+      return (
+        <>
+          Slash is the extra key before the right Shift. The US slash key types
+          a semicolon.
+        </>
+      )
+    case 'mac-br':
+      return (
+        <>
+          Slash is <code>{alt} Q</code>, on the far left. The US slash key types
+          a semicolon.
+        </>
+      )
   }
+}
+
+function BindingNote({
+  layout,
+  mapAvailable,
+  platform,
+}: {
+  layout: Layout
+  mapAvailable: boolean
+  platform: Platform
+}) {
   const chord = drawerChord(layout, true)
-  if (chord.alt) {
-    return `The slash position prints a hyphen, so the chord adds ${altName(platform)} and the cap shows hyphen. ${slashSummary(layout, platform)}`
-  }
-  return `The cap shows ${speak(chord.label)}, the glyph on the US slash position. ${slashSummary(layout, platform)}`
+  const lead = !mapAvailable
+    ? 'The layout map is missing. The cap keeps the US slash label, and the chord adds Shift so it stays off zoom. '
+    : chord.alt
+      ? `The slash position prints a hyphen, so the chord adds ${altName(platform)} and the cap shows hyphen. `
+      : `The cap shows ${speak(chord.label)}, the glyph on the US slash position. `
+  return (
+    <>
+      {lead}
+      <SlashFacts layout={layout} platform={platform} />
+    </>
+  )
 }
 
 export function BindingDemo() {
@@ -735,7 +789,11 @@ export function BindingDemo() {
     }
     if (active.shift || active.alt) {
       setLetterReadout({
-        text: `${line} That modifier is not part of ${command} K.`,
+        text: (
+          <>
+            {line} That modifier is not part of <code>{command} K</code>.
+          </>
+        ),
         eventKey: reported,
         eventCode: code,
       })
@@ -743,9 +801,17 @@ export function BindingDemo() {
     }
     if (code === target) {
       const text =
-        lettersId === 'el'
-          ? `${line} ${command} K fired from the US position. This layout has no Latin K to follow.`
-          : `${line} ${command} K fired. It followed the key with K printed on it.`
+        lettersId === 'el' ? (
+          <>
+            {line} <code>{command} K</code> fired from the US position. This
+            layout has no Latin K to follow.
+          </>
+        ) : (
+          <>
+            {line} <code>{command} K</code> fired. It followed the key with K
+            printed on it.
+          </>
+        )
       setLetterReadout({ text, eventKey: reported, eventCode: code })
       return
     }
@@ -758,7 +824,12 @@ export function BindingDemo() {
       return
     }
     setLetterReadout({
-      text: `${line} That key prints ${speak(key.base)}. ${command} K did not fire.`,
+      text: (
+        <>
+          {line} That key prints {speak(key.base)}. <code>{command} K</code> did
+          not fire.
+        </>
+      ),
       eventKey: reported,
       eventCode: code,
     })
@@ -805,7 +876,13 @@ export function BindingDemo() {
       code === 'Slash'
     ) {
       setPunctReadout({
-        text: `${line} The browser would zoom out on ${command} hyphen before the app saw it. The shortcut is waiting for a different chord.`,
+        text: (
+          <>
+            {line} The browser would zoom out on <code>{command} hyphen</code>{' '}
+            before the app saw it. The shortcut is waiting for a different
+            chord.
+          </>
+        ),
         eventKey: reported,
         eventCode: code,
       })
@@ -951,7 +1028,11 @@ export function BindingDemo() {
             aria-live="polite"
             aria-atomic="true"
           >
-            {bindingSummary(layout, !mapMissing, platform)}
+            <BindingNote
+              layout={layout}
+              mapAvailable={!mapMissing}
+              platform={platform}
+            />
           </p>
           <div className="shortcut-line">
             <span>Keyboard shortcuts</span>
@@ -1030,7 +1111,13 @@ export function SequenceDemo() {
       }
       if (code === 'KeyA' && step === 1) {
         setStep(0)
-        setReadout({ text: 'Opened. The sequence was G, then A.' })
+        setReadout({
+          text: (
+            <>
+              Opened. The sequence was <code>G, then A</code>.
+            </>
+          ),
+        })
         return
       }
       setStep(0)
@@ -1039,7 +1126,11 @@ export function SequenceDemo() {
     }
     if (code === 'KeyA' && active.command && active.alt && !active.shift) {
       setReadout({
-        text: `Opened. The modifier form is ${command} ${alt} A.`,
+        text: (
+          <>
+            Opened. The modifier form is <code>{`${command} ${alt} A`}</code>.
+          </>
+        ),
       })
       return
     }
@@ -1054,14 +1145,25 @@ export function SequenceDemo() {
       return
     }
     setReadout({
-      text: `That chord did not match ${command} ${alt} A.`,
+      text: (
+        <>
+          That chord did not match <code>{`${command} ${alt} A`}</code>.
+        </>
+      ),
     })
   }
 
   const note =
-    mode === 'letters'
-      ? 'Press G, then A, with no modifier.'
-      : `Press ${command} ${alt} A. The letters alone will not fire.`
+    mode === 'letters' ? (
+      <>
+        Press <code>G, then A</code>, with no modifier.
+      </>
+    ) : (
+      <>
+        Press <code>{`${command} ${alt} A`}</code>. The letters alone will not
+        fire.
+      </>
+    )
 
   return (
     <figure className="writing-figure">
@@ -1070,7 +1172,7 @@ export function SequenceDemo() {
           legend="Sequence shortcuts"
           value={mode}
           options={[
-            { id: 'letters', name: 'G then A' },
+            { id: 'letters', name: <code>G then A</code> },
             { id: 'modifier', name: 'With a modifier' },
           ]}
           onChange={choose}
@@ -1127,8 +1229,8 @@ export function SequenceDemo() {
         <Report readout={readout} />
       </div>
       <figcaption>
-        G then A, or the same action behind {command} {alt} A. The hint follows
-        the setting.
+        <code>G then A</code>, or the same action behind{' '}
+        <code>{`${command} ${alt} A`}</code>. The hint follows the setting.
       </figcaption>
     </figure>
   )
