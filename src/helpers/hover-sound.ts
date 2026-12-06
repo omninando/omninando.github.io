@@ -3,6 +3,7 @@ const HOVER_COOLDOWN_MS = 40
 let context: AudioContext | null = null
 let lastHoverAt = 0
 let armed = false
+let hoverResumeTried = false
 // A touch press only counts as a user gesture from pointerup/touchend/click
 // (Chrome's activation rules; iOS unlocks on touchend). A chirp asked for on
 // the first pointerdown waits here for that moment instead of being parked in
@@ -96,6 +97,10 @@ export function armHoverSound() {
   window.addEventListener('touchcancel', onCancel, options)
 }
 
+function autoplayAllowed() {
+  return navigator.getAutoplayPolicy?.('audiocontext') !== 'disallowed'
+}
+
 function canPlay(audio: AudioContext, force: boolean) {
   if (force || audio.state === 'running') return true
   // Hover before any gesture must not schedule into a suspended timeline.
@@ -156,13 +161,28 @@ function playTone({
  */
 export function playHoverSound(fromTouch = false) {
   if (typeof window === 'undefined') return
-  // Don't construct a context on a bare hover. That work belongs to the gesture.
-  if (
-    !fromTouch &&
-    navigator.userActivation?.isActive !== true &&
-    (!context || context.state !== 'running')
-  ) {
-    return
+  // A bare hover can't unlock audio, but the browser may already allow it:
+  // Chrome carries the click that navigated here from a same-origin page, and
+  // a site can be allowed to autoplay. Constructing the context (and, since
+  // WebKit always starts suspended, one resume()) is the only way to ask.
+  // Nothing is scheduled into a suspended context; a refused one waits for the
+  // next pointerdown, click or keydown.
+  if (!fromTouch && navigator.userActivation?.isActive !== true) {
+    const audio = context ?? (autoplayAllowed() ? getContext() : null)
+    if (!audio) return
+    if (audio.state !== 'running') {
+      if (!hoverResumeTried) {
+        hoverResumeTried = true
+        const askedAt = performance.now()
+        audio
+          .resume()
+          .then(() => {
+            if (performance.now() - askedAt < 150) playHoverSound()
+          })
+          .catch(() => {})
+      }
+      return
+    }
   }
 
   const now = performance.now()
@@ -249,5 +269,9 @@ export function playThemeToggleSound(toDark: boolean, onlyIfRunning = false) {
 declare global {
   interface Window {
     webkitAudioContext?: typeof AudioContext
+  }
+  interface Navigator {
+    // Firefox only so far.
+    getAutoplayPolicy?: (type: 'audiocontext') => 'allowed' | 'allowed-muted' | 'disallowed'
   }
 }
