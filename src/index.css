@@ -221,13 +221,14 @@ html.theme-switching * {
 
 @media screen and (prefers-reduced-motion: no-preference) {
   /* Prerendered markup is in the first response. Start the entrance once the
-     app has hydrated, so the stagger is already set and does not replay. */
-  html.app-ready [data-enter] {
+     app has hydrated, so the stagger is already set and does not replay.
+     Returning to home from a subpage skips it (see home-return.ts). */
+  html.app-ready:not(.entrance-settled) [data-enter] {
     animation: block-enter 500ms ease backwards;
     animation-delay: calc(var(--enter-step, 0) * 50ms);
   }
 
-  html.app-ready [data-enter]:focus-within {
+  html.app-ready:not(.entrance-settled) [data-enter]:focus-within {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
