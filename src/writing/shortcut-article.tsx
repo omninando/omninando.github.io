@@ -88,7 +88,7 @@ export function ShortcutPromiseArticle() {
         shortcut to the character, and it is a different shortcut for different
         people.
       </p>
-      <h2>What to bind</h2>
+      <h2>Bind the letter to the glyph, and slash to the spot</h2>
       <p>
         The shortcut has to fire from the key the hint names, on every layout.
       </p>
@@ -128,7 +128,7 @@ export function ShortcutPromiseArticle() {
         the hint and the key disagree, the hint is wrong.
       </p>
       <SequenceDemo />
-      <h2>Next to the key cap</h2>
+      <h2>Closing thoughts</h2>
       <p>
         The letter-or-position rule is next to the code that draws a key cap.
         The drawer, the menus, and search all go through it. The design system
