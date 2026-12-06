@@ -26,11 +26,9 @@ export default function NotFoundPage() {
         <ThemeToggle />
       </div>
       <main className="not-found-main">
-        <p className="not-found-code" data-enter>
-          404
-        </p>
         <h1 className="not-found-title" data-enter>
-          this is not the page you're looking for
+          <span className="not-found-code">404</span> this is not the page
+          you're looking for
         </h1>
       </main>
     </div>
