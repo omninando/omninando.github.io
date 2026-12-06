@@ -38,6 +38,27 @@ function loadPosts() {
     .filter((post) => post.slug && post.title)
 }
 
+function loadExperiments() {
+  const source = fs.readFileSync(
+    path.join(root, 'src/experiments/experiments.ts'),
+    'utf8'
+  )
+  const array = source.slice(source.indexOf('export const experiments'))
+  const blocks = array.match(/\{[^{}]*\}/g) ?? []
+  return blocks
+    .map((block) => ({
+      slug: field(block, 'slug'),
+      title: field(block, 'title'),
+      date: field(block, 'date'),
+    }))
+    .filter((experiment) => experiment.slug && experiment.title)
+}
+
+const EXPERIMENT_BLURBS = {
+  'product-image-generator':
+    'Frame a screenshot on a soft backdrop with layered shadows, right in the browser, and download it as a PNG.',
+}
+
 function field(block, name) {
   const match = block.match(new RegExp(`${name}:\\s*'((?:\\\\'|[^'])*)'`))
   return match ? match[1].replace(/\\'/g, "'") : undefined
@@ -105,6 +126,28 @@ export function socialPages() {
     })
   )
 
+  const experimentsIndex = page({
+    id: 'experiments',
+    route: 'experiments',
+    pathname: '/experiments/',
+    title: 'Experiments — Fernando Coelho',
+    description: 'Small tools Fernando Coelho builds and uses, running right in the browser.',
+    imageAlt: 'Experiments by Fernando Coelho',
+    card: { text: 'Experiments' },
+  })
+
+  const experiments = loadExperiments().map((experiment) =>
+    page({
+      id: experiment.slug,
+      route: `experiments/${experiment.slug}`,
+      pathname: `/experiments/${experiment.slug}/`,
+      title: `${experiment.title} — Fernando Coelho`,
+      description: EXPERIMENT_BLURBS[experiment.slug] || experiment.title,
+      imageAlt: experiment.title,
+      card: { text: experiment.title },
+    })
+  )
+
   const resume = page({
     id: 'resume',
     pathname: '/resume/',
@@ -119,8 +162,10 @@ export function socialPages() {
     home,
     writing,
     essays,
+    experimentsIndex,
+    experiments,
     resume,
-    all: [home, writing, ...essays, resume],
+    all: [home, writing, ...essays, experimentsIndex, ...experiments, resume],
   }
 }
 
@@ -180,7 +225,14 @@ export function socialBlock(entry) {
 }
 
 export function sitemapXml(pages = socialPages()) {
-  const entries = [pages.home, pages.writing, ...pages.essays, pages.resume]
+  const entries = [
+    pages.home,
+    pages.writing,
+    ...pages.essays,
+    pages.experimentsIndex,
+    ...pages.experiments,
+    pages.resume,
+  ]
   const urls = entries
     .map((entry) => {
       const loc = escapeXml(`${SITE}${entry.pathname}`)
@@ -228,6 +280,11 @@ export function pageForPath(pathname, pages = socialPages()) {
   if (path.startsWith('/writing/')) {
     const slug = path.slice('/writing/'.length)
     return pages.essays.find((entry) => entry.id === slug) ?? null
+  }
+  if (path === '/experiments') return pages.experimentsIndex
+  if (path.startsWith('/experiments/')) {
+    const slug = path.slice('/experiments/'.length)
+    return pages.experiments.find((entry) => entry.id === slug) ?? null
   }
   return null
 }

@@ -1,0 +1,225 @@
+.experiment-intro {
+  margin: 0.9rem 0 1rem;
+  color: var(--text);
+  font-size: var(--type-body);
+  line-height: calc(3 / 2);
+}
+
+.marker-button {
+  padding: 0.15rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  cursor: pointer;
+}
+
+.marker-button .stack-name {
+  font-weight: inherit;
+}
+
+.marker-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pig {
+  padding: var(--frame-pad);
+  border-radius: calc(var(--frame-radius) * var(--squircle-stretch));
+  corner-shape: squircle;
+  box-shadow: inset 0 0 0 var(--hairline)
+    var(--color-ds-border-neutral-separator);
+  background: var(--color-ds-bg-paper);
+}
+
+/* The backdrop is part of the exported image, so it stays light in both
+   themes. Anything drawn over it sits on its own paper plate. */
+.pig-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, calc(24rem * var(--pig-ratio, 1.7778)));
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: calc(
+    (var(--frame-radius) - var(--frame-pad)) * var(--squircle-stretch)
+  );
+  corner-shape: squircle;
+  background: #d3d3d3 url('/experiments/product-image-generator/backdrop.webp')
+    center / 100% 100% no-repeat;
+  transition: box-shadow 0.15s ease;
+}
+
+.pig-stage.is-dragging {
+  box-shadow:
+    inset 0 0 0 2px var(--paper),
+    inset 0 0 0 4px var(--ink);
+}
+
+.pig-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pig-canvas[hidden] {
+  display: none;
+}
+
+.pig-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.65rem 1rem 0.7rem;
+  border-radius: calc(0.75rem * var(--squircle-stretch));
+  corner-shape: squircle;
+  box-shadow: inset 0 0 0 var(--hairline)
+    var(--color-ds-border-neutral-separator);
+  background: var(--color-ds-bg-paper);
+  text-align: center;
+}
+
+.pig-hint {
+  margin: 0;
+  color: var(--title);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
+
+.pig-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pig-settings {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 0.4rem 0;
+}
+
+.pig-field {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.pig-legend {
+  float: left;
+  padding: 0;
+  color: var(--title);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
+
+.pig-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.85rem;
+}
+
+.pig-size,
+.pig-position-name {
+  color: var(--title);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.pig-size {
+  margin-left: auto;
+}
+
+.pig-position {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+
+.pig-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1.25rem);
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: calc(0.45rem * var(--squircle-stretch));
+  corner-shape: squircle;
+  box-shadow: inset 0 0 0 1px var(--title);
+}
+
+.pig-cell {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  cursor: pointer;
+}
+
+/* The dot marks each spot; it needs 3:1 against the paper (WCAG 1.4.11). */
+.pig-cell::before {
+  content: '';
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--title);
+}
+
+.pig-cell:hover::before {
+  background: var(--ink);
+}
+
+.pig-cell:checked {
+  background: var(--ink);
+}
+
+.pig-cell:checked::before {
+  background: var(--paper);
+}
+
+.pig-cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pig-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 0.35rem 0.4rem 0;
+}
+
+.pig-actions:empty {
+  display: none;
+}
+
+.pig-status {
+  margin: 0;
+  padding: 0.2rem 0.4rem 0.1rem;
+  color: var(--title);
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+}
+
+.pig-status:empty {
+  padding: 0;
+}
+
+@media (max-width: 30rem) {
+  .pig-field {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,10 @@
 import { useEffect } from 'react'
 import './App.css'
 import Elsewhere from './components/elsewhere'
+import ExperimentsList, {
+  ExperimentPage,
+  ExperimentsIndex,
+} from './components/experiments'
 import ExperienceList from './components/experience'
 import Footer from './components/footer'
 import Hero from './components/hero'
@@ -11,7 +15,13 @@ import NotFoundPage from './components/not-found'
 import { WritingPostPage } from './components/writing-post'
 import { armHoverSound } from './helpers/hover-sound'
 import { staggerEntrance } from './helpers/stagger-entrance'
-import { isKnownPath, isResumePath, writingRoute } from './routes'
+import { getExperiment } from './experiments/experiments'
+import {
+  experimentsRoute,
+  isKnownPath,
+  isResumePath,
+  writingRoute,
+} from './routes'
 import { getPost } from './writing/posts'
 
 function HomePage() {
@@ -27,6 +37,7 @@ function HomePage() {
           <ExperienceList />
           <SoftwareList />
           <WritingList />
+          <ExperimentsList />
           <Elsewhere />
         </div>
       </main>
@@ -61,6 +72,35 @@ function WritingRoute({ pathname }: { pathname?: string }) {
   )
 }
 
+function ExperimentsRoute({ pathname }: { pathname?: string }) {
+  const route = experimentsRoute(pathname)
+  const experiment = route?.slug ? getExperiment(route.slug) : undefined
+
+  useEffect(() => {
+    armHoverSound()
+  }, [])
+
+  useEffect(() => {
+    const previous = document.title
+    if (!route?.slug) document.title = 'Experiments — Fernando Coelho'
+    return () => {
+      document.title = previous
+    }
+  }, [route?.slug])
+
+  return (
+    <div className="page">
+      <main>
+        {experiment ? (
+          <ExperimentPage experiment={experiment} />
+        ) : (
+          <ExperimentsIndex />
+        )}
+      </main>
+    </div>
+  )
+}
+
 function ResumePage() {
   useEffect(() => {
     armHoverSound()
@@ -77,6 +117,8 @@ function App({ pathname }: { pathname?: string }) {
   if (!isKnownPath(pathname)) return <NotFoundPage />
   if (isResumePath(pathname)) return <ResumePage />
   if (writingRoute(pathname)) return <WritingRoute pathname={pathname} />
+  if (experimentsRoute(pathname))
+    return <ExperimentsRoute pathname={pathname} />
   return <HomePage />
 }
 
