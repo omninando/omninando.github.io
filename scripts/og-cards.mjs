@@ -1,5 +1,5 @@
-// Open Graph cards in the site's dark style: "sentence" for home (Rauno
-// Freiberg's card), "corner" for everything else (Anton Stallbörger's).
+// Open Graph cards in the site's dark style: "stack" for home (Matt
+// Sellers's card), "corner" for everything else (Anton Stallbörger's).
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -194,31 +194,17 @@ const SANS = families.sans
 const line = (content, x, y, size, opts = {}) =>
   text({ x, y, size, family: SANS.name, content, ...opts })
 
-// Sentence: Rauno Freiberg's card. One sentence in six large lines, every
-// other line indented, over a big white mark on the right. Where a line
-// crosses the mark it turns paper-colored, so it stays legible on both.
-function sentence(entry) {
-  const size = 70
-  const lh = 87
-  const shapeW = 628
-  const shapeH = shapeW * MARK_RATIO
-  const shape = markPath(1176 - shapeW, H / 2 - shapeH / 2, shapeH)
-  const lines = entry.card.lines.map((s, i) => ({
-    s,
-    x: i % 2 ? 190 : 56,
-    y: 123 + i * lh,
-  }))
-  const draw = (fill) =>
-    lines.map(({ s, x, y }) => line(s, x, y, size, { fill })).join('\n    ')
-  return `<defs><clipPath id="shape"><path d="${shape}"/></clipPath></defs>
-  <path d="${shape}" fill="${INK}"/>
-  <path d="M586 315H610M598 303V327" stroke="${MUTED}" stroke-width="1.2"/>
-  <g>
-    ${draw(INK)}
-  </g>
-  <g clip-path="url(#shape)">
-    ${draw(PAPER)}
-  </g>`
+// Stack: Matt Sellers's card. A small mark top-left and, at the foot, a
+// lowercase name over its role.
+function stack(entry) {
+  const { name, role } = entry.card
+  const size = 62
+  const x = 66
+  return [
+    `<path d="${markPath(64, 68, 40)}" fill="${INK}"/>`,
+    line(name.toLowerCase(), x, 462, size),
+    line(role.toLowerCase(), x, 549, size, { fill: MUTED }),
+  ].join('\n  ')
 }
 
 // Corner: Anton Stallbörger's card. A bold title over a muted line in the
@@ -242,7 +228,5 @@ function corner(entry) {
 }
 
 export function cardSvg(entry) {
-  return svgDoc(
-    entry.card.layout === 'sentence' ? sentence(entry) : corner(entry)
-  )
+  return svgDoc(entry.card.layout === 'stack' ? stack(entry) : corner(entry))
 }
