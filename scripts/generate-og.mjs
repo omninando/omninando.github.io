@@ -10,10 +10,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const fontsDir = path.join(root, 'scripts/fonts')
 const outDir = path.join(root, 'public/og')
 
-const PAPER = '#fbfbfb'
-const INK = '#191919'
-const MUTED = '#646464'
-const MARK = '#c8c8c8'
+// Dark theme, matching src/index.css and the chalk highlighter in
+// src/helpers/marker-options.ts. Type colors are the CSS alphas flattened
+// onto paper so the PNG matches the site without relying on blend.
+const PAPER = '#141414' // --paper, rgb(20, 20, 20)
+const INK = '#e8e8e8' // --text-on-dark, white at 90%
+const MUTED = '#8a8a8a' // --title-on-dark, white at 50%
+const MARK = '#d8d0c2'
+const MARK_OPACITY = 0.28
 // Body line box the site's chisel marker is tuned for.
 const BODY_LINE = 20
 
@@ -95,8 +99,8 @@ function markerOptions(lineHeight) {
     paper: { absorbency: 0.45 },
     markType: 'highlight',
     color: MARK,
-    opacity: 0.9,
-    blendMode: 'multiply',
+    opacity: MARK_OPACITY,
+    blendMode: 'normal',
     tip: {
       type: 'chisel',
       width: 17 * scale,
@@ -152,8 +156,8 @@ function markerMarkup(file, text, size, x, baseline) {
   const geo = buildMarkGeometry(line, markerOptions(line.height), seed)
   const path = geo.clipPath.replace(/^path\("/, '').replace(/"\)$/, '')
   const flowGain = 1 + 0.35 * (0.85 - 0.3)
-  const alpha = Math.min(1, 0.9 * 0.805 * flowGain * (geo.pool.layerScale ?? 1))
-  return `<g transform="translate(${geo.box.x.toFixed(2)} ${geo.box.y.toFixed(2)})" opacity="${alpha.toFixed(3)}" style="mix-blend-mode:multiply"><path d="${path}" fill="${MARK}"/></g>`
+  const alpha = Math.min(1, MARK_OPACITY * 0.805 * flowGain * (geo.pool.layerScale ?? 1))
+  return `<g transform="translate(${geo.box.x.toFixed(2)} ${geo.box.y.toFixed(2)})" opacity="${alpha.toFixed(3)}" style="mix-blend-mode:normal"><path d="${path}" fill="${MARK}"/></g>`
 }
 
 function textNode({ x, y, size, weight, fill, family, content, anchor }) {
@@ -294,7 +298,7 @@ async function renderCard(entry) {
   <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="${PAPER}"/>
   ${marks.join('\n  ')}
   ${nodes.join('\n  ')}
-  <line x1="${padX}" y1="${ruleY}" x2="${OG_WIDTH - padX}" y2="${ruleY}" stroke="#000" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="${padX}" y1="${ruleY}" x2="${OG_WIDTH - padX}" y2="${ruleY}" stroke="#fff" stroke-opacity="0.2" stroke-width="1"/>
   ${textNode({
     x: padX,
     y: footerY,
