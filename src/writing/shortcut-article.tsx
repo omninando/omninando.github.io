@@ -130,16 +130,17 @@ export function ShortcutPromiseArticle() {
       <SequenceDemo />
       <h2>Closing thoughts</h2>
       <p>
-        The letter-or-position rule is next to the code that draws a key cap.
-        The drawer, the menus, and search all go through it. The design system
-        says the rule in one line, so the next shortcut has to follow it. Bind
-        the key the hint names. Label the cap with what that key prints. Try it
-        on a keyboard that is not yours.
+        The rule sits next to the code that draws a key cap, so the drawer, the
+        menus, and search all follow it. Letters go with the glyph. Slash goes
+        with the spot. The design system says that in one line, and the next
+        shortcut has to do the same. Bind the key the hint names, and label the
+        cap with what that key prints. Then try it on a keyboard that is not
+        yours.
       </p>
       <p>
-        Slash feels obvious. So does <code>G then a letter</code>. They are
-        obvious on a US keyboard, with no screen reader in the way. That is the
-        trap. If the hint only works on your keyboard, the shortcut is wrong.
+        Slash feels obvious. So does <code>G then a letter</code>. Sure, on a
+        US keyboard, with no screen reader in the way. That is the trap. If the
+        hint only works on your keyboard, the shortcut is wrong.
       </p>
     </div>
   )
