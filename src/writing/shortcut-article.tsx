@@ -15,11 +15,11 @@ export function ShortcutPromiseArticle() {
     <div className="writing-body">
       <p>
         <code>⌘ /</code> opens the keyboard shortcuts drawer, and the first row
-        of that drawer usually is the same chord. On a US keyboard that is a
-        good shortcut. Slash has its own key, unshifted, beside the right Shift,
-        and the question mark sits on top of it. Slash for help and question
-        mark for help are the same move. The hint says hold this modifier and
-        press this key, and the drawer opens. It assumes a US keyboard.
+        is usually the same chord. On a US keyboard that's a good shortcut.
+        Slash has its own key, unshifted, beside the right Shift. The question
+        mark sits on top of it, so slash for help and question mark for help
+        are the same move. The hint says hold this modifier and press this key,
+        and the drawer opens. The hint assumes a US keyboard.
       </p>
       <p>
         Claude, ChatGPT, Linear, Slack, and Google Calendar all give{' '}
