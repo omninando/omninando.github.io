@@ -1,5 +1,4 @@
-// Open Graph cards in the site's dark style: Lahesh Samarapperuma's card for
-// home, Nicolas Solerieu's for everything else.
+// Open Graph cards in the site's dark style, after Nicolas Solerieu's card.
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -42,11 +41,8 @@ function escapeText(value) {
     .replace(/>/g, '&gt;')
 }
 
-function text(content, x, y, size, fill = INK, tracking = 0) {
-  const spacing = tracking
-    ? ` letter-spacing="${(tracking * size).toFixed(2)}"`
-    : ''
-  return `<text xml:space="preserve" x="${x}" y="${y}" font-family="${FAMILY}" font-size="${size}" fill="${fill}"${spacing}>${escapeText(content)}</text>`
+function text(content, x, y, size, fill = INK) {
+  return `<text xml:space="preserve" x="${x}" y="${y}" font-family="${FAMILY}" font-size="${size}" fill="${fill}">${escapeText(content)}</text>`
 }
 
 export function svgDoc(body) {
@@ -145,46 +141,19 @@ export function markPath(x, y, h) {
 
 /* Cards ------------------------------------------------------------- */
 
-// Lahesh Samarapperuma's card, for home: the mark top-left, the first name as
-// large as fits at the bottom left, and a small two-line tagline bottom right.
-function display(entry) {
-  const { name, tagline } = entry.card
-  const right = 1154
-  const tagSize = 30
-  const tagX =
-    right - Math.max(...tagline.map((line) => measure(line, tagSize)))
-  // Tightened like display type; Lahesh sets a condensed serif.
-  const tracking = -0.03
-  const perSize = measure(name, 1) + tracking * (name.length - 1)
-  const nameSize = Math.floor(((tagX - 40 - 47) / perSize) * 10) / 10
-  const markW = 104
-  return [
-    `<path d="${markPath(50, 50 + (120 - markW * MARK_RATIO) / 2, markW * MARK_RATIO)}" fill="${INK}"/>`,
-    text(name, 47, 584, nameSize, INK, tracking),
-    ...tagline.map((line, i) =>
-      text(line, tagX, 573 - (tagline.length - 1 - i) * 39, tagSize)
-    ),
-  ].join('\n  ')
-}
-
-// Nicolas Solerieu's card (slrncl.com), for every other page: an empty
-// field, with only the handle and one muted line top-left and a small mark
-// top-right.
-function header(entry) {
+// Nicolas Solerieu's card (slrncl.com): an empty field, with only the handle
+// and one muted line top-left and a small mark top-right.
+export function cardSvg(entry) {
   const size = 23
   const x = 41
   const y = 65
   const handle = '@omninando'
   const markH = 30
-  return [
-    text(handle, x, y, size),
-    text(entry.card.text, x + measure(handle, size) + 41, y, size, MUTED),
-    `<path d="${markPath(1159 - markH / MARK_RATIO, 56 - markH / 2, markH)}" fill="${INK}"/>`,
-  ].join('\n  ')
-}
-
-export function cardSvg(entry) {
   return svgDoc(
-    entry.card.layout === 'display' ? display(entry) : header(entry)
+    [
+      text(handle, x, y, size),
+      text(entry.card.text, x + measure(handle, size) + 41, y, size, MUTED),
+      `<path d="${markPath(1159 - markH / MARK_RATIO, 56 - markH / 2, markH)}" fill="${INK}"/>`,
+    ].join('\n  ')
   )
 }

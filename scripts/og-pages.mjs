@@ -77,11 +77,7 @@ export function socialPages() {
     title: 'Fernando Coelho — Design Systems Engineer',
     description: HOME_DESCRIPTION,
     imageAlt: 'Fernando Coelho, design systems engineer in Stockholm',
-    card: {
-      layout: 'display',
-      name: 'Fernando',
-      tagline: ['Design systems engineer', 'in Stockholm, Sweden'],
-    },
+    card: { text: 'Fernando Coelho' },
   })
 
   const writing = page({
