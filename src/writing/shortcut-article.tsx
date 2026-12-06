@@ -114,17 +114,6 @@ export function ShortcutPromiseArticle() {
         it.
       </p>
       <BindingDemo />
-      <h2>If you want to be future proof</h2>
-      <p>
-        Chrome already has the{' '}
-        <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/Keyboard_API">
-          Keyboard API
-        </Ext>
-        . Ask it for the layout map, and each physical key comes back with the
-        glyph it prints. The hint uses that glyph. You do not add a row for a
-        keyboard you have never seen. The API also has a layout change listener,
-        so the mapping adapts to the keyboard they are using right now.
-      </p>
       <p>
         <code>G, then a letter</code>, is the usual go-to shortcut.{' '}
         <code>G then A</code> jumps to a page. Fast, if you can see the keys.{' '}
@@ -139,6 +128,17 @@ export function ShortcutPromiseArticle() {
         the hint and the key disagree, the hint is wrong.
       </p>
       <SequenceDemo />
+      <h2>If you want to be future proof</h2>
+      <p>
+        Chrome already has the{' '}
+        <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/Keyboard_API">
+          Keyboard API
+        </Ext>
+        . Ask it for the layout map, and each physical key comes back with the
+        glyph it prints. The hint uses that glyph. You do not add a row for a
+        keyboard you have never seen. The API also has a layout change listener,
+        so the mapping adapts to the keyboard they are using right now.
+      </p>
       <h2>Closing thoughts</h2>
       <p>
         The rule sits next to the code that draws a key cap, so the drawer, the
