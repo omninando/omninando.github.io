@@ -40,6 +40,7 @@
   --frame-radius: 1rem;
   --frame-pad: 0.55rem;
   --squircle: calc(var(--frame-radius) - var(--frame-pad));
+  --page-width: 550px;
   --bleed: 0.85rem;
   --type-body: 0.875rem;
   --type-line: 1.42857;

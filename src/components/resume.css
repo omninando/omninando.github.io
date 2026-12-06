@@ -1,6 +1,6 @@
 /* Resume page — Space Mono for screen and print/PDF. */
 .resume-page {
-  width: min(38rem, calc(100% - 2.5rem));
+  width: min(var(--page-width), calc(100% - 2.5rem));
   margin-inline: auto;
   padding: 2.75rem 0 3.5rem;
   min-height: 100vh;
