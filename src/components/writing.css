@@ -76,13 +76,42 @@
 }
 
 .writing-figure {
-  margin: 1rem 0 1.15rem;
+  margin: 2rem 0;
+}
+
+/* Same frame as the preview cards on jakub.kr/components/oklch-colors. */
+.writing-figure-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 1px #0000000f,
+    0 1px 2px -1px #0000000f,
+    0 2px 4px 0 #0000000a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .writing-figure-frame {
+    background-color: #0e0e0e;
+    box-shadow: 0 0 0 1px #ffffff14;
+  }
+}
+
+:root[data-theme='dark'] .writing-figure-frame {
+  background-color: #0e0e0e;
+  box-shadow: 0 0 0 1px #ffffff14;
 }
 
 .writing-figure img,
 .writing-figure video {
   display: block;
   width: 100%;
+  min-width: 0;
   height: auto;
   aspect-ratio: var(--figure-ratio);
 }
