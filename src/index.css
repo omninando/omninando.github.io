@@ -25,7 +25,8 @@
   --text: var(--text-on-light);
   --inverse-text: var(--text-on-dark);
   --hairline: 0.66px;
-  --separator: color-mix(in srgb, currentColor 20%, transparent);
+  --separator: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --stroke: inset 0 0 0 var(--hairline) var(--separator);
   --bleed: 0.85rem;
   --type-body: 0.875rem;
   --type-line: 1.42857;
@@ -51,6 +52,10 @@
     0px 0px 1px 0px var(--color-ds-overlay-black-thin),
     0px 1px 2px 0px var(--color-ds-overlay-black-ultra-thin),
     0px 2px 8px 0px var(--color-ds-overlay-black-subtle);
+  /* Card surface: paper, separator stroke, grouped-list well. */
+  --color-ds-bg-paper: rgb(255 255 255);
+  --color-ds-bg-grouped-list: rgb(0 0 0 / 0.06);
+  --color-ds-border-neutral-separator: rgb(0 0 0 / 0.06);
   font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
   font-weight: var(--type-regular);
   color: var(--text);
@@ -72,6 +77,9 @@
     --color-ds-box-effects-box-shadow-outline: var(
       --color-ds-overlay-white-subtle
     );
+    --color-ds-bg-paper: rgb(26 26 26);
+    --color-ds-bg-grouped-list: rgb(255 255 255 / 0.06);
+    --color-ds-border-neutral-separator: rgb(255 255 255 / 0.06);
   }
 }
 
@@ -89,6 +97,9 @@
   --color-ds-box-effects-box-shadow-outline: var(
     --color-ds-overlay-white-subtle
   );
+  --color-ds-bg-paper: rgb(26 26 26);
+  --color-ds-bg-grouped-list: rgb(255 255 255 / 0.06);
+  --color-ds-border-neutral-separator: rgb(255 255 255 / 0.06);
 }
 
 :focus-visible {
@@ -129,6 +140,15 @@ a:focus-visible .stack-name {
   color: var(--text);
 }
 
+/* Captions and quotes are muted, so a color shift is not enough to show a link. */
+.writing-figure figcaption .marker-link,
+.writing-body blockquote .marker-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .marker-link {
     transition: color 180ms cubic-bezier(0.5, 0, 0.2, 1);
@@ -155,7 +175,9 @@ html.theme-switching * {
   width: calc(100% + var(--bleed) * 2);
   margin-inline: calc(var(--bleed) * -1);
   border: 0;
-  border-top: var(--hairline) solid var(--separator);
+  min-height: var(--hairline);
+  background: linear-gradient(var(--separator), var(--separator)) top / 100%
+    var(--hairline) no-repeat;
 }
 
 @keyframes block-enter {

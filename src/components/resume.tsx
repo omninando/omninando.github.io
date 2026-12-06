@@ -49,7 +49,7 @@ function ContactItem({ item, index }: { item: ResumeLink; index: number }) {
 
 function Resume() {
   return (
-    <div className="resume">
+    <main className="resume">
       <header className="resume-masthead">
         <div className="resume-heading">
           <h1 className="resume-name">{resume.name}</h1>
@@ -169,7 +169,7 @@ function Resume() {
           </ul>
         </StackSection>
       </div>
-    </div>
+    </main>
   )
 }
 

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import MarkerLink from '../components/marker-link'
+import { ShortcutPromiseArticle } from './shortcut-article'
 
 function subscribeReducedMotion(onChange: () => void) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -497,14 +498,16 @@ export function AlemDasCoresArticle() {
         I&apos;ll share more about my experiences as a colorblind person, and
         other subjects related to design and accessibility,{' '}
         <Ext href="https://medium.com/alem-das-cores">here</Ext>. Want to get in
-        touch? Send a{' '}
-        <Ext href="https://x.com/omninando">tweet</Ext>!
+        touch? Send a <Ext href="https://x.com/omninando">tweet</Ext>!
       </p>
     </div>
   )
 }
 
 export function ArticleBody({ slug }: { slug: string }) {
+  if (slug === 'youre-probably-doing-shortcuts-wrong') {
+    return <ShortcutPromiseArticle />
+  }
   if (slug === 'design-system-documentation-at-scale') {
     return <DesignSystemArticle />
   }

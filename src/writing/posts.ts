@@ -3,13 +3,20 @@ export type WritingPost = {
   title: string
   date: string
   dateLabel: string
-  publication: string
+  publication?: string
   dek?: string
-  originalUrl: string
+  originalUrl?: string
   lang: 'en' | 'pt'
 }
 
 export const posts: WritingPost[] = [
+  {
+    slug: 'youre-probably-doing-shortcuts-wrong',
+    title: 'You\'re probably doing shortcuts wrong',
+    date: '2026-12-06',
+    dateLabel: 'December 2026',
+    lang: 'en',
+  },
   {
     slug: 'design-system-documentation-at-scale',
     title: 'Design System Documentation at Scale: Leveraging AI and Automation',
