@@ -56,10 +56,8 @@ export function useMarkerHighlight(
   const entranceCancelRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
-    const target = targetRef.current
-    if (!target) return
+    if (!targetRef.current) return
 
-    const host = hostRef?.current ?? target
     let cancelled = false
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
@@ -126,26 +124,50 @@ export function useMarkerHighlight(
       sync(false)
     }
 
-    const start = async () => {
+    let generation = 0
+
+    const start = async (replay = false) => {
+      const token = ++generation
+      const live = () =>
+        !cancelled &&
+        token === generation &&
+        Boolean(targetRef.current?.isConnected)
+      if (replay) presentedRef.current = false
+
       if (document.fonts?.ready) {
         await document.fonts.ready
       }
-      await waitForEntrance(host)
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-      })
-      if (cancelled) return
+      if (!live()) return
+      const currentHost = hostRef?.current ?? targetRef.current
+      if (!currentHost) return
+      await waitForEntrance(currentHost)
+      if (!live()) return
 
       readyRef.current = true
-      if (activeRef.current || host.matches(':focus-visible')) {
+      const hostNow = hostRef?.current ?? targetRef.current
+      if (activeRef.current || hostNow?.matches(':focus-visible')) {
         activeRef.current = true
       }
+      // Theme changes set presentedRef so the pencil entrance does not replay.
       const animate = !presentedRef.current
       presentedRef.current = true
       sync(animate)
     }
 
-    const onTheme = () => remount()
+    const onTheme = () => {
+      presentedRef.current = true
+      remount()
+    }
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      if (!targetRef.current?.closest('.bio')) return
+      cancelEntrance()
+      clearStroke()
+      clearBase()
+      readyRef.current = false
+      void start(true)
+    }
+
     observer = new MutationObserver(onTheme)
     observer.observe(document.documentElement, {
       attributes: true,
@@ -153,6 +175,7 @@ export function useMarkerHighlight(
     })
     media = window.matchMedia('(prefers-color-scheme: dark)')
     media.addEventListener('change', onTheme)
+    window.addEventListener('pageshow', onPageShow)
 
     void start()
 
@@ -162,6 +185,7 @@ export function useMarkerHighlight(
       cancelEntrance()
       observer?.disconnect()
       media?.removeEventListener('change', onTheme)
+      window.removeEventListener('pageshow', onPageShow)
       clearStroke()
       clearBase()
     }
