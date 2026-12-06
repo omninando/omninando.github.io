@@ -105,6 +105,16 @@
   color: var(--text);
 }
 
+/* In running text, color alone is under 3:1 against the sentence. */
+.bio .marker-link,
+.writing-body .marker-link,
+.writing-origin .marker-link,
+.resume-entry-title .marker-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .marker-link {
     transition: color 180ms cubic-bezier(0.5, 0, 0.2, 1);

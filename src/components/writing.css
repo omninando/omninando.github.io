@@ -92,3 +92,29 @@
   font-size: var(--type-body);
   line-height: var(--type-line);
 }
+
+.writing-clip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.writing-clip-control {
+  margin: 0;
+  padding: 0.15rem 0.05rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: var(--type-line);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.writing-clip-control:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
