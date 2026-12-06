@@ -19,13 +19,27 @@
   margin: 0 0 1.25rem;
 }
 
-.writing-page-title,
-.writing-post h1 {
+.writing-page-title {
   margin: 0 0 0.75rem;
   color: var(--text);
   font-size: 1.25rem;
   font-weight: var(--type-emphasis);
   line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* Article type stays 14px. Leading and space are what change. */
+.writing-post {
+  font-size: var(--type-body);
+}
+
+.writing-post h1 {
+  margin: calc(48em / 49) 0 calc(16em / 49);
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: var(--type-emphasis);
+  line-height: calc(3 / 2);
   letter-spacing: 0;
   text-wrap: balance;
 }
@@ -42,13 +56,25 @@
   margin: 0.35rem 0 1.35rem;
 }
 
-.writing-body p,
-.writing-body li {
-  margin: 0 0 1rem;
-  font-size: var(--type-body);
+.writing-body {
+  line-height: calc(3 / 2);
+}
+
+/* Benji article rhythm: a full line between paragraphs, and a wide break around headings. */
+.writing-body p {
+  margin: 0;
+  padding-top: 1.5rem;
   font-weight: var(--type-regular);
-  line-height: var(--type-line);
   text-wrap: pretty;
+}
+
+.writing-body > p:first-child {
+  padding-top: 0;
+}
+
+.writing-body li {
+  margin: 0 0 calc(2em / 7);
+  font-weight: var(--type-regular);
 }
 
 .writing-body h2,
@@ -56,19 +82,28 @@
 .writing-body h4,
 .writing-body h5,
 .writing-body h6 {
-  margin: 1.6rem 0 0.45rem;
+  margin: 0;
   color: var(--text);
   scroll-margin-top: 1.5rem;
   font-size: var(--type-body);
   font-weight: var(--type-emphasis);
-  line-height: var(--type-line);
+  line-height: inherit;
+}
+
+.writing-body h2 {
+  padding: 4rem 0 1.5rem;
 }
 
 .writing-body h3,
 .writing-body h4,
 .writing-body h5,
 .writing-body h6 {
+  padding: 2.25rem 0 1rem;
   color: var(--title);
+}
+
+.writing-body h2 + h3 {
+  padding-top: 0;
 }
 
 .writing-body :is(h2, h3, h4, h5, h6):focus-visible {
@@ -77,14 +112,15 @@
 }
 
 .writing-body blockquote {
-  margin: 0 0 1rem;
-  padding-left: 0.85rem;
+  margin: 0;
+  padding: 1.5rem 0 0 0.85rem;
   border-left: var(--hairline) solid var(--separator);
   color: var(--title);
 }
 
 .writing-body blockquote p {
   margin: 0;
+  padding-top: 0;
 }
 
 .writing-figure {
@@ -132,7 +168,7 @@
   margin-top: 0.4rem;
   color: var(--title);
   font-size: var(--type-body);
-  line-height: var(--type-line);
+  line-height: calc(3 / 2);
 }
 
 .writing-clip {
