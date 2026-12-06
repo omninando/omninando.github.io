@@ -105,6 +105,21 @@
   color: var(--text);
 }
 
+/* Links stay at body weight in every state. Emphasis inside a link follows. */
+a,
+a:hover,
+a:focus,
+a:focus-visible {
+  font-weight: var(--type-regular);
+}
+
+a .stack-name,
+a:hover .stack-name,
+a:focus .stack-name,
+a:focus-visible .stack-name {
+  font-weight: inherit;
+}
+
 /* The resting highlighter sits behind these, so the letters use body ink. */
 .bio .marker-link,
 .writing-body .marker-link,

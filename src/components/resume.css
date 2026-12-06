@@ -14,8 +14,20 @@
 
 .resume-page .resume-name,
 .resume-page .stack-name,
-.resume-page .resume-action {
+.resume-page button.resume-action {
   font-weight: 700;
+}
+
+/* Space Mono body is 400. Links, including names inside them, stay there. */
+.resume-page a,
+.resume-page a:hover,
+.resume-page a:focus,
+.resume-page a:focus-visible,
+.resume-page a .stack-name,
+.resume-page a:hover .stack-name,
+.resume-page a:focus .stack-name,
+.resume-page a:focus-visible .stack-name {
+  font-weight: 400;
 }
 
 @media (min-width: 768px) {
