@@ -2,6 +2,7 @@ import { highlight, type MarkHandle } from '@highlighters/core'
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import {
   linkActiveOptions,
+  linkPassOptions,
   linkRestingOptions,
   syncOverlayBlend,
 } from './marker-options'
@@ -18,11 +19,16 @@ function inRunningText(target: HTMLElement) {
   return Boolean(target.closest(RUNNING_TEXT))
 }
 
-function paintMark(target: HTMLElement, active: boolean) {
-  const mark = highlight(
-    target,
-    active ? linkActiveOptions() : linkRestingOptions()
-  )
+type MarkLayer = 'rest' | 'pass' | 'solo'
+
+function paintMark(target: HTMLElement, layer: MarkLayer) {
+  const options =
+    layer === 'rest'
+      ? linkRestingOptions()
+      : layer === 'pass'
+        ? linkPassOptions()
+        : linkActiveOptions()
+  const mark = highlight(target, options)
   mark.show()
   syncOverlayBlend()
   return mark
@@ -69,12 +75,15 @@ export function useMarkerHighlight(
         return
       }
       if (baseRef.current) return
-      baseRef.current = paintMark(current, false)
+      baseRef.current = paintMark(current, 'rest')
     }
 
     const addStroke = (current: HTMLElement) => {
       if (strokeRef.current) return
-      strokeRef.current = paintMark(current, true)
+      strokeRef.current = paintMark(
+        current,
+        inRunningText(current) ? 'pass' : 'solo'
+      )
     }
 
     const sync = () => {
@@ -138,10 +147,13 @@ export function useMarkerHighlight(
     if (!target || !readyRef.current) return
     activeRef.current = true
     if (inRunningText(target) && !baseRef.current) {
-      baseRef.current = paintMark(target, false)
+      baseRef.current = paintMark(target, 'rest')
     }
     if (strokeRef.current) return
-    strokeRef.current = paintMark(target, true)
+    strokeRef.current = paintMark(
+      target,
+      inRunningText(target) ? 'pass' : 'solo'
+    )
   }, [targetRef])
 
   const showResting = useCallback(
@@ -153,7 +165,7 @@ export function useMarkerHighlight(
       const target = targetRef.current
       if (!target || !readyRef.current || !inRunningText(target)) return
       if (baseRef.current) return
-      baseRef.current = paintMark(target, false)
+      baseRef.current = paintMark(target, 'rest')
     },
     [targetRef]
   )
