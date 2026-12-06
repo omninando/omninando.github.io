@@ -72,6 +72,8 @@
     0px 2px 8px 0px var(--color-ds-overlay-black-subtle);
   /* Card surface: paper, separator stroke, grouped-list well. */
   --color-ds-bg-paper: rgb(255 255 255);
+  /* Floating surfaces, such as the heading tooltip, sit a step above cards. */
+  --color-ds-bg-elevated: rgb(255 255 255);
   --color-ds-bg-grouped-list: rgb(0 0 0 / 0.06);
   --color-ds-border-neutral-separator: rgb(0 0 0 / 0.06);
   font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
@@ -105,6 +107,7 @@
       --color-ds-overlay-white-subtle
     );
     --color-ds-bg-paper: rgb(26 26 26);
+    --color-ds-bg-elevated: rgb(34 34 34);
     --color-ds-bg-grouped-list: rgb(255 255 255 / 0.06);
     --color-ds-border-neutral-separator: rgb(255 255 255 / 0.06);
   }
@@ -128,6 +131,7 @@
     --color-ds-overlay-white-subtle
   );
   --color-ds-bg-paper: rgb(26 26 26);
+  --color-ds-bg-elevated: rgb(34 34 34);
   --color-ds-bg-grouped-list: rgb(255 255 255 / 0.06);
   --color-ds-border-neutral-separator: rgb(255 255 255 / 0.06);
 }
