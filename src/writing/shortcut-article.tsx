@@ -117,11 +117,19 @@ export function ShortcutPromiseArticle() {
       </p>
       <BindingDemo />
       <p>
-        Sequences, the G then A kind, are a setting. They are fast when you can
-        see the keys, and a liability when assistive technology types letters.
-        The other setting is a modifier chord, and every hint in the drawer
-        redraws to match. Press the shortcut on a Swedish or German layout and
-        read the hint back. If the hint and the key disagree, the hint is wrong.
+        Sequences, the G then A kind, are how go-to navigation is usually built.
+        G, then a letter, jumps to a page. They are fast when you can see the
+        keys.{' '}
+        <Ext href="https://www.freedomscientific.com/training/jaws/hotkeys/">
+          JAWS
+        </Ext>{' '}
+        already uses those letters. In browse mode G moves to the next graphic,
+        so the page and the screen reader are listening for the same key. The
+        sequence stays available as a setting. The other setting keeps the
+        navigation and adds a modifier to the chord, and every hint in the
+        drawer redraws to match. Press the shortcut on a Swedish or German
+        layout and read the hint back. If the hint and the key disagree, the
+        hint is wrong.
       </p>
       <SequenceDemo />
       <h2>Where it lives</h2>
