@@ -360,7 +360,7 @@ export function AlemDasCoresArticle() {
         caption={
           <>
             Yup, the first two photos look the same to me. This image came from{' '}
-            <Ext href="http://wearecolorblind.com/article/a-quick-introduction-to-color-blindness/">
+            <Ext href="https://wearecolorblind.com/articles/a-quick-introduction-to-color-blindness/">
               here
             </Ext>
             .
@@ -435,7 +435,7 @@ export function AlemDasCoresArticle() {
       />
       <p>
         Another magnificent example is{' '}
-        <Ext href="http://weplaydots.com/twodots.html">Two Dots</Ext>, a game
+        <Ext href="https://www.twodots-game.com/game">Two Dots</Ext>, a game
         about connecting dots of the same color that also has a colorblind mode.
         I&apos;m an unconditional fan, especially for its care with design and
         accessibility.
@@ -459,10 +459,9 @@ export function AlemDasCoresArticle() {
       <p>
         I&apos;ll share more about my experiences as a colorblind person, and
         other subjects related to design and accessibility,{' '}
-        <Ext href="http://medium.com/além-das-cores">here</Ext>. Want to get in
-        touch? Find me on{' '}
-        <Ext href="http://facebook.com/nandoacoelho">Facebook</Ext> or send a{' '}
-        <Ext href="http://twitter.com/nandoacoelho">tweet</Ext>!
+        <Ext href="https://medium.com/alem-das-cores">here</Ext>. Want to get in
+        touch? Send a{' '}
+        <Ext href="https://x.com/omninando">tweet</Ext>!
       </p>
     </div>
   )
