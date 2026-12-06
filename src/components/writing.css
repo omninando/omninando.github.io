@@ -84,6 +84,7 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: var(--figure-ratio);
 }
 
 .writing-figure figcaption {

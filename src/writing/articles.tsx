@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from 'react'
 import MarkerLink from '../components/marker-link'
@@ -18,7 +19,21 @@ function reducedMotionSnapshot() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function Clip({ src, alt }: { src: string; alt: string }) {
+function frameStyle(width: number, height: number): CSSProperties {
+  return { '--figure-ratio': `${width} / ${height}` } as CSSProperties
+}
+
+function Clip({
+  src,
+  alt,
+  width,
+  height,
+}: {
+  src: string
+  alt: string
+  width: number
+  height: number
+}) {
   const reduce = useSyncExternalStore(
     subscribeReducedMotion,
     reducedMotionSnapshot,
@@ -45,6 +60,9 @@ function Clip({ src, alt }: { src: string; alt: string }) {
         id={id}
         ref={videoRef}
         src={src}
+        width={width}
+        height={height}
+        style={frameStyle(width, height)}
         autoPlay={!reduce}
         muted
         loop
@@ -77,17 +95,31 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
 function Figure({
   src,
   alt,
+  width,
+  height,
   caption,
   video = false,
 }: {
   src: string
   alt: string
+  width: number
+  height: number
   caption?: ReactNode
   video?: boolean
 }) {
   return (
     <figure className="writing-figure">
-      {video ? <Clip src={src} alt={alt} /> : <img src={src} alt={alt} />}
+      {video ? (
+        <Clip src={src} alt={alt} width={width} height={height} />
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          style={frameStyle(width, height)}
+        />
+      )}
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   )
@@ -98,6 +130,8 @@ export function DesignSystemArticle() {
     <div className="writing-body">
       <Figure
         src="/writing/design-system-cover.jpg"
+        width={1400}
+        height={732}
         alt="Cover for Design System Documentation at Scale, showing the Echo documentation site"
       />
       <p>
@@ -168,6 +202,8 @@ export function DesignSystemArticle() {
       </p>
       <Figure
         src="/writing/design-system-architecture.png"
+        width={1400}
+        height={788}
         alt="Diagram of Notion feeding Echo’s documentation site, MDX pages, and the component library"
       />
       <h3>Leveraging Notion databases for rich metadata</h3>
@@ -185,6 +221,8 @@ export function DesignSystemArticle() {
       </p>
       <Figure
         src="/writing/design-system-notion.png"
+        width={1400}
+        height={788}
         alt="A Notion database entry for the Button component, and the documentation page generated from it"
       />
       <h3>Documentation website with Docusaurus</h3>
@@ -238,6 +276,8 @@ export function DesignSystemArticle() {
       </p>
       <Figure
         src="/writing/design-system-playground.mp4"
+        width={960}
+        height={480}
         video
         alt="Echo component page with a live button preview and editable example code"
       />
@@ -304,6 +344,8 @@ export function AlemDasCoresArticle() {
     <div className="writing-body">
       <Figure
         src="/writing/alem-das-cores-cover.jpg"
+        width={1400}
+        height={933}
         alt="A traffic light with two red arrows against a dark sunset sky"
         caption={
           <>
@@ -328,6 +370,8 @@ export function AlemDasCoresArticle() {
       </p>
       <Figure
         src="/writing/alem-das-cores-problems.png"
+        width={550}
+        height={400}
         alt="Chart titled Color blind problems: people asking what color this is, color-based games, and traffic lights"
         caption="“Colorblind problems: People asking what color this is; Color-based games; Traffic lights.” Tense."
       />
@@ -356,6 +400,8 @@ export function AlemDasCoresArticle() {
       </p>
       <Figure
         src="/writing/alem-das-cores-balloons.jpg"
+        width={690}
+        height={330}
         alt="The same house and balloons as seen with normal vision, deuteranopia, and protanopia"
         caption={
           <>
@@ -392,6 +438,8 @@ export function AlemDasCoresArticle() {
       </blockquote>
       <Figure
         src="/writing/alem-das-cores-ishihara.png"
+        width={600}
+        height={600}
         alt="Ishihara color plate made of orange and green dots"
         caption={
           <>
@@ -415,6 +463,8 @@ export function AlemDasCoresArticle() {
       </p>
       <Figure
         src="/writing/alem-das-cores-fry.jpg"
+        width={604}
+        height={453}
         alt="Futurama still captioned not sure if mistake or doesn’t know the truth because color-blind"
         caption="Me, whenever I see something based only on color. “Not sure if mistake or doesn’t know the truth, because colorblind”"
       />
@@ -430,6 +480,8 @@ export function AlemDasCoresArticle() {
       </p>
       <Figure
         src="/writing/alem-das-cores-trello.png"
+        width={1080}
+        height={629}
         alt="Trello labels as solid colors, and the same labels with patterns in color blind friendly mode"
         caption="Trello’s solution for making labels accessible to colorblind people"
       />
@@ -442,6 +494,8 @@ export function AlemDasCoresArticle() {
       </p>
       <Figure
         src="/writing/alem-das-cores-two-dots.png"
+        width={1080}
+        height={776}
         alt="Two Dots board in color, and the same board with symbols added for color blind mode"
         caption="Two Dots helps tell the dots apart with symbols"
       />
