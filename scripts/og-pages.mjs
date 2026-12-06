@@ -16,7 +16,7 @@ const HOME_DESCRIPTION =
 
 const BLURBS = {
   'a-shortcut-is-a-promise-about-a-key':
-    'A keyboard shortcut is a promise about a key. It holds only when the binding and the hint follow the layout.',
+    'The hint says slash. On a Swedish keyboard that shortcut zooms the page out.',
   'design-system-documentation-at-scale':
     'How Typeform keeps design system documentation current with AI, Notion, and automated workflows.',
   'alem-das-cores':
