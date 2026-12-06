@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <title>omninando</title>
-
   <style>
     @media (prefers-color-scheme: dark) {
-      circle { fill: white; stroke: black; }
+      .bg { fill: #141414; }
+      .mark { fill: #fff; }
     }
   </style>
-  <circle cx="32" cy="32" r="28" fill="black" stroke="white" stroke-width="2" />
+  <rect class="bg" width="64" height="64" fill="#fbfbfb"/>
+  <circle class="mark" cx="32" cy="32" r="18" fill="#000"/>
 </svg>
