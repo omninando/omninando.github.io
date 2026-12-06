@@ -14,7 +14,8 @@ const HOME_DESCRIPTION =
 const BLURBS = {
   'design-system-documentation-at-scale':
     'How Typeform keeps design system documentation current with AI, Notion, and automated workflows.',
-  'alem-das-cores': 'A somewhat different perspective on the world.',
+  'alem-das-cores':
+    'What deuteranomaly changes in daily life and in design, and why accessible color is part of the work rather than a checklist.',
 }
 
 function loadPosts() {
@@ -83,9 +84,10 @@ export function socialPages() {
   const writing = page({
     id: 'writing',
     route: 'writing',
-    pathname: '/writing',
+    pathname: '/writing/',
     title: 'Writing — Fernando Coelho',
-    description: 'Essays by Fernando Coelho.',
+    description:
+      'Essays on design-system documentation at scale, and on designing while colorblind.',
     imageAlt: 'Writing by Fernando Coelho',
     card: {
       font: 'sans',
@@ -103,9 +105,9 @@ export function socialPages() {
     page({
       id: post.slug,
       route: `writing/${post.slug}`,
-      pathname: `/writing/${post.slug}`,
+      pathname: `/writing/${post.slug}/`,
       title: `${post.title} — Fernando Coelho`,
-      description: post.dek || BLURBS[post.slug] || post.publication,
+      description: BLURBS[post.slug] || post.dek || post.publication,
       imageAlt: post.title,
       type: 'article',
       published: post.date,
@@ -123,7 +125,8 @@ export function socialPages() {
     id: 'resume',
     pathname: '/resume/',
     title: 'Fernando Coelho — Resume',
-    description: 'Resume of Fernando Coelho, a software engineer based in Stockholm.',
+    description:
+      'Resume of Fernando Coelho, a design systems engineer based in Stockholm.',
     imageAlt: 'Resume of Fernando de Almeida Coelho',
     card: {
       font: 'mono',
@@ -144,23 +147,36 @@ function escapeAttr(value) {
     .replace(/</g, '&lt;')
 }
 
+export function notFoundPage() {
+  return {
+    id: 'not-found',
+    pathname: null,
+    title: 'Not found — Fernando Coelho',
+    description:
+      'This address does not match a page on Fernando Coelho’s site.',
+    image: '/og/home.png',
+    imageAlt: 'Fernando Coelho, design systems engineer in Stockholm',
+    type: 'website',
+  }
+}
+
 export function socialBlock(entry) {
-  const url = `${SITE}${entry.pathname === '/' ? '/' : entry.pathname}`
+  const url = entry.pathname ? `${SITE}${entry.pathname}` : ''
   const image = `${SITE}${entry.image}`
   const title = escapeAttr(entry.title)
   const description = escapeAttr(entry.description)
   const alt = escapeAttr(entry.imageAlt)
-  const published =
-    entry.published
-      ? `\n    <meta property="article:published_time" content="${escapeAttr(entry.published)}" />`
-      : ''
+  const published = entry.published
+    ? `\n    <meta property="article:published_time" content="${escapeAttr(entry.published)}" />`
+    : ''
+  const canonical = url ? `\n    <link rel="canonical" href="${url}" />` : ''
+  const ogUrl = url ? `\n    <meta property="og:url" content="${url}" />` : ''
+  const twitterUrl = url ? `\n    <meta name="twitter:url" content="${url}" />` : ''
 
-  return `    <meta name="description" content="${description}" />
-    <link rel="canonical" href="${url}" />
+  return `    <meta name="description" content="${description}" />${canonical}
     <meta property="og:type" content="${entry.type}" />
     <meta property="og:site_name" content="Fernando Coelho" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="${url}" />
+    <meta property="og:locale" content="en_US" />${ogUrl}
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${image}" />
@@ -170,12 +186,36 @@ export function socialBlock(entry) {
     <meta property="og:image:alt" content="${alt}" />${published}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@omninando" />
-    <meta name="twitter:creator" content="@omninando" />
-    <meta name="twitter:url" content="${url}" />
+    <meta name="twitter:creator" content="@omninando" />${twitterUrl}
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />
     <meta name="twitter:image" content="${image}" />
     <meta name="twitter:image:alt" content="${alt}" />`
+}
+
+export function sitemapXml(pages = socialPages()) {
+  const entries = [pages.home, pages.writing, ...pages.essays, pages.resume]
+  const urls = entries
+    .map((entry) => {
+      const loc = escapeXml(`${SITE}${entry.pathname}`)
+      const lastmod = entry.published
+        ? `\n    <lastmod>${escapeXml(entry.published)}</lastmod>`
+        : ''
+      return `  <url>\n    <loc>${loc}</loc>${lastmod}\n  </url>`
+    })
+    .join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+}
+
+export function robotsTxt() {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
 }
 
 const SOCIAL_TAG =
