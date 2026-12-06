@@ -28,6 +28,9 @@
      so muted and hovered text there need more ink to keep 4.5:1. */
   --title-on-mark: var(--title);
   --text-on-mark: var(--text);
+  /* Links in muted text: within 3:1 of it unhovered (WCAG 1.4.1), so only
+     the marker sets them apart, while still 4.5:1 over that marker. */
+  --muted-link-on-mark: var(--title);
   --hairline: 0.66px;
   --separator: color-mix(in srgb, var(--ink) 18%, var(--paper));
   --stroke: inset 0 0 0 var(--hairline) var(--separator);
@@ -77,6 +80,7 @@
     --inverse-text: var(--text-on-light);
     --title-on-mark: var(--text-on-dark);
     --text-on-mark: var(--ink);
+    --muted-link-on-mark: var(--ink);
     --color-ds-box-effects-box-shadow-highlight: var(
       --color-ds-overlay-white-ultra-thin
     );
@@ -99,6 +103,7 @@
   --inverse-text: var(--text-on-light);
   --title-on-mark: var(--text-on-dark);
   --text-on-mark: var(--ink);
+  --muted-link-on-mark: var(--ink);
   --color-ds-box-effects-box-shadow-highlight: var(
     --color-ds-overlay-white-ultra-thin
   );
@@ -158,13 +163,10 @@ a:focus-visible .stack-name {
   color: var(--text-on-mark);
 }
 
-/* Captions and quotes are muted, so a color shift is not enough to show a link. */
+/* Captions and quotes are muted, so the resting marker is what marks their links. */
 .writing-figure figcaption .marker-link,
 .writing-body blockquote .marker-link {
-  color: var(--title-on-mark);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.16em;
+  color: var(--muted-link-on-mark);
 }
 
 @media (prefers-reduced-motion: no-preference) {
