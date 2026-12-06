@@ -17,23 +17,47 @@ const SECONDS = 5
 
 const clamp = (v) => Math.min(1, Math.max(0, v))
 const span = (t, from, to) => clamp((t - from) / (to - from))
-const easeOut = (v) => 1 - (1 - v) ** 3
-const easeInOut = (v) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2)
 
-// Starts and ends on the settled card (the og:image): the trail ripples,
-// slides into the mark and fans back out.
+// CSS cubic-bezier(x1, y1, x2, y2), solved for y at progress x.
+function cubicBezier(x1, y1, x2, y2) {
+  const at = (a, b, s) =>
+    3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3
+  return (x) => {
+    let lo = 0
+    let hi = 1
+    for (let i = 0; i < 40; i += 1) {
+      const mid = (lo + hi) / 2
+      if (at(x1, x2, mid) < x) lo = mid
+      else hi = mid
+    }
+    return at(y1, y2, (lo + hi) / 2)
+  }
+}
+// Both start and end at rest, so no copy ever jumps between speeds.
+const gather = cubicBezier(0.6, 0, 0.4, 1)
+const release = cubicBezier(0.45, 0, 0.2, 1)
+
+const RIPPLE_END = 2.1
+const GATHER = [1.4, 2.5]
+const RELEASE = [2.85, SECONDS]
+const STAGGER = 0.05
+
+// One continuous cycle with no idle hold: the trail ripples, gathers into the
+// mark while the ripple dies away, then fans out and glides to rest exactly
+// at the loop point, where the next ripple grows from zero. Frame 0 is the
+// settled card (the og:image).
 function frameState(t) {
-  const collapse = span(t, 1.9, 2.5)
-  const fan = span(t, 2.75, 3.85)
-  const hold = span(t, 0, 1.9)
-  const ripple = t < 1.9 ? Math.sin(Math.PI * hold) * 7 : 0
+  const swell = Math.sin(Math.PI * span(t, 0, RIPPLE_END)) ** 2 * 8
+  const window = ([from, to], k, order) => {
+    const lag = order * STAGGER
+    return span(t, from + lag, to - (ECHO_COUNT - 1) * STAGGER + lag)
+  }
   return {
-    spread: (k) => {
-      if (t < 2.75)
-        return 1 - easeInOut(clamp(collapse * 1.4 - (ECHO_COUNT - k) * 0.03))
-      return easeOut(clamp((fan - (k - 1) * 0.045 * 0.9) / 0.65))
-    },
-    lift: (k) => Math.sin(hold * 1.5 * Math.PI * 2 - k * 0.7) * ripple,
+    spread: (k) =>
+      t < RELEASE[0]
+        ? 1 - gather(window(GATHER, k, ECHO_COUNT - k))
+        : release(window(RELEASE, k, k - 1)),
+    lift: (k) => Math.sin(t * 2.6 * Math.PI - k * 0.7) * swell,
   }
 }
 
