@@ -9,7 +9,7 @@ export const OG_WIDTH = 1200
 export const OG_HEIGHT = 630
 // Home's looping og:video. Bump the version when the clip changes; link
 // previews cache the URL hard.
-export const HOME_VIDEO = '/og/home-v1.mp4'
+export const HOME_VIDEO = '/og/home-v2.mp4'
 
 const HOME_DESCRIPTION =
   "Olá, I'm Fernando Coelho, a Brazilian design systems engineer in Stockholm, building the product UI for legal work at Legora."
