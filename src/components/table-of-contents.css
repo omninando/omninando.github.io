@@ -1,15 +1,11 @@
-/* Wide screens: dash rail in the margin, heading list on hover or focus.
-   Narrow screens: the list sits in the article. Breakpoint matches a column
-   that still leaves room for the rail (page width is min(38rem, 100% - 2.5rem)). */
+/* Wide screens: dash rail on the viewport edge, heading list on hover or focus.
+   Narrow screens: the list sits in the article, where a rail would cover the text. */
 .toc {
   position: fixed;
   z-index: 1;
   top: 50%;
   translate: 0 -50%;
-  inset-inline-start: max(
-    0.75rem,
-    calc(50% - min(19rem, 50% - 1.25rem) - 2.85rem)
-  );
+  inset-inline-start: 0.5rem;
   margin: 0;
 }
 
