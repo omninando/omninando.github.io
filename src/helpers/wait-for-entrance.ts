@@ -1,3 +1,5 @@
+import { entranceSettled } from './home-return'
+
 type Phase = 'pending' | 'running' | 'done'
 
 const phase = new WeakMap<HTMLElement, Phase>()
@@ -8,8 +10,11 @@ const GRACE_FRAMES = 3
 const STABLE_PX = 0.5
 const MAX_WAIT_MS = 4000
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function noEntrance() {
+  return (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    entranceSettled()
+  )
 }
 
 function localStylesheetsReady() {
@@ -94,7 +99,7 @@ function noteGrace(enter: HTMLElement) {
  * the text is actually still, and don't treat "not started yet" as finished.
  */
 function syncPhase(enter: HTMLElement): Phase {
-  if (prefersReducedMotion()) return 'done'
+  if (noEntrance()) return 'done'
   if (!document.documentElement.classList.contains('app-ready'))
     return 'pending'
 
@@ -136,7 +141,7 @@ function syncPhase(enter: HTMLElement): Phase {
 /** The node can be measured: its entrance block is still, or it has none. */
 export function markLayoutReady(node: HTMLElement) {
   if (!node.isConnected) return false
-  if (prefersReducedMotion()) return true
+  if (noEntrance()) return true
   const enter = node.closest<HTMLElement>('[data-enter]')
   if (!enter) return document.documentElement.classList.contains('app-ready')
   return (
@@ -196,10 +201,10 @@ function waitUntilStable(node: HTMLElement) {
  * Resolve once `node` is in its final layout. Home bio paragraphs unblur with
  * filter and translateY; measuring a mark before that sticks it in the margin.
  * Two settled frames in a row, so the sample is not the last blurred frame.
- * Reduced motion has no unblur, so it resolves immediately.
+ * Reduced motion and a return to home have no unblur, so it resolves immediately.
  */
 export function waitForEntrance(node: HTMLElement) {
-  if (prefersReducedMotion()) return Promise.resolve()
+  if (noEntrance()) return Promise.resolve()
   const key = node.closest<HTMLElement>('[data-enter]') ?? node
   const existing = inflight.get(key)
   if (existing) return existing

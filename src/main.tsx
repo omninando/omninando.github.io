@@ -2,9 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { settleHomeOnReturn } from './helpers/home-return'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element was not found.')
+
+settleHomeOnReturn()
 
 const app = (
   <StrictMode>

@@ -1,6 +1,7 @@
 import { highlight, type MarkHandle } from '@highlighters/core'
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { scheduleBioEntrance } from './bio-marker-entrance'
+import { entranceSettled } from './home-return'
 import {
   linkActiveOptions,
   linkEntranceOptions,
@@ -126,14 +127,12 @@ export function useMarkerHighlight(
 
     let generation = 0
 
-    const start = async (replay = false) => {
+    const start = async () => {
       const token = ++generation
       const live = () =>
         !cancelled &&
         token === generation &&
         Boolean(targetRef.current?.isConnected)
-      if (replay) presentedRef.current = false
-
       if (document.fonts?.ready) {
         await document.fonts.ready
       }
@@ -149,7 +148,8 @@ export function useMarkerHighlight(
         activeRef.current = true
       }
       // Theme changes set presentedRef so the pencil entrance does not replay.
-      const animate = !presentedRef.current
+      // A return to home shows the marks already drawn.
+      const animate = !presentedRef.current && !entranceSettled()
       presentedRef.current = true
       sync(animate)
     }
@@ -174,7 +174,8 @@ export function useMarkerHighlight(
       clearStroke()
       clearBase()
       readyRef.current = false
-      void start(true)
+      presentedRef.current = true
+      void start()
     }
 
     observer = new MutationObserver(onThemeAttribute)
