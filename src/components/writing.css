@@ -60,10 +60,16 @@
   line-height: calc(3 / 2);
 }
 
+/* Benji article rhythm: a full line between paragraphs, and a wide break around headings. */
 .writing-body p {
-  margin: 0 0 calc(8em / 7);
+  margin: 0;
+  padding-top: 1.5rem;
   font-weight: var(--type-regular);
   text-wrap: pretty;
+}
+
+.writing-body > p:first-child {
+  padding-top: 0;
 }
 
 .writing-body li {
@@ -72,7 +78,8 @@
 }
 
 .writing-body h2 {
-  margin: calc(22em / 21) 0 calc(8em / 21);
+  margin: 0;
+  padding: 4rem 0 1.5rem;
   color: var(--text);
   font-size: calc(3em / 2);
   font-weight: var(--type-emphasis);
@@ -80,22 +87,28 @@
 }
 
 .writing-body h3 {
-  margin: calc(80em / 77) 0 calc(24em / 77);
+  margin: 0;
+  padding: 2.25rem 0 1rem;
   color: var(--title);
   font-size: calc(11em / 8);
   font-weight: var(--type-emphasis);
   line-height: calc(14 / 11);
 }
 
+.writing-body h2 + h3 {
+  padding-top: 0;
+}
+
 .writing-body blockquote {
-  margin: 0 0 calc(8em / 7);
-  padding-left: 0.85rem;
+  margin: 0;
+  padding: 1.5rem 0 0 0.85rem;
   border-left: var(--hairline) solid var(--separator);
   color: var(--title);
 }
 
 .writing-body blockquote p {
   margin: 0;
+  padding-top: 0;
 }
 
 .writing-figure {
