@@ -142,6 +142,20 @@
   color: var(--title-on-mark);
 }
 
+.home-link-chevron {
+  display: inline-block;
+  vertical-align: baseline;
+  width: 0.4em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Links stay at body weight in every state. Emphasis inside a link follows. */
 a,
 a:hover,

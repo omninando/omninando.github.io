@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { resume, type ResumeLink } from '../content/resume'
+import HomeLink from './home-link'
 import MarkerLink from './marker-link'
 import { StackSection } from './stack-section'
 import ThemeToggle from './theme-toggle'
@@ -76,9 +77,7 @@ function Resume() {
           >
             Print
           </button>
-          <MarkerLink className="resume-action" href="/">
-            Home
-          </MarkerLink>
+          <HomeLink className="resume-action" />
         </div>
       </header>
 
