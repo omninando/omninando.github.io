@@ -1,3 +1,4 @@
+import HomeLink from './home-link'
 import MarkerLink from './marker-link'
 import { StackSection } from './stack-section'
 import ThemeToggle from './theme-toggle'
@@ -35,7 +36,7 @@ export function WritingIndex() {
     <>
       <div className="intro-heading" data-enter>
         <p className="writing-back">
-          <MarkerLink href="/">Home</MarkerLink>
+          <HomeLink />
         </p>
         <ThemeToggle />
       </div>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { armHoverSound } from '../helpers/hover-sound'
 import { staggerEntrance } from '../helpers/stagger-entrance'
-import MarkerLink from './marker-link'
+import HomeLink from './home-link'
 import ThemeToggle from './theme-toggle'
 
 export default function NotFoundPage() {
@@ -22,7 +22,7 @@ export default function NotFoundPage() {
       <main>
         <div className="intro-heading" data-enter>
           <p className="not-found-home">
-            <MarkerLink href="/">Home</MarkerLink>
+            <HomeLink />
           </p>
           <ThemeToggle />
         </div>

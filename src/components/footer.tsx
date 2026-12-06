@@ -1,6 +1,6 @@
 import React from 'react'
 import { isResumePath } from '../routes'
-import MarkerLink from './marker-link'
+import HomeLink from './home-link'
 
 const Footer: React.FC = () => {
   if (!isResumePath()) return null
@@ -8,7 +8,7 @@ const Footer: React.FC = () => {
   return (
     <footer className="footer">
       <p className="footer-home" data-enter>
-        <MarkerLink href="/">Home</MarkerLink>
+        <HomeLink />
       </p>
     </footer>
   )

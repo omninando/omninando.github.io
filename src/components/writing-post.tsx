@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import HomeLink from './home-link'
 import MarkerLink from './marker-link'
 import { ArticleToc } from './article-toc'
 import ThemeToggle from './theme-toggle'
@@ -23,7 +24,7 @@ export function WritingPostPage({ post }: { post: WritingPost }) {
     >
       <div className="intro-heading">
         <p className="writing-back">
-          <MarkerLink href="/">Home</MarkerLink>
+          <HomeLink />
         </p>
         <ThemeToggle />
       </div>
