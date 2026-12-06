@@ -18,8 +18,8 @@ export function ShortcutPromiseArticle() {
         drawer usually is the same chord. On a US keyboard it is a good shortcut. Slash
         has its own key, unshifted, beside the right Shift, and the question
         mark sits on top of it, so slash for help and question mark for help are
-        one gesture. The hint is a promise: this modifier, this key, and the
-        drawer opens. The promise was written on a US keyboard.
+        one gesture. The hint says hold this modifier and press this key, and the
+        drawer opens. It assumes a US keyboard.
       </p>
       <p>
         Claude, ChatGPT, Linear, Slack, and Google Calendar give <code>/</code>{' '}
