@@ -21,6 +21,12 @@ export function ShortcutPromiseArticle() {
         one gesture. The hint is a promise: this modifier, this key, and the
         drawer opens. The promise was written on a US keyboard.
       </p>
+      <p>
+        Claude, ChatGPT, and Linear give <code>/</code> a command of its own.
+        Typing it in the composer opens a menu. Linear uses the same key to
+        search the workspace. You can change the shortcut. The one that ships
+        is still slash.
+      </p>
       <h2>Where the slash went</h2>
       <p>
         On a Swedish keyboard, slash is Shift + 7. The key in the US slash
