@@ -114,21 +114,16 @@ export function ShortcutPromiseArticle() {
         it.
       </p>
       <BindingDemo />
-      <h2>If you want to be future proof, ask the browser</h2>
+      <h2>If you want to be future proof</h2>
       <p>
-        A list of layouts gets old the day a new keyboard ships. Chrome already
-        has the{' '}
+        Chrome already has the{' '}
         <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/Keyboard_API">
           Keyboard API
         </Ext>
         . Ask it for the layout map, and each physical key comes back with the
         glyph it prints. The hint uses that glyph. You do not add a row for a
-        keyboard you have never seen. Chrome also says when the layout changes.
-        Ask again, and the hint follows the keyboard they just switched to.
-      </p>
-      <p>
-        Where the API is not there yet, keep the US label, and keep the chord
-        off zoom.
+        keyboard you have never seen. The API also has a layout change listener,
+        so the mapping adapts to the keyboard they are using right now.
       </p>
       <p>
         <code>G, then a letter</code>, is the usual go-to shortcut.{' '}
