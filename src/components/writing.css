@@ -52,16 +52,28 @@
 }
 
 .writing-body h2,
-.writing-body h3 {
+.writing-body h3,
+.writing-body h4,
+.writing-body h5,
+.writing-body h6 {
   margin: 1.6rem 0 0.45rem;
   color: var(--text);
+  scroll-margin-top: 1.5rem;
   font-size: var(--type-body);
   font-weight: var(--type-emphasis);
   line-height: var(--type-line);
 }
 
-.writing-body h3 {
+.writing-body h3,
+.writing-body h4,
+.writing-body h5,
+.writing-body h6 {
   color: var(--title);
+}
+
+.writing-body :is(h2, h3, h4, h5, h6):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .writing-body blockquote {
