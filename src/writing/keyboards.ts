@@ -537,10 +537,19 @@ let layoutRefreshAgain = false
 function readLayouts(): Promise<ExampleLayouts | null> {
   const keyboard = readerKeyboard()
   if (!keyboard?.getLayoutMap) return Promise.resolve(null)
-  return keyboard.getLayoutMap().then(
-    (map) => layoutsFromMap(map),
-    () => null
-  )
+  try {
+    return Promise.resolve(keyboard.getLayoutMap())
+      .then((map) => {
+        try {
+          return layoutsFromMap(map)
+        } catch {
+          return null
+        }
+      })
+      .catch(() => null)
+  } catch {
+    return Promise.resolve(null)
+  }
 }
 
 function publish(found: ExampleLayouts) {
@@ -563,13 +572,17 @@ function refreshLayouts() {
     return
   }
   layoutReading = true
-  void readLayouts().then((found) => {
-    layoutReading = false
-    if (found) publish(found)
-    if (!layoutRefreshAgain) return
-    layoutRefreshAgain = false
-    refreshLayouts()
-  })
+  void readLayouts()
+    .then((found) => {
+      if (found) publish(found)
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      layoutReading = false
+      if (!layoutRefreshAgain) return
+      layoutRefreshAgain = false
+      refreshLayouts()
+    })
 }
 
 function onLayoutSignal() {
@@ -585,14 +598,18 @@ function onVisibility() {
 function startLayoutWatch() {
   if (layoutListening) return
   layoutListening = true
-  const keyboard = readerKeyboard()
-  keyboard?.addEventListener('layoutchange', onLayoutSignal)
-  window.addEventListener('focus', onLayoutSignal)
-  document.addEventListener('visibilitychange', onVisibility)
-  layoutPoll = window.setInterval(() => {
-    if (document.visibilityState === 'hidden') return
-    refreshLayouts()
-  }, 400)
+  try {
+    const keyboard = readerKeyboard()
+    keyboard?.addEventListener('layoutchange', onLayoutSignal)
+    window.addEventListener('focus', onLayoutSignal)
+    document.addEventListener('visibilitychange', onVisibility)
+    layoutPoll = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return
+      refreshLayouts()
+    }, 400)
+  } catch {
+    layoutListening = false
+  }
 }
 
 function stopLayoutWatch() {
