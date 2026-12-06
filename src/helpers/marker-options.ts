@@ -52,11 +52,13 @@ function pencil(dark: boolean): HighlightOptions {
   }
 }
 
-/** Hover / focus: full highlighter band, drawn start → end. */
+/** Hover / focus: a second pass of the pencil, drawn start → end. */
 export function linkActiveOptions(): HighlightOptions {
   const reduce = prefersReducedMotion()
   return {
     ...pencil(isDarkTheme()),
+    // Different wobble from the resting mark, so the pass reads as another stroke.
+    seed: 71,
     markType: 'highlight',
     animation: {
       draw: !reduce,
@@ -75,6 +77,7 @@ export function linkActiveOptions(): HighlightOptions {
 export function linkRestingOptions(): HighlightOptions {
   return {
     ...linkActiveOptions(),
+    seed: 29,
     animation: {
       draw: false,
       duration: 0,

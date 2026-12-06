@@ -29,7 +29,9 @@ function paintMark(target: HTMLElement, active: boolean) {
 }
 
 /**
- * Paints the hover/focus highlighter on `targetRef`.
+ * Paints the highlighter on `targetRef`.
+ * Links in running text keep a resting stroke. Hover and focus add a second
+ * stroke on top of it, and leaving takes only that stroke away.
  * Pass `hostRef` when the interactive element wraps the painted target
  * (e.g. a work row button around the company name).
  */
@@ -37,7 +39,8 @@ export function useMarkerHighlight(
   targetRef: RefObject<HTMLElement | null>,
   hostRef?: RefObject<HTMLElement | null>
 ): MarkerHighlightControls {
-  const markRef = useRef<MarkHandle | null>(null)
+  const baseRef = useRef<MarkHandle | null>(null)
+  const strokeRef = useRef<MarkHandle | null>(null)
   const activeRef = useRef(false)
   const readyRef = useRef(false)
 
@@ -50,17 +53,46 @@ export function useMarkerHighlight(
     let observer: MutationObserver | null = null
     let media: MediaQueryList | null = null
 
-    const remount = () => {
-      const current = targetRef.current
-      if (cancelled || !current || !readyRef.current) return
-      const active = activeRef.current
-      if (!active && !inRunningText(current)) {
-        markRef.current?.remove()
-        markRef.current = null
+    const clearStroke = () => {
+      strokeRef.current?.remove()
+      strokeRef.current = null
+    }
+
+    const clearBase = () => {
+      baseRef.current?.remove()
+      baseRef.current = null
+    }
+
+    const ensureBase = (current: HTMLElement) => {
+      if (!inRunningText(current)) {
+        clearBase()
         return
       }
-      markRef.current?.remove()
-      markRef.current = paintMark(current, active)
+      if (baseRef.current) return
+      baseRef.current = paintMark(current, false)
+    }
+
+    const addStroke = (current: HTMLElement) => {
+      if (strokeRef.current) return
+      strokeRef.current = paintMark(current, true)
+    }
+
+    const sync = () => {
+      const current = targetRef.current
+      if (cancelled || !current || !readyRef.current) return
+      if (activeRef.current) {
+        ensureBase(current)
+        addStroke(current)
+        return
+      }
+      clearStroke()
+      ensureBase(current)
+    }
+
+    const remount = () => {
+      clearStroke()
+      clearBase()
+      sync()
     }
 
     const start = async () => {
@@ -77,7 +109,7 @@ export function useMarkerHighlight(
       if (activeRef.current || host.matches(':focus-visible')) {
         activeRef.current = true
       }
-      remount()
+      sync()
     }
 
     const onTheme = () => remount()
@@ -96,8 +128,8 @@ export function useMarkerHighlight(
       readyRef.current = false
       observer?.disconnect()
       media?.removeEventListener('change', onTheme)
-      markRef.current?.remove()
-      markRef.current = null
+      clearStroke()
+      clearBase()
     }
   }, [targetRef, hostRef])
 
@@ -105,19 +137,23 @@ export function useMarkerHighlight(
     const target = targetRef.current
     if (!target || !readyRef.current) return
     activeRef.current = true
-    markRef.current?.remove()
-    markRef.current = paintMark(target, true)
+    if (inRunningText(target) && !baseRef.current) {
+      baseRef.current = paintMark(target, false)
+    }
+    if (strokeRef.current) return
+    strokeRef.current = paintMark(target, true)
   }, [targetRef])
 
   const showResting = useCallback(
     (host?: HTMLElement | null) => {
       if (host?.matches(':focus-visible')) return
       activeRef.current = false
+      strokeRef.current?.remove()
+      strokeRef.current = null
       const target = targetRef.current
-      markRef.current?.remove()
-      markRef.current = null
       if (!target || !readyRef.current || !inRunningText(target)) return
-      markRef.current = paintMark(target, false)
+      if (baseRef.current) return
+      baseRef.current = paintMark(target, false)
     },
     [targetRef]
   )
