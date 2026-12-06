@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <style>
+      html:not(.app-ready) #root {
+        visibility: hidden;
+      }
+    </style>
+    <noscript>
+      <style>
+        html:not(.app-ready) #root {
+          visibility: visible;
+        }
+      </style>
+    </noscript>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHRHPKFP"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -55,6 +67,40 @@
     <meta name="twitter:description" content="Olá, I'm Fernando Coelho, a Brazilian design systems engineer in Stockholm, building the product UI for legal work at Legora." />
     <meta name="twitter:image" content="https://omninando.com/og/home.png" />
     <meta name="twitter:image:alt" content="Fernando Coelho, design systems engineer in Stockholm" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Fernando Coelho",
+        "alternateName": "Fernando de Almeida Coelho",
+        "url": "https://omninando.com/",
+        "jobTitle": "Design Systems Engineer",
+        "description": "Brazilian design systems engineer in Stockholm, building the product UI for legal work at Legora.",
+        "nationality": {
+          "@type": "Country",
+          "name": "Brazil"
+        },
+        "homeLocation": {
+          "@type": "Place",
+          "name": "Stockholm",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Stockholm",
+            "addressCountry": "SE"
+          }
+        },
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Legora",
+          "url": "https://www.legora.com"
+        },
+        "sameAs": [
+          "https://www.linkedin.com/in/nandocoelho",
+          "https://github.com/omninando",
+          "https://x.com/omninando"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

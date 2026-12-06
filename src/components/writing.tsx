@@ -8,7 +8,7 @@ function WritingItems() {
       {posts.map((post) => (
         <li key={post.slug}>
           <div className="stack-line">
-            <MarkerLink href={`/writing/${post.slug}`}>
+            <MarkerLink href={`/writing/${post.slug}/`}>
               <span className="stack-name">{post.title}</span>
             </MarkerLink>
             <time className="stack-meta" dateTime={post.date}>
@@ -23,7 +23,7 @@ function WritingItems() {
 
 const WritingList = () => {
   return (
-    <StackSection id="writing-label" title="Writing">
+    <StackSection id="writing-label" title="Writing" href="/writing/">
       <WritingItems />
     </StackSection>
   )
