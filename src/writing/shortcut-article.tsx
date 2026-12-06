@@ -29,7 +29,7 @@ export function ShortcutPromiseArticle() {
       </p>
       <h2>You look for slash and the key types something else</h2>
       <p>
-        On a Swedish keyboard, slash is <code>Shift + 7</code>. The key in the
+        On a Swedish keyboard, slash is <code>Shift 7</code>. The key in the
         US slash spot types a hyphen. German keyboards do the same, on Windows
         and on a Mac. You read <code>⌘ /</code> and try it two ways. Both fail.
         The key in the slash spot sends <code>⌘ -</code>, and the browser zooms
@@ -45,7 +45,7 @@ export function ShortcutPromiseArticle() {
         right about the character. A check for a key named <code>Slash</code>{' '}
         still never fires, because that key is <code>IntlRo</code>. Same layout
         on an Apple keyboard, no extra key, so slash moves to{' '}
-        <code>Option + Q</code>, over on the far left.
+        <code>Option Q</code>, over on the far left.
       </p>
       <p>
         Brackets, backslash, and the apostrophe move too. On Swedish and German
