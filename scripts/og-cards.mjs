@@ -1,5 +1,4 @@
-// Open Graph cards in the site's dark style: "sentence" for home
-// (Rauno Freiberg's card), "corner" for everything else (Anton Stallbörger's).
+// Open Graph cards in the site's dark style, after Nicolas Solerieu's card.
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -27,51 +26,12 @@ const H = OG_HEIGHT
 export const PAPER = '#141414' // --paper, rgb(20, 20, 20)
 const INK = '#e8e8e8' // --text-on-dark, white at 90%
 const MUTED = '#8a8a8a' // --title-on-dark, white at 50%
-// The chalk highlighter in src/helpers/marker-options.ts, #d8d0c2 at 28%.
-const CHALK = '#4b4945'
 
-const families = {
-  sans: {
-    name: 'Public Sans',
-    regular: 'PublicSans-Regular.ttf',
-    emphasis: 'PublicSans-SemiBold.ttf',
-    emphasisWeight: 600,
-  },
-  mono: {
-    name: 'Space Mono',
-    regular: 'SpaceMono-Regular.ttf',
-    emphasis: 'SpaceMono-Bold.ttf',
-    emphasisWeight: 700,
-  },
-}
+const FAMILY = 'Public Sans'
+const face = openSync(path.join(fontsDir, 'PublicSans-Regular.ttf'))
 
-const fontCache = new Map()
-
-function font(file) {
-  if (!fontCache.has(file))
-    fontCache.set(file, openSync(path.join(fontsDir, file)))
-  return fontCache.get(file)
-}
-
-function measure(file, content, size) {
-  const face = font(file)
+function measure(content, size) {
   return (face.layout(content).advanceWidth / face.unitsPerEm) * size
-}
-
-function wrap(file, content, size, maxWidth) {
-  const lines = []
-  let current = ''
-  for (const word of content.split(/\s+/)) {
-    const next = current ? `${current} ${word}` : word
-    if (measure(file, next, size) <= maxWidth) {
-      current = next
-    } else {
-      if (current) lines.push(current)
-      current = word
-    }
-  }
-  if (current) lines.push(current)
-  return lines.length ? lines : ['']
 }
 
 function escapeText(value) {
@@ -81,18 +41,8 @@ function escapeText(value) {
     .replace(/>/g, '&gt;')
 }
 
-function text({
-  x,
-  y,
-  size,
-  weight = 400,
-  fill = INK,
-  family,
-  content,
-  anchor,
-}) {
-  const align = anchor ? ` text-anchor="${anchor}"` : ''
-  return `<text xml:space="preserve" x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}"${align}>${escapeText(content)}</text>`
+function text(content, x, y, size, fill = INK) {
+  return `<text xml:space="preserve" x="${x}" y="${y}" font-family="${FAMILY}" font-size="${size}" fill="${fill}">${escapeText(content)}</text>`
 }
 
 export function svgDoc(body) {
@@ -191,48 +141,19 @@ export function markPath(x, y, h) {
 
 /* Cards ------------------------------------------------------------- */
 
-const SANS = families.sans
-
-const line = (content, x, y, size, opts = {}) =>
-  text({ x, y, size, family: SANS.name, content, ...opts })
-
-// Sentence: Rauno Freiberg's card. One sentence in six large lines, every
-// other line indented, over a big chalk-grey mark on the right.
-function sentence(entry) {
-  const size = 70
-  const lh = 87
-  const shapeW = 628
-  const shapeH = shapeW * MARK_RATIO
-  return [
-    `<path d="${markPath(1176 - shapeW, H / 2 - shapeH / 2, shapeH)}" fill="${CHALK}"/>`,
-    ...entry.card.lines.map((s, i) =>
-      line(s, i % 2 ? 190 : 56, 123 + i * lh, size)
-    ),
-  ].join('\n  ')
-}
-
-// Corner: Anton Stallbörger's card. A bold title over a muted line in the
-// top-left corner, the mark top-right, the rest of the card empty.
-function corner(entry) {
-  const { title, sub } = entry.card
-  const size = 37
-  const lh = 55
-  const x = 52
-  const markW = 104
-  const markX = 1136 - markW
-  const titleLines = wrap(SANS.emphasis, title, size, markX - 64 - x)
-  const first = 55 + Math.round(size * 0.74)
-  return [
-    ...titleLines.map((s, i) =>
-      line(s, x, first + i * lh, size, { weight: SANS.emphasisWeight })
-    ),
-    line(sub, x, first + titleLines.length * lh, size, { fill: MUTED }),
-    `<path d="${markPath(markX, 52, markW * MARK_RATIO)}" fill="${INK}"/>`,
-  ].join('\n  ')
-}
-
+// Nicolas Solerieu's card (slrncl.com): an empty field, with only the handle
+// and one muted line top-left and a small mark top-right.
 export function cardSvg(entry) {
+  const size = 23
+  const x = 41
+  const y = 65
+  const handle = '@omninando'
+  const markH = 30
   return svgDoc(
-    entry.card.layout === 'sentence' ? sentence(entry) : corner(entry)
+    [
+      text(handle, x, y, size),
+      text(entry.card.text, x + measure(handle, size) + 41, y, size, MUTED),
+      `<path d="${markPath(1159 - markH / MARK_RATIO, 56 - markH / 2, markH)}" fill="${INK}"/>`,
+    ].join('\n  ')
   )
 }

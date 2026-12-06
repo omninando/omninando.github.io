@@ -43,14 +43,6 @@ function field(block, name) {
   return match ? match[1].replace(/\\'/g, "'") : undefined
 }
 
-// The title before any colon, over its subtitle, the dek, or the date.
-function essayCard(post) {
-  const i = post.title.indexOf(':')
-  return i === -1
-    ? { title: post.title, sub: post.dek || post.dateLabel }
-    : { title: post.title.slice(0, i), sub: post.title.slice(i + 1).trim() }
-}
-
 function page({
   id,
   route,
@@ -85,17 +77,7 @@ export function socialPages() {
     title: 'Fernando Coelho — Design Systems Engineer',
     description: HOME_DESCRIPTION,
     imageAlt: 'Fernando Coelho, design systems engineer in Stockholm',
-    card: {
-      layout: 'sentence',
-      lines: [
-        'Fernando Coelho',
-        'is a Brazilian',
-        'design systems',
-        'engineer in Stockholm',
-        'building product UI',
-        'for legal work at Legora',
-      ],
-    },
+    card: { text: 'Fernando Coelho' },
   })
 
   const writing = page({
@@ -106,7 +88,7 @@ export function socialPages() {
     description:
       'Essays on design-system documentation at scale, and on designing while colorblind.',
     imageAlt: 'Writing by Fernando Coelho',
-    card: { title: 'Writing', sub: 'Fernando Coelho' },
+    card: { text: 'Writing' },
   })
 
   const essays = posts.map((post) =>
@@ -119,7 +101,7 @@ export function socialPages() {
       imageAlt: post.title,
       type: 'article',
       published: post.date,
-      card: essayCard(post),
+      card: { text: post.title.split(':')[0] },
     })
   )
 
@@ -130,7 +112,7 @@ export function socialPages() {
     description:
       'Resume of Fernando Coelho, a design systems engineer based in Stockholm.',
     imageAlt: 'Resume of Fernando de Almeida Coelho',
-    card: { title: 'Fernando de Almeida Coelho', sub: 'Resume' },
+    card: { text: 'Resume' },
   })
 
   return {
