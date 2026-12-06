@@ -49,7 +49,8 @@ export function ShortcutPromiseArticle() {
       </p>
       <p>
         Brackets, backslash, and the apostrophe move too. On Swedish and German
-        keyboards the square brackets need AltGr on Windows and Option on a Mac.{' '}
+        keyboards the square brackets need <code>AltGr</code> on Windows and{' '}
+        <code>Option</code> on a Mac.{' '}
         <Ext href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key">
           <code>event.key</code>
         </Ext>{' '}
