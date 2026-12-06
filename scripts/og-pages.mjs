@@ -7,10 +7,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const SITE = 'https://omninando.com'
 export const OG_WIDTH = 1200
 export const OG_HEIGHT = 630
-// Home's looping og:video. Bump the version when the clip changes; link
-// previews cache the URL hard.
-export const HOME_VIDEO = '/og/home-v2.mp4'
-
 const HOME_DESCRIPTION =
   "Olá, I'm Fernando Coelho, a Brazilian design systems engineer in Stockholm, building the product UI for legal work at Legora."
 
@@ -56,7 +52,6 @@ function page({
   imageAlt,
   type = 'website',
   published,
-  video,
   card,
 }) {
   return {
@@ -69,7 +64,6 @@ function page({
     imageAlt,
     type,
     published,
-    video,
     card,
   }
 }
@@ -83,12 +77,7 @@ export function socialPages() {
     title: 'Fernando Coelho — Design Systems Engineer',
     description: HOME_DESCRIPTION,
     imageAlt: 'Fernando Coelho, design systems engineer in Stockholm',
-    video: HOME_VIDEO,
-    card: {
-      layout: 'echo',
-      title: 'Fernando Coelho',
-      meta: ['Design systems engineer', 'Stockholm, Sweden'],
-    },
+    card: { text: 'Fernando Coelho' },
   })
 
   const writing = page({
@@ -99,12 +88,7 @@ export function socialPages() {
     description:
       'Essays on design-system documentation at scale, and on designing while colorblind.',
     imageAlt: 'Writing by Fernando Coelho',
-    card: {
-      label: 'Writing',
-      sublabel: 'Fernando Coelho',
-      title: 'Writing',
-      items: posts.map((post) => post.title.split(':')[0]),
-    },
+    card: { text: 'Writing' },
   })
 
   const essays = posts.map((post) =>
@@ -117,12 +101,7 @@ export function socialPages() {
       imageAlt: post.title,
       type: 'article',
       published: post.date,
-      card: {
-        label: 'Writing',
-        sublabel: post.dateLabel,
-        title: post.title,
-        dek: post.dek,
-      },
+      card: { text: post.title.split(':')[0] },
     })
   )
 
@@ -133,12 +112,7 @@ export function socialPages() {
     description:
       'Resume of Fernando Coelho, a design systems engineer based in Stockholm.',
     imageAlt: 'Resume of Fernando de Almeida Coelho',
-    card: {
-      font: 'mono',
-      label: 'Resume',
-      title: 'Fernando de Almeida Coelho',
-      dek: 'Currently based in Stockholm, Sweden',
-    },
+    card: { text: 'Resume' },
   })
 
   return {
@@ -167,7 +141,6 @@ export function notFoundPage() {
     image: '/og/home.png',
     imageAlt: 'Fernando Coelho, design systems engineer in Stockholm',
     type: 'website',
-    video: HOME_VIDEO,
   }
 }
 
@@ -185,15 +158,6 @@ export function socialBlock(entry) {
   const twitterUrl = url
     ? `\n    <meta name="twitter:url" content="${url}" />`
     : ''
-  // Plays inline in iMessage (and on Discord only with og:type video.*,
-  // which home doesn't use); everywhere else shows og:image.
-  const video = entry.video
-    ? `\n    <meta property="og:video" content="${SITE}${entry.video}" />
-    <meta property="og:video:secure_url" content="${SITE}${entry.video}" />
-    <meta property="og:video:type" content="video/mp4" />
-    <meta property="og:video:width" content="${OG_WIDTH}" />
-    <meta property="og:video:height" content="${OG_HEIGHT}" />`
-    : ''
 
   return `    <meta name="description" content="${description}" />${canonical}
     <meta property="og:type" content="${entry.type}" />
@@ -205,7 +169,7 @@ export function socialBlock(entry) {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="${OG_WIDTH}" />
     <meta property="og:image:height" content="${OG_HEIGHT}" />
-    <meta property="og:image:alt" content="${alt}" />${video}${published}
+    <meta property="og:image:alt" content="${alt}" />${published}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@omninando" />
     <meta name="twitter:creator" content="@omninando" />${twitterUrl}
