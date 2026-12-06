@@ -142,10 +142,10 @@
 }
 
 .pig-choices {
-  display: flex;
-  flex-wrap: wrap;
+  /* Shared columns so options line up from one row to the next. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 3.75rem);
   align-items: center;
-  gap: 0 0.85rem;
 }
 
 .pig-size,
@@ -157,7 +157,8 @@
 }
 
 .pig-size {
-  margin-left: auto;
+  grid-column: -3 / -1;
+  justify-self: end;
 }
 
 .pig-position {
