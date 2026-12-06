@@ -25,7 +25,8 @@
   --text: var(--text-on-light);
   --inverse-text: var(--text-on-dark);
   --hairline: 0.66px;
-  --separator: color-mix(in srgb, currentColor 20%, transparent);
+  --separator: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --stroke: inset 0 0 0 var(--hairline) var(--separator);
   --bleed: 0.85rem;
   --type-body: 0.875rem;
   --type-line: 1.42857;
@@ -164,7 +165,9 @@ html.theme-switching * {
   width: calc(100% + var(--bleed) * 2);
   margin-inline: calc(var(--bleed) * -1);
   border: 0;
-  border-top: var(--hairline) solid var(--separator);
+  min-height: var(--hairline);
+  background: linear-gradient(var(--separator), var(--separator)) top / 100%
+    var(--hairline) no-repeat;
 }
 
 @keyframes block-enter {
