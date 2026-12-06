@@ -2,13 +2,8 @@
   <title>omninando</title>
   <style>
     @media (prefers-color-scheme: dark) {
-      .mark { fill: #000; stroke: #fff; }
+      .mark { fill: #000; }
     }
   </style>
-  <defs>
-    <path id="stadium" d="M26.69 13.05H37.31A18.69 18.69 0 0 1 56 31.75V32.25A18.69 18.69 0 0 1 37.31 50.95H26.69A18.69 18.69 0 0 1 8 32.25V31.75A18.69 18.69 0 0 1 26.69 13.05Z"/>
-    <!-- The stroke is clipped to the shape so the contrast ring sits inside and the silhouette stays unchanged. -->
-    <clipPath id="inside"><use href="#stadium"/></clipPath>
-  </defs>
-  <use class="mark" href="#stadium" fill="#fff" stroke="#000" stroke-width="8" clip-path="url(#inside)"/>
+  <path class="mark" fill="#fff" d="M26.69 13.05H37.31A18.69 18.69 0 0 1 56 31.75V32.25A18.69 18.69 0 0 1 37.31 50.95H26.69A18.69 18.69 0 0 1 8 32.25V31.75A18.69 18.69 0 0 1 26.69 13.05Z"/>
 </svg>
