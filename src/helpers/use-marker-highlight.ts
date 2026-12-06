@@ -158,6 +158,15 @@ export function useMarkerHighlight(
       presentedRef.current = true
       remount()
     }
+    // The theme toggle writes data-theme again on mount, even when the inline
+    // script already set it. Chrome and Safari still notify observers for that
+    // same-value write. Treating it as a theme change marked the entrance as
+    // already presented, so the bio pencil never staggered.
+    const onThemeAttribute = (records: MutationRecord[]) => {
+      const current = document.documentElement.getAttribute('data-theme')
+      if (!records.some((record) => record.oldValue !== current)) return
+      onTheme()
+    }
     const onPageShow = (event: PageTransitionEvent) => {
       if (!event.persisted) return
       if (!targetRef.current?.closest('.bio')) return
@@ -168,9 +177,10 @@ export function useMarkerHighlight(
       void start(true)
     }
 
-    observer = new MutationObserver(onTheme)
+    observer = new MutationObserver(onThemeAttribute)
     observer.observe(document.documentElement, {
       attributes: true,
+      attributeOldValue: true,
       attributeFilter: ['data-theme'],
     })
     media = window.matchMedia('(prefers-color-scheme: dark)')
