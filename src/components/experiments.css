@@ -25,9 +25,14 @@
 }
 
 .pig {
-  /* The preview breaks out of the text column. At column width the canvas
-     shrinks so far that the backdrop grain and layered shadows average out. */
-  --pig-width: min(52rem, calc(100vw - 2.5rem));
+  /* The wrapper hugs the backdrop, which breaks out of the text column: at
+     column width the canvas shrinks so far that the backdrop grain and
+     layered shadows average out. It never gets narrower than the column. */
+  --pig-width: min(
+    52rem,
+    calc(100vw - 2.5rem),
+    max(100%, calc(32rem * var(--pig-ratio) + 2 * var(--frame-pad)))
+  );
   width: var(--pig-width);
   margin-inline: calc((100% - var(--pig-width)) / 2);
   padding: var(--frame-pad);
@@ -44,16 +49,27 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, calc(32rem * var(--pig-ratio, 1.7778)));
+  width: 100%;
   margin-inline: auto;
   overflow: hidden;
+  /* Concentric with the wrapper: its radius less the padding between them. */
   border-radius: calc(
-    (var(--frame-radius) - var(--frame-pad)) * var(--squircle-stretch)
+    var(--frame-radius) * var(--squircle-stretch) - var(--frame-pad)
   );
   corner-shape: squircle;
   background: #d3d3d3 url('/experiments/product-image-generator/backdrop.png')
     center / 100% 100% no-repeat;
   transition: box-shadow 0.15s ease;
+}
+
+/* A portrait backdrop is narrower than the text column, so the wrapper
+   keeps the column width and the backdrop centres in it. */
+.pig.is-portrait {
+  --pig-width: 100%;
+}
+
+.pig.is-portrait .pig-stage {
+  width: min(100%, calc(32rem * var(--pig-ratio)));
 }
 
 .pig-stage.is-dragging {

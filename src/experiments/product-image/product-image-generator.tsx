@@ -147,7 +147,14 @@ export function ProductImageGenerator() {
   const [ratioWidth, ratioHeight] = ratio.split(':')
 
   return (
-    <div className="pig">
+    <div
+      className={ratio === '9:16' ? 'pig is-portrait' : 'pig'}
+      style={
+        {
+          '--pig-ratio': Number(ratioWidth) / Number(ratioHeight),
+        } as CSSProperties
+      }
+    >
       <div
         className={[
           'pig-stage',
@@ -156,12 +163,7 @@ export function ProductImageGenerator() {
         ]
           .filter(Boolean)
           .join(' ')}
-        style={
-          {
-            aspectRatio: `${ratioWidth} / ${ratioHeight}`,
-            '--pig-ratio': Number(ratioWidth) / Number(ratioHeight),
-          } as CSSProperties
-        }
+        style={{ aspectRatio: `${ratioWidth} / ${ratioHeight}` }}
         onDragOver={onDragOver}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}

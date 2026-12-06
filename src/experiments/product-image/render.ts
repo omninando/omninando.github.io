@@ -13,9 +13,9 @@ export const RATIOS: Record<Ratio, { width: number; height: number }> = {
 }
 
 const PADDING = 100
-// Squircle corners read smaller than round ones at the same radius, so the
-// radius doubles, as --squircle-stretch does for the site's containers.
-const RADIUS = 20 * 2
+// Squircle corners only read as squircles when they are large. At 2× this
+// shows at about the preview container's own corner size.
+const RADIUS = 72
 const BORDER_WIDTH = 1
 const BORDER_COLOR = 'white'
 const PLATE = 'rgba(255, 255, 255, 0.7)'

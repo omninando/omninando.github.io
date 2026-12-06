@@ -35,8 +35,8 @@ function HomePage() {
         <Hero />
         <div className="stack">
           <ExperienceList />
-          <SoftwareList />
           <WritingList />
+          <SoftwareList />
           <ExperimentsList />
           <Elsewhere />
         </div>
