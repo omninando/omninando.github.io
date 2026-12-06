@@ -24,7 +24,7 @@
   --inverse-title: var(--title-on-dark);
   --text: var(--text-on-light);
   --inverse-text: var(--text-on-dark);
-  /* Letters on a highlighter mark. The dark chalk wash lifts the background,
+  /* Letters on a highlighter mark. The dark ochre wash lifts the background,
      so muted and hovered text there need more ink to keep 4.5:1. */
   --title-on-mark: var(--title);
   --text-on-mark: var(--text);

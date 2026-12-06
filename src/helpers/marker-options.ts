@@ -22,9 +22,10 @@ function pencil(dark: boolean): HighlightOptions {
   return {
     renderer: 'svg',
     paper: { absorbency: 0.45 },
-    // Light: graphite multiply. Dark: warm chalk wash (normal — avoids milky screen glow).
-    color: dark ? '#d8d0c2' : '#c8c8c8',
-    opacity: dark ? 0.28 : 0.9,
+    // Light: pastel ochre multiply. Dark: deep ochre wash (normal — avoids milky screen glow).
+    // Dark trades lightness for saturation: a lighter wash fails 4.5:1 for muted text it overlaps.
+    color: dark ? '#b47c14' : '#eed697',
+    opacity: dark ? 0.48 : 0.9,
     blendMode: dark ? 'normal' : 'multiply',
     tip: {
       type: 'chisel',
