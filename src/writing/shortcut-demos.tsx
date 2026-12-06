@@ -734,7 +734,7 @@ export function SlashPromiseDemo() {
       setReadout({
         text: (
           <>
-            {line} The drawer {state}.
+            {line} The list {state}.
             {active.shift && code === 'Digit7' ? (
               <>
                 {' '}
@@ -846,7 +846,7 @@ export function SlashPromiseDemo() {
               aria-label="Keyboard shortcuts"
             >
               <div className="shortcut-line">
-                <span>Search chats</span>
+                <span>Search</span>
                 <Caps platform={platform} glyph="K" glyphName="K" />
               </div>
               <div className="shortcut-line">
@@ -1209,7 +1209,7 @@ export function BindingDemo() {
             {letterSummary(lettersId)}
           </p>
           <div className="shortcut-line">
-            <span>Search chats</span>
+            <span>Search</span>
             <Caps platform={platform} glyph="K" glyphName="K" />
           </div>
           <TryBoard
@@ -1454,7 +1454,7 @@ export function SequenceDemo() {
           {note}
         </p>
         <div className="shortcut-line">
-          <span>Go to chats</span>
+          <span>Go to a page</span>
           {mode === 'letters' ? (
             <span className="shortcut-caps" role="img" aria-label="G then A">
               <Cap>G</Cap>
@@ -1499,7 +1499,7 @@ export function SequenceDemo() {
       </div>
       <figcaption>
         <code>G then A</code>, or the same action behind{' '}
-        <code>{`${command} ${alt} A`}</code>. The hint follows the setting.
+        <code>{`${command} ${alt} A`}</code>. The hint follows the choice.
       </figcaption>
     </figure>
   )
