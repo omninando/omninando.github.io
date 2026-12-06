@@ -22,10 +22,10 @@ export function ShortcutPromiseArticle() {
         drawer opens. The promise was written on a US keyboard.
       </p>
       <p>
-        Claude, ChatGPT, and Linear give <code>/</code> a command of its own.
-        Typing it in the composer opens a menu. Linear uses the same key to
-        search the workspace. You can change the shortcut. The one that ships
-        is still slash.
+        Claude, ChatGPT, Linear, Slack, and Google Calendar give <code>/</code>{' '}
+        a command of its own. Typing it in a composer opens a menu. Linear and
+        Google Calendar use the key to search. Changing the shortcut, where a
+        product allows it, leaves the default as slash.
       </p>
       <h2>Where the slash went</h2>
       <p>
