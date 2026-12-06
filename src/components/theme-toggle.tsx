@@ -117,9 +117,10 @@ export default function ThemeToggle() {
     if (event.button !== 0) return
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
     // Sound on finger-down. The theme still switches on click, so a press
-    // that turns into a scroll does not flip the theme.
+    // that turns into a scroll does not flip the theme. Before the first
+    // gesture has unlocked audio, finger-down cannot start it; click plays it.
+    if (!playThemeToggleSound(!dark, true)) return
     soundedFromPointer.current = true
-    playThemeToggleSound(!dark)
     window.setTimeout(() => {
       soundedFromPointer.current = false
     }, 2000)

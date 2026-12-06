@@ -2,8 +2,13 @@ const HOVER_COOLDOWN_MS = 40
 
 let context: AudioContext | null = null
 let lastHoverAt = 0
-let lastPrimeAt = 0
 let armed = false
+// A touch press only counts as a user gesture from pointerup/touchend/click
+// (Chrome's activation rules; iOS unlocks on touchend). A chirp asked for on
+// the first pointerdown waits here for that moment instead of being parked in
+// a locked timeline that no later gesture resumes.
+let pending: { play: () => void; at: number } | null = null
+const PENDING_MAX_MS = 1500
 
 function getContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext
@@ -26,9 +31,6 @@ function getContext() {
  * nothing waits for it to finish.
  */
 function prime(audio: AudioContext) {
-  const now = performance.now()
-  if (now - lastPrimeAt < 50) return
-  lastPrimeAt = now
   try {
     const osc = audio.createOscillator()
     const gain = audio.createGain()
@@ -61,6 +63,25 @@ function onGesture() {
   wake(audio)
 }
 
+function onActivation() {
+  const audio = getContext()
+  if (!audio) return
+  wake(audio)
+  const queued = pending
+  pending = null
+  if (queued && performance.now() - queued.at < PENDING_MAX_MS) queued.play()
+}
+
+function onCancel() {
+  pending = null
+}
+
+/** True when a note scheduled now would start with the press, not later. */
+function startsNow(audio: AudioContext) {
+  wake(audio)
+  return audio.state === 'running'
+}
+
 export function armHoverSound() {
   if (typeof window === 'undefined' || armed) return
   armed = true
@@ -68,6 +89,11 @@ export function armHoverSound() {
   window.addEventListener('pointerdown', onGesture, options)
   window.addEventListener('touchstart', onGesture, options)
   window.addEventListener('keydown', onGesture, options)
+  window.addEventListener('pointerup', onActivation, options)
+  window.addEventListener('touchend', onActivation, options)
+  window.addEventListener('click', onActivation, options)
+  window.addEventListener('pointercancel', onCancel, options)
+  window.addEventListener('touchcancel', onCancel, options)
 }
 
 function canPlay(audio: AudioContext, force: boolean) {
@@ -143,27 +169,40 @@ export function playHoverSound(fromTouch = false) {
   if (now - lastHoverAt < HOVER_COOLDOWN_MS) return
   lastHoverAt = now
 
-  playTone({
-    type: 'sine',
-    fromHz: 1180,
-    toHz: 1480,
-    duration: 0.045,
-    peakGain: 0.045,
-    force: fromTouch,
-  })
+  const chirp = () =>
+    playTone({
+      type: 'sine',
+      fromHz: 1180,
+      toHz: 1480,
+      duration: 0.045,
+      peakGain: 0.045,
+      force: fromTouch,
+    })
+
+  if (fromTouch) {
+    const audio = getContext()
+    if (!audio) return
+    if (!startsNow(audio)) {
+      pending = { play: chirp, at: now }
+      return
+    }
+  }
+  chirp()
 }
 
 /**
  * Soft two-step flip for the theme switch — lower triangle, not the link chirp.
  * Falls when entering dark, rises when entering light.
  * Starts on the gesture even if the context is still suspended.
+ * With `onlyIfRunning`, returns false without playing when the context is not
+ * running yet, so the caller can play it on click instead.
  */
-export function playThemeToggleSound(toDark: boolean) {
-  if (typeof window === 'undefined') return
+export function playThemeToggleSound(toDark: boolean, onlyIfRunning = false) {
+  if (typeof window === 'undefined') return false
 
   const audio = getContext()
-  if (!audio) return
-  wake(audio)
+  if (!audio) return false
+  if (!startsNow(audio) && onlyIfRunning) return false
 
   try {
     const step = 0.055
@@ -204,6 +243,7 @@ export function playThemeToggleSound(toDark: boolean) {
   } catch {
     // The switch still happens if audio scheduling throws.
   }
+  return true
 }
 
 declare global {
