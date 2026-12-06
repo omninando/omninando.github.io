@@ -1,7 +1,7 @@
 import MarkerLink from './marker-link'
 import { StackSection } from './stack-section'
 import ThemeToggle from './theme-toggle'
-import { posts } from '../writing/posts'
+import { listTitle, posts } from '../writing/posts'
 
 function WritingItems() {
   return (
@@ -10,7 +10,7 @@ function WritingItems() {
         <li key={post.slug}>
           <div className="stack-line">
             <MarkerLink href={`/writing/${post.slug}/`}>
-              <span className="stack-name">{post.title}</span>
+              <span className="stack-name">{listTitle(post)}</span>
             </MarkerLink>
             <time className="stack-meta" dateTime={post.date}>
               {post.dateLabel}

@@ -40,6 +40,12 @@ export const posts: WritingPost[] = [
   },
 ]
 
+// Listings show only the main title; the subtitle after the colon stays on
+// the article page.
+export function listTitle(post: WritingPost) {
+  return post.title.split(':')[0]
+}
+
 export function getPost(slug: string) {
   return posts.find((post) => post.slug === slug)
 }
