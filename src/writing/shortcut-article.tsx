@@ -14,12 +14,12 @@ export function ShortcutPromiseArticle() {
   return (
     <div className="writing-body">
       <p>
-        <code>⌘ /</code> opens the keyboard shortcuts drawer, and the first row
-        is usually the same chord. On a US keyboard that's a good shortcut.
-        Slash has its own key, unshifted, beside the right Shift. The question
-        mark sits on top of it, so slash for help and question mark for help
-        are the same move. The hint says hold this modifier and press this key,
-        and the drawer opens. The hint assumes a US keyboard.
+        <code>⌘ /</code> is a common way to open keyboard shortcuts, and the
+        first row is usually the same chord. On a US keyboard that's a good
+        shortcut. Slash has its own key, unshifted, beside the right Shift.
+        The question mark sits on top of it, so slash for help and question
+        mark for help are the same move. The hint says hold this modifier and
+        press this key, and the list opens. The hint assumes a US keyboard.
       </p>
       <p>
         Claude, ChatGPT, Linear, Slack, and Google Calendar all give{' '}
@@ -72,7 +72,7 @@ export function ShortcutPromiseArticle() {
       <p>
         Most keyboards are not US. It is worse if you stay on the keyboard. A
         screen reader user reads the shortcut and presses the key it names. If
-        that key is somewhere else, nothing says why the drawer stayed shut.
+        that key is somewhere else, nothing says why the shortcut did not fire.
         Switch and dictation send a key by the character's name. On their layout
         that name is a different physical key, often with a modifier the hint
         left out. Type with one hand and every extra modifier costs you.
@@ -97,8 +97,8 @@ export function ShortcutPromiseArticle() {
         on it, on AZERTY, QWERTZ, and Dvorak. A layout with no Latin letters
         uses the US spot for that letter. Punctuation and digits follow
         position. <code>/</code> has no stable home, so <code>event.code</code>{' '}
-        is the name you keep. Lint fails a letter checked against a position
-        name, and a shortcut with no modifier. The message quotes 2.1.4.
+        is the name you keep. Check a letter against the character, not a
+        position name. A shortcut with no modifier fails 2.1.4.
       </p>
       <p>
         If you bind a position, the hint has to show what that key prints. Where
@@ -107,11 +107,10 @@ export function ShortcutPromiseArticle() {
           layout map
         </Ext>{' '}
         exists, the cap shows the glyph on that physical key. On a Swedish
-        keyboard the bracket shortcut's hint shows å. If there is no map, the
+        keyboard a bracket shortcut's hint shows å. If there is no map, the
         cap keeps the US label and the chord stays off the browser's zoom. The
-        drawer's own shortcut does the same. If the slash position prints a
-        hyphen, the chord changes so it does not zoom, and the hint changes with
-        it.
+        slash shortcut does the same. If the slash position prints a hyphen,
+        the chord changes so it does not zoom, and the hint changes with it.
       </p>
       <BindingDemo />
       <p>
@@ -122,10 +121,10 @@ export function ShortcutPromiseArticle() {
         </Ext>{' '}
         already uses those letters. In browse mode G moves to the next graphic,
         so the page and the screen reader are both waiting on the same key.
-        Leave the sequence as a setting. The other setting keeps the navigation
-        and adds a modifier to the chord. Every hint in the drawer redraws to
-        match. Try it on a Swedish or German layout and read the hint back. If
-        the hint and the key disagree, the hint is wrong.
+        Keep the sequence for people who want it. The other way keeps the
+        navigation and adds a modifier to the chord. The hint has to change
+        with that choice. Try it on a Swedish or German layout and read the
+        hint back. If the hint and the key disagree, the hint is wrong.
       </p>
       <SequenceDemo />
       <h2>If you want to be future proof</h2>
@@ -141,12 +140,9 @@ export function ShortcutPromiseArticle() {
       </p>
       <h2>Closing thoughts</h2>
       <p>
-        The rule sits next to the code that draws a key cap, so the drawer, the
-        menus, and search all follow it. Letters go with the glyph. Slash goes
-        with the spot. The design system says that in one line, and the next
-        shortcut has to do the same. Bind the key the hint names, and label the
-        cap with what that key prints. Then try it on a keyboard that is not
-        yours.
+        Letters go with the glyph. Slash goes with the spot. Bind the key the
+        hint names, and label the cap with what that key prints. Then try it
+        on a keyboard that is not yours.
       </p>
       <p>
         Slash feels obvious. So does <code>G then a letter</code>. Sure, on a US
