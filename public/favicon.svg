@@ -2,10 +2,8 @@
   <title>omninando</title>
   <style>
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #141414; }
       .mark { fill: #fff; }
     }
   </style>
-  <rect class="bg" width="64" height="64" fill="#fbfbfb"/>
-  <circle class="mark" cx="32" cy="32" r="18" fill="#000"/>
+  <path class="mark" fill="#000" d="M26.69 13.05H37.31A18.69 18.69 0 0 1 56 31.75V32.25A18.69 18.69 0 0 1 37.31 50.95H26.69A18.69 18.69 0 0 1 8 32.25V31.75A18.69 18.69 0 0 1 26.69 13.05Z"/>
 </svg>
