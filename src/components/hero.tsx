@@ -11,7 +11,7 @@ const Hero: React.FC = () => {
       </div>
       <div className="bio">
         <p data-enter>
-          Olá. I&apos;m a Brazilian design systems engineer in Stockholm,
+          <span lang="pt">Olá</span>. I&apos;m a Brazilian design systems engineer in Stockholm,
           building the product UI at{' '}
           <MarkerLink href="https://www.legora.com" target="_blank" rel="noreferrer">
             Legora

@@ -1,5 +1,70 @@
-import type { ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import MarkerLink from '../components/marker-link'
+
+function subscribeReducedMotion(onChange: () => void) {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+function reducedMotionSnapshot() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function Clip({ src, alt }: { src: string; alt: string }) {
+  const reduce = useSyncExternalStore(
+    subscribeReducedMotion,
+    reducedMotionSnapshot,
+    () => false
+  )
+  const id = useId()
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
+
+  useEffect(() => {
+    if (reduce) videoRef.current?.pause()
+  }, [reduce])
+
+  function togglePlayback() {
+    const video = videoRef.current
+    if (!video) return
+    if (video.paused) void video.play()
+    else video.pause()
+  }
+
+  return (
+    <div className="writing-clip">
+      <video
+        id={id}
+        ref={videoRef}
+        src={src}
+        autoPlay={!reduce}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-label={alt}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <button
+        type="button"
+        className="writing-clip-control"
+        aria-controls={id}
+        onClick={togglePlayback}
+      >
+        {playing ? 'Pause' : 'Play'}
+      </button>
+    </div>
+  )
+}
 
 function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -22,11 +87,7 @@ function Figure({
 }) {
   return (
     <figure className="writing-figure">
-      {video ? (
-        <video src={src} autoPlay muted loop playsInline aria-label={alt} />
-      ) : (
-        <img src={src} alt={alt} />
-      )}
+      {video ? <Clip src={src} alt={alt} /> : <img src={src} alt={alt} />}
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   )

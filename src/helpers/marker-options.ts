@@ -15,14 +15,10 @@ function prefersReducedMotion() {
   )
 }
 
-/** Hover / focus: full highlighter band, drawn start → end. */
-export function linkActiveOptions(): HighlightOptions {
-  const dark = isDarkTheme()
-  const reduce = prefersReducedMotion()
+function pencil(dark: boolean): HighlightOptions {
   return {
     renderer: 'svg',
     paper: { absorbency: 0.45 },
-    markType: 'highlight',
     // Light: graphite multiply. Dark: warm chalk wash (normal — avoids milky screen glow).
     color: dark ? '#d8d0c2' : '#c8c8c8',
     opacity: dark ? 0.28 : 0.9,
@@ -52,6 +48,18 @@ export function linkActiveOptions(): HighlightOptions {
       cap: 'round',
       radius: 3.5,
     },
+    seed: 29,
+  }
+}
+
+/** Hover / focus: a second pass of the pencil, drawn start → end. */
+export function linkActiveOptions(): HighlightOptions {
+  const reduce = prefersReducedMotion()
+  return {
+    ...pencil(isDarkTheme()),
+    // Different wobble from the resting mark, so the pass reads as another stroke.
+    seed: 71,
+    markType: 'highlight',
     animation: {
       draw: !reduce,
       // Pencil stroke: tip hesitation, then commit through the word.
@@ -62,7 +70,23 @@ export function linkActiveOptions(): HighlightOptions {
       trigger: 'immediate',
       repeat: false,
     },
+  }
+}
+
+/** Resting cue in running text: the same highlighter, already drawn. */
+export function linkRestingOptions(): HighlightOptions {
+  return {
+    ...linkActiveOptions(),
     seed: 29,
+    animation: {
+      draw: false,
+      duration: 0,
+      easing: 'linear',
+      direction: 'left-to-right',
+      stagger: 0,
+      trigger: 'immediate',
+      repeat: false,
+    },
   }
 }
 
