@@ -449,6 +449,6 @@ export function letterTarget(layout: LetterLayoutId) {
 export function modifierFromKey(key: string): keyof Mods | null {
   if (key === 'Meta' || key === 'OS' || key === 'Control') return 'command'
   if (key === 'Shift') return 'shift'
-  if (key === 'Alt') return 'alt'
+  if (key === 'Alt' || key === 'AltGraph') return 'alt'
   return null
 }

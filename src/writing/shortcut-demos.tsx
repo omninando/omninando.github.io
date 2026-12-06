@@ -1,9 +1,4 @@
-import {
-  useId,
-  useState,
-  type KeyboardEvent as ReactKeyEvent,
-  type ReactNode,
-} from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   altGlyph,
   altName,
@@ -306,6 +301,123 @@ function Report({ readout }: { readout: Readout }) {
   )
 }
 
+type BoardHandlers = {
+  onActivate: (code: string, source: KeySource) => void
+  onHold: (key: string, down: boolean) => void
+  onRelease: () => void
+}
+
+type BoardEntry = {
+  el: HTMLElement
+  handlers: { current: BoardHandlers }
+}
+
+const shortcutBoards = new Set<BoardEntry>()
+let shortcutPointer: BoardEntry | null = null
+let shortcutOwner: BoardEntry | null = null
+let shortcutListening = false
+
+const LEAVE_TO_BROWSER =
+  /^(Key[ACDFHLNQRSTVWXZ]|Comma|Digit[1-9]|Tab|Escape|F\d+)$/
+
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  if (target instanceof HTMLTextAreaElement) return true
+  if (target instanceof HTMLSelectElement) return true
+  if (target instanceof HTMLInputElement) {
+    return target.type !== 'radio' && target.type !== 'checkbox'
+  }
+  return false
+}
+
+function leaveToBrowser(event: KeyboardEvent) {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) return false
+  return LEAVE_TO_BROWSER.test(event.code)
+}
+
+function boardVisible(el: HTMLElement) {
+  const rect = el.getBoundingClientRect()
+  const visible =
+    Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)
+  if (visible < 24) return -1
+  const mid =
+    (Math.max(rect.top, 0) + Math.min(rect.bottom, window.innerHeight)) / 2
+  return visible * 1000 - Math.abs(mid - window.innerHeight / 2)
+}
+
+function pickShortcutBoard() {
+  const active = document.activeElement
+  if (active instanceof Node) {
+    for (const board of shortcutBoards) {
+      if (board.el.contains(active)) return board
+    }
+  }
+  if (
+    shortcutPointer &&
+    shortcutBoards.has(shortcutPointer) &&
+    boardVisible(shortcutPointer.el) > 0
+  ) {
+    return shortcutPointer
+  }
+  let best: BoardEntry | null = null
+  let bestScore = 0
+  for (const board of shortcutBoards) {
+    const score = boardVisible(board.el)
+    if (score > bestScore) {
+      best = board
+      bestScore = score
+    }
+  }
+  return best
+}
+
+function claimBoard(board: BoardEntry) {
+  if (shortcutOwner && shortcutOwner !== board)
+    shortcutOwner.handlers.current.onRelease()
+  shortcutOwner = board
+}
+
+function onShortcutKeyDown(event: KeyboardEvent) {
+  if (
+    event.isComposing ||
+    isEditableTarget(event.target) ||
+    leaveToBrowser(event)
+  )
+    return
+  if (event.key === 'Tab' || event.key.startsWith('Arrow')) return
+  const board = pickShortcutBoard()
+  if (!board) return
+  if (modifierFromKey(event.key)) {
+    if (event.repeat) return
+    claimBoard(board)
+    board.handlers.current.onHold(event.key, true)
+    return
+  }
+  if (event.repeat || !KEY_CODE.test(event.code)) return
+  claimBoard(board)
+  event.preventDefault()
+  board.handlers.current.onActivate(event.code, event)
+}
+
+function onShortcutKeyUp(event: KeyboardEvent) {
+  if (!modifierFromKey(event.key)) return
+  shortcutOwner?.handlers.current.onHold(event.key, false)
+}
+
+function onShortcutWindowBlur() {
+  shortcutOwner?.handlers.current.onRelease()
+  shortcutOwner = null
+}
+
+function listenForShortcutKeys() {
+  if (shortcutListening) return
+  shortcutListening = true
+  window.addEventListener('keydown', onShortcutKeyDown, true)
+  window.addEventListener('keyup', onShortcutKeyUp)
+  window.addEventListener('blur', onShortcutWindowBlur)
+}
+
 function TryBoard({
   label,
   noteId,
@@ -321,32 +433,47 @@ function TryBoard({
   onRelease: () => void
   children: ReactNode
 }) {
-  function onKeyDown(event: ReactKeyEvent<HTMLDivElement>) {
-    if (event.key === 'Tab' || event.key.startsWith('Arrow')) return
-    if (event.key === 'Enter' || event.key === ' ') {
-      if (event.target === event.currentTarget) event.preventDefault()
-      return
+  const boardRef = useRef<HTMLDivElement>(null)
+  const handlers = useRef<BoardHandlers>({ onActivate, onHold, onRelease })
+
+  useEffect(() => {
+    handlers.current = { onActivate, onHold, onRelease }
+  })
+
+  useEffect(() => {
+    const el = boardRef.current
+    if (!el) return
+    const entry: BoardEntry = { el, handlers }
+    shortcutBoards.add(entry)
+    listenForShortcutKeys()
+    return () => {
+      shortcutBoards.delete(entry)
+      if (shortcutPointer === entry) shortcutPointer = null
+      if (shortcutOwner === entry) {
+        entry.handlers.current.onRelease()
+        shortcutOwner = null
+      }
     }
-    if (modifierFromKey(event.key)) {
-      if (!event.repeat) onHold(event.key, true)
-      event.preventDefault()
-      return
-    }
-    if (event.repeat || !KEY_CODE.test(event.code)) return
-    event.preventDefault()
-    onActivate(event.code, event)
-  }
+  }, [])
 
   return (
     <div
+      ref={boardRef}
       className="shortcut-board"
       role="group"
-      aria-label={`${label}. Turn a modifier on, or hold it, then press a key.`}
+      aria-label={`${label}. Press a key on your keyboard, or turn a modifier on and press a key here.`}
       aria-describedby={noteId}
       tabIndex={0}
-      onKeyDown={onKeyDown}
-      onKeyUp={(event) => {
-        if (modifierFromKey(event.key)) onHold(event.key, false)
+      onPointerEnter={() => {
+        const el = boardRef.current
+        if (!el) return
+        for (const board of shortcutBoards) {
+          if (board.el === el) shortcutPointer = board
+        }
+      }}
+      onPointerLeave={() => {
+        const el = boardRef.current
+        if (shortcutPointer?.el === el) shortcutPointer = null
       }}
       onBlur={(event) => {
         const next = event.relatedTarget
