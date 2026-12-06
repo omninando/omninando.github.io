@@ -283,6 +283,12 @@ function KeyButton({
 }
 
 function Report({ readout }: { readout: Readout }) {
+  const text = readout.text
+  const blank =
+    !readout.eventKey &&
+    (text == null || (typeof text === 'string' && text.trim() === ''))
+  if (blank) return null
+
   return (
     <div className="shortcut-result">
       {readout.eventKey ? (

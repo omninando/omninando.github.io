@@ -373,7 +373,7 @@
   --frame-pad: 0.55rem;
   width: fit-content;
   max-width: 100%;
-  margin: 0.65rem 0 0.8rem;
+  margin: 0.65rem 0 0;
   padding: var(--frame-pad);
   border: 0;
   border-radius: var(--frame-radius);
@@ -383,6 +383,10 @@
 
 .shortcut-board:has(.shortcut-letters) {
   width: 100%;
+}
+
+.shortcut-board:has(+ .shortcut-result) {
+  margin-bottom: 0.8rem;
 }
 
 .shortcut-board:focus-visible {
@@ -569,8 +573,8 @@
   line-height: var(--type-line);
 }
 
-.shortcut-outcome {
-  min-height: 1.25em;
+.shortcut-demo .shortcut-outcome {
+  min-height: 0;
   margin: 0;
   color: var(--text);
   font-size: var(--type-body);
