@@ -15,7 +15,7 @@ export function ShortcutPromiseArticle() {
     <div className="writing-body">
       <p>
         ⌘ / opens the keyboard shortcuts drawer, and the first row of that
-        drawer is the same chord. On a US keyboard it is a good shortcut. Slash
+        drawer usually is the same chord. On a US keyboard it is a good shortcut. Slash
         has its own key, unshifted, beside the right Shift, and the question
         mark sits on top of it, so slash for help and question mark for help are
         one gesture. The hint is a promise: this modifier, this key, and the
