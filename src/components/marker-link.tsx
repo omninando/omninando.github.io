@@ -17,6 +17,7 @@ const MarkerLink = ({
   className,
   onFocus,
   onBlur,
+  onPointerDown,
   onPointerEnter,
   onPointerLeave,
   ...props
@@ -34,8 +35,19 @@ const MarkerLink = ({
     onBlur?.(event)
   }
 
+  const handlePointerDown = (event: PointerEvent<HTMLAnchorElement>) => {
+    // Touch plays on press, not pointerenter. Enter is the hover path, and
+    // doing the chirp there holds the click back. This returns immediately.
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+      playHoverSound(true)
+    }
+    onPointerDown?.(event)
+  }
+
   const handlePointerEnter = (event: PointerEvent<HTMLAnchorElement>) => {
-    playHoverSound()
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') {
+      playHoverSound()
+    }
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       showActive()
     }
@@ -54,6 +66,7 @@ const MarkerLink = ({
       className={['marker-link', className].filter(Boolean).join(' ')}
       onFocus={handleFocus}
       onBlur={handleBlur}
+      onPointerDown={handlePointerDown}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
