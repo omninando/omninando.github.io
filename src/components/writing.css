@@ -29,7 +29,7 @@
   text-wrap: balance;
 }
 
-/* Leya markdown type scale. Ems resolve against the 14px article body. */
+/* Article type stays 14px. Leading and space are what change. */
 .writing-post {
   font-size: var(--type-body);
 }
@@ -37,9 +37,9 @@
 .writing-post h1 {
   margin: calc(48em / 49) 0 calc(16em / 49);
   color: var(--text);
-  font-size: calc(7em / 4);
+  font-size: var(--type-body);
   font-weight: var(--type-emphasis);
-  line-height: calc(17 / 14);
+  line-height: calc(3 / 2);
   letter-spacing: 0;
   text-wrap: balance;
 }
@@ -81,18 +81,18 @@
   margin: 0;
   padding: 4rem 0 1.5rem;
   color: var(--text);
-  font-size: calc(3em / 2);
+  font-size: var(--type-body);
   font-weight: var(--type-emphasis);
-  line-height: calc(5 / 4);
+  line-height: inherit;
 }
 
 .writing-body h3 {
   margin: 0;
   padding: 2.25rem 0 1rem;
   color: var(--title);
-  font-size: calc(11em / 8);
+  font-size: var(--type-body);
   font-weight: var(--type-emphasis);
-  line-height: calc(14 / 11);
+  line-height: inherit;
 }
 
 .writing-body h2 + h3 {
