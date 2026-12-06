@@ -205,7 +205,6 @@ function sentence(entry) {
   const shapeH = shapeW * MARK_RATIO
   return [
     `<path d="${markPath(1176 - shapeW, H / 2 - shapeH / 2, shapeH)}" fill="${CHALK}"/>`,
-    `<path d="M586 315H610M598 303V327" stroke="${MUTED}" stroke-width="1.2"/>`,
     ...entry.card.lines.map((s, i) =>
       line(s, i % 2 ? 190 : 56, 123 + i * lh, size)
     ),
