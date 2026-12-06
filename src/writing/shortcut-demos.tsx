@@ -15,6 +15,7 @@ import {
   cornerGlyph,
   detectPlatform,
   drawerChord,
+  readExampleLayouts,
   layouts,
   layoutOrder,
   letterLayouts,
@@ -648,6 +649,7 @@ function promiseKeyLabel(
 
 export function SlashPromiseDemo() {
   const [layoutId, setLayoutId] = useState<LayoutId>('us')
+  const layoutTouched = useRef(false)
   const [platform, setPlatform] = useState<Platform>(detectPlatform)
   const [zoom, setZoom] = useState(100)
   const [open, setOpen] = useState(false)
@@ -656,6 +658,19 @@ export function SlashPromiseDemo() {
   const noteId = useId()
   const layout = layouts[layoutId]
   const command = commandName(platform)
+
+  useEffect(() => {
+    let cancel = false
+    void readExampleLayouts().then((found) => {
+      if (cancel || !found || layoutTouched.current) return
+      setLayoutId(found.layout)
+      setOpen(false)
+      setReadout({ text: '' })
+    })
+    return () => {
+      cancel = true
+    }
+  }, [])
 
   function activate(code: string, source: KeySource) {
     const key = layout.keys[code]
@@ -782,6 +797,7 @@ export function SlashPromiseDemo() {
             name: layouts[id].name,
           }))}
           onChange={(id) => {
+            layoutTouched.current = true
             setLayoutId(id)
             setOpen(false)
             setReadout({ text: '' })
@@ -959,6 +975,8 @@ function BindingNote({
 export function BindingDemo() {
   const [lettersId, setLettersId] = useState<LetterLayoutId>('us')
   const [layoutId, setLayoutId] = useState<LayoutId>('us')
+  const lettersTouched = useRef(false)
+  const layoutTouched = useRef(false)
   const [platform, setPlatform] = useState<Platform>(detectPlatform)
   const [mapMissing, setMapMissing] = useState(false)
   const [letterReadout, setLetterReadout] = useState<Readout>({ text: '' })
@@ -972,6 +990,24 @@ export function BindingDemo() {
   const chord = drawerChord(layout, !mapMissing)
   const command = commandName(platform)
   const target = letterTarget(lettersId)
+
+  useEffect(() => {
+    let cancel = false
+    void readExampleLayouts().then((found) => {
+      if (cancel || !found) return
+      if (!lettersTouched.current) {
+        setLettersId(found.letters)
+        setLetterReadout({ text: '' })
+      }
+      if (!layoutTouched.current) {
+        setLayoutId(found.layout)
+        setPunctReadout({ text: '' })
+      }
+    })
+    return () => {
+      cancel = true
+    }
+  }, [])
 
   function pressLetter(code: string, source: KeySource) {
     const key = letters.keys[code]
@@ -1134,7 +1170,10 @@ export function BindingDemo() {
               id,
               name: letterLayouts[id].name,
             }))}
-            onChange={setLettersId}
+            onChange={(id) => {
+              lettersTouched.current = true
+              setLettersId(id)
+            }}
           />
           <p
             id={letterNoteId}
@@ -1214,7 +1253,10 @@ export function BindingDemo() {
               id,
               name: layouts[id].name,
             }))}
-            onChange={setLayoutId}
+            onChange={(id) => {
+              layoutTouched.current = true
+              setLayoutId(id)
+            }}
           />
           <div className="shortcut-field">
             <Check

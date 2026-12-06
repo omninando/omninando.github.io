@@ -452,3 +452,79 @@ export function modifierFromKey(key: string): keyof Mods | null {
   if (key === 'Alt' || key === 'AltGraph') return 'alt'
   return null
 }
+
+type LayoutMapLike = {
+  get(code: string): string | undefined
+}
+
+function layoutGlyph(map: LayoutMapLike, code: string) {
+  return (map.get(code) ?? '').normalize('NFC').toLowerCase()
+}
+
+/** Pick an example layout from a Keyboard Layout API map. Anything else is US. */
+export function exampleLayoutsFromMap(map: LayoutMapLike): {
+  layout: LayoutId
+  letters: LetterLayoutId
+} {
+  const q = layoutGlyph(map, 'KeyQ')
+  const a = layoutGlyph(map, 'KeyA')
+  const y = layoutGlyph(map, 'KeyY')
+  const z = layoutGlyph(map, 'KeyZ')
+  const w = layoutGlyph(map, 'KeyW')
+  const s = layoutGlyph(map, 'KeyS')
+  const d = layoutGlyph(map, 'KeyD')
+
+  let letters: LetterLayoutId = 'us'
+  if (a === 'α' || s === 'σ') letters = 'el'
+  else if (q === 'a' && a === 'q') letters = 'azerty'
+  else if ((q === "'" || w === ',') && s === 'o' && d === 'e')
+    letters = 'dvorak'
+  else if (y === 'z' && z === 'y') letters = 'qwertz'
+
+  const semicolon = layoutGlyph(map, 'Semicolon')
+  const slash = layoutGlyph(map, 'Slash')
+  const intl = layoutGlyph(map, 'IntlRo')
+  const minus = layoutGlyph(map, 'Minus')
+  const bracket = layoutGlyph(map, 'BracketLeft')
+
+  let layout: LayoutId = 'us'
+  if (semicolon === 'ç' && slash === ';') {
+    layout = intl === '/' ? 'abnt2' : 'mac-br'
+  } else if (minus === 'ß' || bracket === 'ü') {
+    layout = 'de'
+  } else if (bracket === 'å' || minus === '+') {
+    layout = 'sv'
+  }
+
+  return { layout, letters }
+}
+
+let layoutMapRead: Promise<{
+  layout: LayoutId
+  letters: LetterLayoutId
+} | null> | null = null
+
+/** Read the reader's layout once. Missing API or a failed read stays on US. */
+export function readExampleLayouts() {
+  if (layoutMapRead) return layoutMapRead
+  layoutMapRead = (async () => {
+    const keyboard = (
+      navigator as Navigator & {
+        keyboard?: { getLayoutMap?: () => Promise<LayoutMapLike> }
+      }
+    ).keyboard
+    if (!keyboard?.getLayoutMap) return null
+    try {
+      const map = await keyboard.getLayoutMap()
+      return exampleLayoutsFromMap({
+        get(code) {
+          const value = map.get(code)
+          return value ? value : undefined
+        },
+      })
+    } catch {
+      return null
+    }
+  })()
+  return layoutMapRead
+}
