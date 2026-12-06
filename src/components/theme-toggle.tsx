@@ -87,8 +87,8 @@ export default function ThemeToggle() {
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         {dark ? (
-          // Moved right so the crescent's heavy side sits in the focus ring.
-          <path d="M13.89 2.13a8 8 0 1 0 9.3 11.55A7.8 7.8 0 0 1 13.89 2.13Z" />
+          // Area centroid shares the sun's center, so the mark does not jump.
+          <path d="M12.46 2.11a8 8 0 1 0 9.3 11.55A7.8 7.8 0 0 1 12.46 2.11Z" />
         ) : (
           <>
             <circle cx="12" cy="12" r="4" />
