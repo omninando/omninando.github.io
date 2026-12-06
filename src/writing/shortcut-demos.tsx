@@ -1,0 +1,1135 @@
+import {
+  useId,
+  useState,
+  type KeyboardEvent as ReactKeyEvent,
+  type ReactNode,
+} from 'react'
+import {
+  altGlyph,
+  altName,
+  commandGlyph,
+  commandName,
+  cornerGlyph,
+  detectPlatform,
+  drawerChord,
+  layouts,
+  layoutOrder,
+  letterLayouts,
+  letterOrder,
+  letterTarget,
+  modifierFromKey,
+  producedCharacter,
+  reportedCharacter,
+  SLASH_ROWS,
+  slashSummary,
+  speak,
+  LETTER_ROWS,
+  type KeyDef,
+  type Layout,
+  type LayoutId,
+  type LetterLayoutId,
+  type Mods,
+  type Platform,
+} from './keyboards'
+
+const EMPTY: Mods = { command: false, shift: false, alt: false }
+
+type KeySource = {
+  metaKey: boolean
+  ctrlKey: boolean
+  shiftKey: boolean
+  altKey: boolean
+} | null
+
+type Readout = {
+  text: string
+  eventKey?: string
+  eventCode?: string
+}
+
+const KEY_CODE =
+  /^(Key|Digit|Slash|Intl|Semicolon|Quote|Bracket|Minus|Equal|Comma|Period)/
+
+function useModifiers() {
+  const [sticky, setSticky] = useState(EMPTY)
+  const [held, setHeld] = useState(EMPTY)
+
+  function toggle(name: keyof Mods) {
+    setSticky((current) => ({ ...current, [name]: !current[name] }))
+  }
+
+  function clear() {
+    setSticky(EMPTY)
+    setHeld(EMPTY)
+  }
+
+  function hold(key: string, down: boolean) {
+    const name = modifierFromKey(key)
+    if (!name) return
+    setHeld((current) => ({ ...current, [name]: down }))
+  }
+
+  function release() {
+    setHeld(EMPTY)
+  }
+
+  return { sticky, held, toggle, clear, hold, release }
+}
+
+function modsFor(sticky: Mods, source: KeySource): Mods {
+  if (!source) return sticky
+  return {
+    command: source.metaKey || source.ctrlKey || sticky.command,
+    shift: source.shiftKey || sticky.shift,
+    alt: source.altKey || sticky.alt,
+  }
+}
+
+function eventLine(reported: string, code: string) {
+  return `event.key ${speak(reported)}, event.code ${code}.`
+}
+
+function Choice({
+  name,
+  value,
+  checked,
+  onChange,
+  label,
+}: {
+  name: string
+  value: string
+  checked: boolean
+  onChange: () => void
+  label: string
+}) {
+  return (
+    <label className="shortcut-choice">
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+      />
+      <span>{label}</span>
+    </label>
+  )
+}
+
+function RadioRow<T extends string>({
+  legend,
+  value,
+  options,
+  onChange,
+}: {
+  legend: string
+  value: T
+  options: { id: T; name: string }[]
+  onChange: (id: T) => void
+}) {
+  const name = useId()
+  const labelId = useId()
+  return (
+    <div className="shortcut-field" role="radiogroup" aria-labelledby={labelId}>
+      <span id={labelId} className="shortcut-legend">
+        {legend}
+      </span>
+      {options.map((option) => (
+        <Choice
+          key={option.id}
+          name={name}
+          value={option.id}
+          checked={value === option.id}
+          onChange={() => onChange(option.id)}
+          label={option.name}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Check({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: string
+}) {
+  return (
+    <label className="shortcut-choice">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span>{label}</span>
+    </label>
+  )
+}
+
+function Cap({ children }: { children: ReactNode }) {
+  return (
+    <span className="shortcut-cap" aria-hidden="true">
+      {children}
+    </span>
+  )
+}
+
+function Caps({
+  platform,
+  shift = false,
+  alt = false,
+  glyph,
+  glyphName,
+}: {
+  platform: Platform
+  shift?: boolean
+  alt?: boolean
+  glyph: string
+  glyphName: string
+}) {
+  const spoken = [
+    commandName(platform),
+    alt ? altName(platform) : null,
+    shift ? 'Shift' : null,
+    glyphName,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return (
+    <span className="shortcut-caps" aria-label={spoken}>
+      <Cap>{commandGlyph(platform)}</Cap>
+      {alt ? <Cap>{altGlyph(platform)}</Cap> : null}
+      {shift ? <Cap>⇧</Cap> : null}
+      <Cap>{glyph}</Cap>
+    </span>
+  )
+}
+
+function ModifierBar({
+  platform,
+  sticky,
+  held,
+  onToggle,
+}: {
+  platform: Platform
+  sticky: Mods
+  held: Mods
+  onToggle: (name: keyof Mods) => void
+}) {
+  const items: { name: keyof Mods; glyph: string; label: string }[] = [
+    {
+      name: 'command',
+      glyph: commandGlyph(platform),
+      label: commandName(platform),
+    },
+    { name: 'shift', glyph: '⇧', label: 'Shift' },
+    { name: 'alt', glyph: altGlyph(platform), label: altName(platform) },
+  ]
+  return (
+    <div className="shortcut-mods" role="group" aria-label="Modifiers">
+      {items.map((item) => (
+        <button
+          key={item.name}
+          type="button"
+          className={
+            held[item.name] && !sticky[item.name]
+              ? 'shortcut-mod is-held'
+              : 'shortcut-mod'
+          }
+          aria-pressed={sticky[item.name]}
+          aria-label={item.label}
+          onClick={() => onToggle(item.name)}
+        >
+          {item.glyph}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function KeyButton({
+  main,
+  corner,
+  role,
+  label,
+  onPress,
+}: {
+  main: string
+  corner: string
+  role?: 'hit' | 'ghost'
+  label: string
+  onPress: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="shortcut-key"
+      data-role={role}
+      aria-label={label}
+      onClick={onPress}
+    >
+      {corner ? (
+        <span className="shortcut-key-shift" aria-hidden="true">
+          {corner}
+        </span>
+      ) : null}
+      <span className="shortcut-key-main" aria-hidden="true">
+        {main}
+      </span>
+    </button>
+  )
+}
+
+function Report({ readout }: { readout: Readout }) {
+  return (
+    <div className="shortcut-result">
+      {readout.eventKey ? (
+        <dl className="shortcut-report" aria-hidden="true">
+          <dt>event.key</dt>
+          <dd>{readout.eventKey}</dd>
+          <dt>event.code</dt>
+          <dd>{readout.eventCode}</dd>
+        </dl>
+      ) : null}
+      <p className="shortcut-outcome" aria-live="polite" aria-atomic="true">
+        {readout.text}
+      </p>
+    </div>
+  )
+}
+
+function TryBoard({
+  label,
+  noteId,
+  onActivate,
+  onHold,
+  onRelease,
+  children,
+}: {
+  label: string
+  noteId: string
+  onActivate: (code: string, source: KeySource) => void
+  onHold: (key: string, down: boolean) => void
+  onRelease: () => void
+  children: ReactNode
+}) {
+  function onKeyDown(event: ReactKeyEvent<HTMLDivElement>) {
+    if (event.key === 'Tab' || event.key.startsWith('Arrow')) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (event.target === event.currentTarget) event.preventDefault()
+      return
+    }
+    if (modifierFromKey(event.key)) {
+      if (!event.repeat) onHold(event.key, true)
+      event.preventDefault()
+      return
+    }
+    if (event.repeat || !KEY_CODE.test(event.code)) return
+    event.preventDefault()
+    onActivate(event.code, event)
+  }
+
+  return (
+    <div
+      className="shortcut-board"
+      role="group"
+      aria-label={`${label}. Turn a modifier on, or hold it, then press a key.`}
+      aria-describedby={noteId}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onKeyUp={(event) => {
+        if (modifierFromKey(event.key)) onHold(event.key, false)
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget
+        if (next instanceof Node && event.currentTarget.contains(next)) return
+        onRelease()
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function sourceFromHeld(held: Mods): KeySource {
+  return {
+    metaKey: held.command,
+    ctrlKey: false,
+    shiftKey: held.shift,
+    altKey: held.alt,
+  }
+}
+
+function Cluster({
+  layout,
+  roleFor,
+  labelFor,
+  onPress,
+}: {
+  layout: Layout
+  roleFor: (code: string) => 'hit' | 'ghost' | undefined
+  labelFor: (code: string, key: KeyDef) => string
+  onPress: (code: string) => void
+}) {
+  const rows = SLASH_ROWS.map((row, index) => {
+    const codes: string[] = [...row]
+    if (index === SLASH_ROWS.length - 1 && layout.id === 'abnt2') {
+      codes.push('IntlRo')
+    }
+    return codes
+  })
+  const far = layout.keys.KeyQ
+
+  return (
+    <div className="shortcut-cluster">
+      {layout.id === 'mac-br' && far ? (
+        <div className="shortcut-far">
+          <KeyButton
+            main={far.base}
+            corner={cornerGlyph(layout, 'KeyQ')}
+            role={roleFor('KeyQ')}
+            label={labelFor('KeyQ', far)}
+            onPress={() => onPress('KeyQ')}
+          />
+          <p>Far left of the board</p>
+        </div>
+      ) : null}
+      <div className="shortcut-keys">
+        {rows.map((row) => (
+          <div className="shortcut-row" key={row.join('-')}>
+            {row.map((code) => {
+              const key = layout.keys[code]
+              if (!key) return null
+              return (
+                <KeyButton
+                  key={code}
+                  main={key.base}
+                  corner={cornerGlyph(layout, code)}
+                  role={roleFor(code)}
+                  label={labelFor(code, key)}
+                  onPress={() => onPress(code)}
+                />
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function promiseRole(layout: Layout, code: string) {
+  if (code === layout.slashCode) return 'hit' as const
+  if (code === 'Slash' && layout.keys.Slash?.base !== '/')
+    return 'ghost' as const
+  return undefined
+}
+
+function promiseKeyLabel(
+  layout: Layout,
+  platform: Platform,
+  code: string,
+  key: KeyDef
+) {
+  const role = promiseRole(layout, code)
+  const glyph = speak(key.base)
+  if (role === 'hit' && layout.slashMod === 'shift') {
+    return `${glyph}, types slash with Shift`
+  }
+  if (role === 'hit' && layout.slashMod === 'option') {
+    return `${glyph}, types slash with ${altName(platform)}`
+  }
+  if (role === 'hit') return `${glyph}, types slash`
+  if (role === 'ghost') return `${glyph}, US slash position`
+  return glyph
+}
+
+export function SlashPromiseDemo() {
+  const [layoutId, setLayoutId] = useState<LayoutId>('us')
+  const [platform, setPlatform] = useState<Platform>(detectPlatform)
+  const [zoom, setZoom] = useState(100)
+  const [open, setOpen] = useState(false)
+  const [readout, setReadout] = useState<Readout>({ text: '' })
+  const mods = useModifiers()
+  const noteId = useId()
+  const layout = layouts[layoutId]
+  const command = commandName(platform)
+
+  function activate(code: string, source: KeySource) {
+    const key = layout.keys[code]
+    const active = modsFor(mods.sticky, source)
+    if (!key) {
+      setReadout({
+        text: `This layout has no ${code} key.`,
+        eventCode: code,
+      })
+      return
+    }
+    const reported = reportedCharacter(key, active, platform)
+    const produced = producedCharacter(key, active)
+    const line = eventLine(reported, code)
+
+    if (!active.command) {
+      setReadout({
+        text: `${line} Hold ${command} to try the shortcut.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (!active.alt && reported === '-') {
+      const next = Math.max(40, zoom - 10)
+      setZoom(next)
+      setReadout({
+        text: `${line} Zoomed to ${next} percent. The browser took ${command} hyphen before the app heard it.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (active.alt && (reported === '/' || produced === '/')) {
+      setReadout({
+        text: `${line} Typing a slash here takes ${altName(platform)}, which the hint never mentioned. Nothing opened.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (!active.alt && reported === '/') {
+      const state = open ? 'closed' : 'opened'
+      setOpen(!open)
+      const caveat =
+        active.shift && code === 'Digit7'
+          ? ` The hint said ${command} slash, not ${command} Shift 7.`
+          : ''
+      const intl =
+        code === 'IntlRo'
+          ? ' A matcher looking for a key named Slash never fires, because this key is IntlRo.'
+          : ''
+      setReadout({
+        text: `${line} The drawer ${state}.${caveat}${intl}`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (produced === '/' && reported !== '/') {
+      setReadout({
+        text: `${line} That types a slash, but the browser reports ${speak(reported)}, so a matcher looking for the slash character misses it.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (code === 'Slash') {
+      setReadout({
+        text: `${line} The key in the US slash position reported ${speak(reported)}. Nothing opened.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    setReadout({
+      text: `${line} Nothing opened.`,
+      eventKey: reported,
+      eventCode: code,
+    })
+  }
+
+  function press(code: string) {
+    activate(code, sourceFromHeld(mods.held))
+  }
+
+  function reset() {
+    setZoom(100)
+    setOpen(false)
+    mods.clear()
+    setReadout({ text: '' })
+  }
+
+  const platformNote =
+    platform === 'mac'
+      ? 'With Command held, macOS reports the unshifted key.'
+      : 'Windows reports the shifted character.'
+
+  return (
+    <figure className="writing-figure">
+      <div className="shortcut-demo">
+        <RadioRow
+          legend="Layout"
+          value={layoutId}
+          options={layoutOrder.map((id) => ({
+            id,
+            name: layouts[id].name,
+          }))}
+          onChange={(id) => {
+            setLayoutId(id)
+            setOpen(false)
+            setReadout({ text: '' })
+          }}
+        />
+        <RadioRow
+          legend="Reporting"
+          value={platform}
+          options={[
+            { id: 'mac', name: 'macOS' },
+            { id: 'windows', name: 'Windows' },
+          ]}
+          onChange={(id) => {
+            setPlatform(id)
+            setReadout({ text: '' })
+          }}
+        />
+        <p
+          id={noteId}
+          className="shortcut-note"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {slashSummary(layout, platform)} {platformNote}
+        </p>
+        <div className="shortcut-stage">
+          <p className="shortcut-zoom">
+            Zoom <span className="shortcut-zoom-value">{zoom}%</span>
+          </p>
+          <div className="shortcut-line">
+            <span>Keyboard shortcuts</span>
+            <Caps platform={platform} glyph="/" glyphName="slash" />
+          </div>
+          {open ? (
+            <div
+              className="shortcut-drawer"
+              role="region"
+              aria-label="Keyboard shortcuts"
+            >
+              <div className="shortcut-line">
+                <span>Search chats</span>
+                <Caps platform={platform} glyph="K" glyphName="K" />
+              </div>
+              <div className="shortcut-line">
+                <span>Keyboard shortcuts</span>
+                <Caps platform={platform} glyph="/" glyphName="slash" />
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <TryBoard
+          label="Keys for the shortcut as written"
+          noteId={noteId}
+          onActivate={activate}
+          onHold={mods.hold}
+          onRelease={mods.release}
+        >
+          <ModifierBar
+            platform={platform}
+            sticky={mods.sticky}
+            held={mods.held}
+            onToggle={mods.toggle}
+          />
+          <Cluster
+            layout={layout}
+            roleFor={(code) => promiseRole(layout, code)}
+            labelFor={(code, key) =>
+              promiseKeyLabel(layout, platform, code, key)
+            }
+            onPress={press}
+          />
+        </TryBoard>
+        <Report readout={readout} />
+        <button type="button" className="shortcut-reset" onClick={reset}>
+          Reset
+        </button>
+      </div>
+      <figcaption>
+        The filled key types a slash. The dashed key is the US slash position
+        when that key prints something else. The hint still says{' '}
+        {commandGlyph(platform)} /.
+      </figcaption>
+    </figure>
+  )
+}
+
+function bindingRole(layout: Layout, code: string) {
+  if (code === 'Slash') return 'hit' as const
+  if (code === layout.slashCode && code !== 'Slash') return 'ghost' as const
+  return undefined
+}
+
+function bindingKeyLabel(layout: Layout, code: string, key: KeyDef) {
+  const role = bindingRole(layout, code)
+  const glyph = speak(key.base)
+  if (role === 'hit') return `${glyph}, shortcut position`
+  if (role === 'ghost') return `${glyph}, types slash`
+  return glyph
+}
+
+function letterSummary(id: LetterLayoutId) {
+  switch (id) {
+    case 'us':
+      return 'K is the key it is printed on.'
+    case 'azerty':
+      return 'K stays on the key that prints K. A and Q have swapped.'
+    case 'qwertz':
+      return 'K stays put. Y and Z have swapped.'
+    case 'dvorak':
+      return 'K has moved. The dashed key is where K sits on a US keyboard, and it prints T.'
+    case 'el':
+      return 'There is no Latin K. The shortcut falls back to the US position, which prints kappa.'
+  }
+}
+
+function bindingSummary(
+  layout: Layout,
+  mapAvailable: boolean,
+  platform: Platform
+) {
+  if (!mapAvailable) {
+    return `The layout map is missing. The cap keeps the US slash label, and the chord adds Shift so it stays off zoom. ${slashSummary(layout, platform)}`
+  }
+  const chord = drawerChord(layout, true)
+  if (chord.alt) {
+    return `The slash position prints a hyphen, so the chord adds ${altName(platform)} and the cap shows hyphen. ${slashSummary(layout, platform)}`
+  }
+  return `The cap shows ${speak(chord.label)}, the glyph on the US slash position. ${slashSummary(layout, platform)}`
+}
+
+export function BindingDemo() {
+  const [lettersId, setLettersId] = useState<LetterLayoutId>('us')
+  const [layoutId, setLayoutId] = useState<LayoutId>('us')
+  const [platform, setPlatform] = useState<Platform>(detectPlatform)
+  const [mapMissing, setMapMissing] = useState(false)
+  const [letterReadout, setLetterReadout] = useState<Readout>({ text: '' })
+  const [punctReadout, setPunctReadout] = useState<Readout>({ text: '' })
+  const letterMods = useModifiers()
+  const punctMods = useModifiers()
+  const letterNoteId = useId()
+  const punctNoteId = useId()
+  const letters = letterLayouts[lettersId]
+  const layout = layouts[layoutId]
+  const chord = drawerChord(layout, !mapMissing)
+  const command = commandName(platform)
+  const target = letterTarget(lettersId)
+
+  function pressLetter(code: string, source: KeySource) {
+    const key = letters.keys[code]
+    if (!key) return
+    const active = modsFor(letterMods.sticky, source)
+    const reported = reportedCharacter(key, active, platform)
+    const line = eventLine(reported, code)
+    if (!active.command) {
+      setLetterReadout({
+        text: `${line} Hold ${command} to try the shortcut.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+    if (active.shift || active.alt) {
+      setLetterReadout({
+        text: `${line} That modifier is not part of ${command} K.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+    if (code === target) {
+      const text =
+        lettersId === 'el'
+          ? `${line} ${command} K fired from the US position. This layout has no Latin K to follow.`
+          : `${line} ${command} K fired. It followed the key with K printed on it.`
+      setLetterReadout({ text, eventKey: reported, eventCode: code })
+      return
+    }
+    if (code === 'KeyK' && target !== 'KeyK') {
+      setLetterReadout({
+        text: `${line} That is where K sits on a US keyboard. Here it prints ${speak(key.base)}. The shortcut did not fire.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+    setLetterReadout({
+      text: `${line} That key prints ${speak(key.base)}. ${command} K did not fire.`,
+      eventKey: reported,
+      eventCode: code,
+    })
+  }
+
+  function pressPunct(code: string, source: KeySource) {
+    const key = layout.keys[code]
+    const active = modsFor(punctMods.sticky, source)
+    if (!key) {
+      setPunctReadout({
+        text: `This layout has no ${code} key.`,
+        eventCode: code,
+      })
+      return
+    }
+    const reported = reportedCharacter(key, active, platform)
+    const produced = producedCharacter(key, active)
+    const line = eventLine(reported, code)
+    const matches =
+      code === chord.code &&
+      active.command &&
+      active.shift === chord.shift &&
+      active.alt === chord.alt
+
+    if (matches) {
+      const how = mapMissing
+        ? 'The layout map is missing, so the hint keeps the US label and Shift keeps the chord off zoom.'
+        : chord.alt
+          ? `The hint shows ${speak(chord.label)}, with ${altName(platform)} so it stays clear of zoom.`
+          : `The hint shows ${speak(chord.label)}, which is what that key prints.`
+      setPunctReadout({
+        text: `${line} The shortcut fired. ${how}`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (
+      active.command &&
+      !active.alt &&
+      !active.shift &&
+      reported === '-' &&
+      code === 'Slash'
+    ) {
+      setPunctReadout({
+        text: `${line} The browser would zoom out on ${command} hyphen before the app saw it. The shortcut is waiting for a different chord.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (!active.command) {
+      setPunctReadout({
+        text: `${line} Hold ${command} to try the shortcut.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    if (produced === '/' && code !== 'Slash') {
+      setPunctReadout({
+        text: `${line} That key types a slash, and its code is ${code}. The shortcut is bound to the slash position, so it did not fire.`,
+        eventKey: reported,
+        eventCode: code,
+      })
+      return
+    }
+
+    setPunctReadout({
+      text: `${line} That chord did not match the hint.`,
+      eventKey: reported,
+      eventCode: code,
+    })
+  }
+
+  return (
+    <figure className="writing-figure">
+      <div className="shortcut-demo">
+        <RadioRow
+          legend="Reporting"
+          value={platform}
+          options={[
+            { id: 'mac', name: 'macOS' },
+            { id: 'windows', name: 'Windows' },
+          ]}
+          onChange={setPlatform}
+        />
+        <div className="shortcut-part">
+          <RadioRow
+            legend="Letters"
+            value={lettersId}
+            options={letterOrder.map((id) => ({
+              id,
+              name: letterLayouts[id].name,
+            }))}
+            onChange={setLettersId}
+          />
+          <p
+            id={letterNoteId}
+            className="shortcut-note"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {letterSummary(lettersId)}
+          </p>
+          <div className="shortcut-line">
+            <span>Search chats</span>
+            <Caps platform={platform} glyph="K" glyphName="K" />
+          </div>
+          <TryBoard
+            label="Letter keys"
+            noteId={letterNoteId}
+            onActivate={pressLetter}
+            onHold={letterMods.hold}
+            onRelease={letterMods.release}
+          >
+            <ModifierBar
+              platform={platform}
+              sticky={letterMods.sticky}
+              held={letterMods.held}
+              onToggle={letterMods.toggle}
+            />
+            <div className="shortcut-letters" role="presentation">
+              {LETTER_ROWS.map((row) => (
+                <div
+                  className="shortcut-row"
+                  data-len={row.length}
+                  key={row[0]}
+                >
+                  {row.map((code) => {
+                    const key = letters.keys[code]
+                    if (!key) return null
+                    const role =
+                      code === target
+                        ? 'hit'
+                        : code === 'KeyK' && target !== 'KeyK'
+                          ? 'ghost'
+                          : undefined
+                    const label =
+                      lettersId === 'el' && code === 'KeyK'
+                        ? 'kappa, US position of K, no Latin letters'
+                        : role === 'hit'
+                          ? `${speak(key.base)}, the key the shortcut follows`
+                          : role === 'ghost'
+                            ? `${speak(key.base)}, US position of K`
+                            : speak(key.base)
+                    return (
+                      <KeyButton
+                        key={code}
+                        main={key.base}
+                        corner={key.shift}
+                        role={role}
+                        label={label}
+                        onPress={() =>
+                          pressLetter(code, sourceFromHeld(letterMods.held))
+                        }
+                      />
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </TryBoard>
+          <Report readout={letterReadout} />
+        </div>
+
+        <div className="shortcut-part">
+          <RadioRow
+            legend="Punctuation"
+            value={layoutId}
+            options={layoutOrder.map((id) => ({
+              id,
+              name: layouts[id].name,
+            }))}
+            onChange={setLayoutId}
+          />
+          <div className="shortcut-field">
+            <Check
+              checked={mapMissing}
+              onChange={setMapMissing}
+              label="Layout map unavailable"
+            />
+          </div>
+          <p
+            id={punctNoteId}
+            className="shortcut-note"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {bindingSummary(layout, !mapMissing, platform)}
+          </p>
+          <div className="shortcut-line">
+            <span>Keyboard shortcuts</span>
+            <Caps
+              platform={platform}
+              shift={chord.shift}
+              alt={chord.alt}
+              glyph={chord.label}
+              glyphName={speak(chord.label)}
+            />
+          </div>
+          <TryBoard
+            label="Punctuation keys"
+            noteId={punctNoteId}
+            onActivate={pressPunct}
+            onHold={punctMods.hold}
+            onRelease={punctMods.release}
+          >
+            <ModifierBar
+              platform={platform}
+              sticky={punctMods.sticky}
+              held={punctMods.held}
+              onToggle={punctMods.toggle}
+            />
+            <Cluster
+              layout={layout}
+              roleFor={(code) => bindingRole(layout, code)}
+              labelFor={(code, key) => bindingKeyLabel(layout, code, key)}
+              onPress={(code) =>
+                pressPunct(code, sourceFromHeld(punctMods.held))
+              }
+            />
+          </TryBoard>
+          <Report readout={punctReadout} />
+        </div>
+      </div>
+      <figcaption>
+        The filled key is the one the shortcut uses. Letters follow the glyph.
+        Punctuation follows the position, and the cap shows what that position
+        prints. The dashed key is the other place a slash can hide.
+      </figcaption>
+    </figure>
+  )
+}
+
+export function SequenceDemo() {
+  const [platform] = useState<Platform>(detectPlatform)
+  const [mode, setMode] = useState<'letters' | 'modifier'>('letters')
+  const [step, setStep] = useState<0 | 1>(0)
+  const [readout, setReadout] = useState<Readout>({ text: '' })
+  const mods = useModifiers()
+  const noteId = useId()
+  const command = commandName(platform)
+  const alt = altName(platform)
+
+  function choose(next: 'letters' | 'modifier') {
+    setMode(next)
+    setStep(0)
+    setReadout({ text: '' })
+  }
+
+  function activate(code: string, source: KeySource) {
+    const active = modsFor(mods.sticky, source)
+    if (mode === 'letters') {
+      if (active.command || active.alt || active.shift) {
+        setStep(0)
+        setReadout({
+          text: 'Sequence shortcuts listen for the letters alone. That chord had a modifier, so it did not fire.',
+        })
+        return
+      }
+      if (code === 'KeyG' && step === 0) {
+        setStep(1)
+        setReadout({ text: 'G. Now A.' })
+        return
+      }
+      if (code === 'KeyA' && step === 1) {
+        setStep(0)
+        setReadout({ text: 'Opened. The sequence was G, then A.' })
+        return
+      }
+      setStep(0)
+      setReadout({ text: 'Sequence cancelled.' })
+      return
+    }
+    if (code === 'KeyA' && active.command && active.alt && !active.shift) {
+      setReadout({
+        text: `Opened. The modifier form is ${command} ${alt} A.`,
+      })
+      return
+    }
+    if (
+      (code === 'KeyG' || code === 'KeyA') &&
+      !active.command &&
+      !active.alt
+    ) {
+      setReadout({
+        text: 'That typed a letter. With the modifier form on, the sequence does not fire.',
+      })
+      return
+    }
+    setReadout({
+      text: `That chord did not match ${command} ${alt} A.`,
+    })
+  }
+
+  const note =
+    mode === 'letters'
+      ? 'Press G, then A, with no modifier.'
+      : `Press ${command} ${alt} A. The letters alone will not fire.`
+
+  return (
+    <figure className="writing-figure">
+      <div className="shortcut-demo">
+        <RadioRow
+          legend="Sequence shortcuts"
+          value={mode}
+          options={[
+            { id: 'letters', name: 'G then A' },
+            { id: 'modifier', name: 'With a modifier' },
+          ]}
+          onChange={choose}
+        />
+        <p
+          id={noteId}
+          className="shortcut-note"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {note}
+        </p>
+        <div className="shortcut-line">
+          <span>Go to chats</span>
+          {mode === 'letters' ? (
+            <span className="shortcut-caps" aria-label="G then A">
+              <Cap>G</Cap>
+              <span className="shortcut-then" aria-hidden="true">
+                then
+              </span>
+              <Cap>A</Cap>
+            </span>
+          ) : (
+            <Caps platform={platform} alt glyph="A" glyphName="A" />
+          )}
+        </div>
+        <TryBoard
+          label="Sequence keys"
+          noteId={noteId}
+          onActivate={activate}
+          onHold={mods.hold}
+          onRelease={mods.release}
+        >
+          <ModifierBar
+            platform={platform}
+            sticky={mods.sticky}
+            held={mods.held}
+            onToggle={mods.toggle}
+          />
+          <div className="shortcut-keys shortcut-pair">
+            <div className="shortcut-row">
+              {(['KeyG', 'KeyA'] as const).map((code) => (
+                <KeyButton
+                  key={code}
+                  main={code === 'KeyG' ? 'G' : 'A'}
+                  corner=""
+                  label={code === 'KeyG' ? 'G' : 'A'}
+                  onPress={() => activate(code, sourceFromHeld(mods.held))}
+                />
+              ))}
+            </div>
+          </div>
+        </TryBoard>
+        <Report readout={readout} />
+      </div>
+      <figcaption>
+        G then A, or the same action behind {command} {alt} A. The hint follows
+        the setting.
+      </figcaption>
+    </figure>
+  )
+}

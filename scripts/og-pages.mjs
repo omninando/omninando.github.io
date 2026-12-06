@@ -15,6 +15,8 @@ const HOME_DESCRIPTION =
   "Olá, I'm Fernando Coelho, a Brazilian design systems engineer in Stockholm, building the product UI for legal work at Legora."
 
 const BLURBS = {
+  'a-shortcut-is-a-promise-about-a-key':
+    'A keyboard shortcut is a promise about a key. It holds only when the binding and the hint follow the layout.',
   'design-system-documentation-at-scale':
     'How Typeform keeps design system documentation current with AI, Notion, and automated workflows.',
   'alem-das-cores':
