@@ -10,18 +10,12 @@
   position: relative;
   width: calc(100% + var(--bleed) * 2);
   margin-inline: calc(var(--bleed) * -1);
-  padding: 0.18rem var(--bleed);
+  padding-inline: var(--bleed);
   color: inherit;
-}
-
-.work-row + .work-row,
-.work-list > li + li .work-row {
-  margin-top: 0.15rem;
 }
 
 .work-row-line {
   width: 100%;
-  align-items: flex-start;
 }
 
 .work-row-copy {
@@ -36,7 +30,8 @@
 
   .work-row-line .stack-meta {
     position: absolute;
-    top: 0.05rem;
+    /* Matches the link's block padding so the date shares the company's baseline. */
+    top: 0.1875rem;
     right: 0;
   }
 
