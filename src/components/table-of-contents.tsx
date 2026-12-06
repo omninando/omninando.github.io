@@ -173,6 +173,7 @@ function TocLinks({
   nodes,
   activeId,
   indicatedId,
+  shownId,
   tabStopId,
   onClick,
   onKeyDown,
@@ -182,6 +183,7 @@ function TocLinks({
   nodes: readonly TocNode[]
   activeId?: string
   indicatedId?: string
+  shownId?: string
   tabStopId?: string
   onClick: (event: MouseEvent<HTMLAnchorElement>, id: string) => void
   onKeyDown: (event: KeyboardEvent<HTMLAnchorElement>, id: string) => void
@@ -199,6 +201,7 @@ function TocLinks({
               'toc-link',
               node.id === activeId ? 'is-current' : '',
               node.id === indicatedId ? 'is-indicated' : '',
+              node.id === shownId ? 'is-shown' : '',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -215,6 +218,7 @@ function TocLinks({
             nodes={node.children}
             activeId={activeId}
             indicatedId={indicatedId}
+            shownId={shownId}
             tabStopId={tabStopId}
             onClick={onClick}
             onKeyDown={onKeyDown}
@@ -241,7 +245,11 @@ export function TableOfContents({
   const [railHoverId, setRailHoverId] = useState<string | undefined>()
   const [linkHoverId, setLinkHoverId] = useState<string | undefined>()
   const [listOpen, setListOpen] = useState(false)
+  // The tooltip keeps its last heading while it fades out, so it never
+  // closes as an empty box.
+  const [heldId, setHeldId] = useState<string | undefined>()
   const indicatedId = linkHoverId ?? railHoverId ?? focusedId
+  const shownId = indicatedId ?? heldId
   const anchorId = railHoverId ?? focusedId
   const tabStopId =
     focusedId && items.some((item) => item.id === focusedId)
@@ -277,6 +285,14 @@ export function TableOfContents({
   function openList() {
     window.clearTimeout(closeTimer.current)
     setListOpen(true)
+  }
+
+  // Narrow screens list every heading, so only the wide tooltip holds one.
+  function holdShown() {
+    const rail = railRef.current
+    if (!rail || !indicatedId) return
+    if (getComputedStyle(rail).display === 'none') return
+    setHeldId(indicatedId)
   }
 
   function scheduleClose() {
@@ -483,16 +499,19 @@ export function TableOfContents({
   function onNavBlur(event: FocusEvent<HTMLElement>) {
     const next = event.relatedTarget
     if (next instanceof Node && event.currentTarget.contains(next)) return
+    holdShown()
     setFocusedId(undefined)
   }
 
   function onNavPointerEnter() {
+    setHeldId(undefined)
     openList()
   }
 
   function onNavPointerLeave(event: ReactPointerEvent<HTMLElement>) {
     const next = event.relatedTarget
     if (next instanceof Node && event.currentTarget.contains(next)) return
+    holdShown()
     setRailHoverId(undefined)
     setLinkHoverId(undefined)
     scheduleClose()
@@ -546,6 +565,7 @@ export function TableOfContents({
           nodes={headingTree(items)}
           activeId={activeId}
           indicatedId={indicatedId}
+          shownId={shownId}
           tabStopId={tabStopId}
           onClick={onLinkClick}
           onKeyDown={onLinkKeyDown}
