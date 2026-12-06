@@ -136,6 +136,11 @@ export function ShortcutPromiseArticle() {
         to follow it. Bind the key the hint names. Label the cap with what that
         key prints. Try it on a keyboard that is not yours.
       </p>
+      <p>
+        Slash feels obvious. So does G then a letter. They are obvious on a US
+        keyboard, with no screen reader in the way. That is the trap. If the
+        hint only works on your keyboard, the shortcut is wrong.
+      </p>
     </div>
   )
 }
