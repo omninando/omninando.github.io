@@ -5,6 +5,7 @@
 @import './components/footer.css';
 @import './components/resume.css';
 @import './components/writing.css';
+@import './components/table-of-contents.css';
 @import './components/not-found.css';
 
 @theme {

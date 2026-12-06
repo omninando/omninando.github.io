@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import MarkerLink from './marker-link'
+import { ArticleToc } from './article-toc'
 import { ArticleBody } from '../writing/articles'
 import type { WritingPost } from '../writing/posts'
 
@@ -33,6 +34,7 @@ export function WritingPostPage({ post }: { post: WritingPost }) {
           Originally posted on Medium.
         </MarkerLink>
       </p>
+      <ArticleToc slug={post.slug} />
       <ArticleBody slug={post.slug} />
     </article>
   )
