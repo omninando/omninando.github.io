@@ -1,5 +1,5 @@
-// Open Graph cards in the site's dark style: "stack" for home (Matt
-// Sellers's card), "corner" for everything else (Anton Stallbörger's).
+// Open Graph cards in the site's dark style: "sentence" for home
+// (Rauno Freiberg's card), "corner" for everything else (Anton Stallbörger's).
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -27,6 +27,8 @@ const H = OG_HEIGHT
 export const PAPER = '#141414' // --paper, rgb(20, 20, 20)
 const INK = '#e8e8e8' // --text-on-dark, white at 90%
 const MUTED = '#8a8a8a' // --title-on-dark, white at 50%
+// The chalk highlighter in src/helpers/marker-options.ts, #d8d0c2 at 28%.
+const CHALK = '#4b4945'
 
 const families = {
   sans: {
@@ -194,16 +196,19 @@ const SANS = families.sans
 const line = (content, x, y, size, opts = {}) =>
   text({ x, y, size, family: SANS.name, content, ...opts })
 
-// Stack: Matt Sellers's card. A small mark top-left and, at the foot, a
-// lowercase name over its role.
-function stack(entry) {
-  const { name, role } = entry.card
-  const size = 62
-  const x = 66
+// Sentence: Rauno Freiberg's card. One sentence in six large lines, every
+// other line indented, over a big chalk-grey mark on the right.
+function sentence(entry) {
+  const size = 70
+  const lh = 87
+  const shapeW = 628
+  const shapeH = shapeW * MARK_RATIO
   return [
-    `<path d="${markPath(64, 68, 40)}" fill="${INK}"/>`,
-    line(name.toLowerCase(), x, 462, size),
-    line(role.toLowerCase(), x, 549, size, { fill: MUTED }),
+    `<path d="${markPath(1176 - shapeW, H / 2 - shapeH / 2, shapeH)}" fill="${CHALK}"/>`,
+    `<path d="M586 315H610M598 303V327" stroke="${MUTED}" stroke-width="1.2"/>`,
+    ...entry.card.lines.map((s, i) =>
+      line(s, i % 2 ? 190 : 56, 123 + i * lh, size)
+    ),
   ].join('\n  ')
 }
 
@@ -228,5 +233,7 @@ function corner(entry) {
 }
 
 export function cardSvg(entry) {
-  return svgDoc(entry.card.layout === 'stack' ? stack(entry) : corner(entry))
+  return svgDoc(
+    entry.card.layout === 'sentence' ? sentence(entry) : corner(entry)
+  )
 }

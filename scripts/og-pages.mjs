@@ -86,9 +86,15 @@ export function socialPages() {
     description: HOME_DESCRIPTION,
     imageAlt: 'Fernando Coelho, design systems engineer in Stockholm',
     card: {
-      layout: 'stack',
-      name: 'Fernando Coelho',
-      role: 'Design systems engineer',
+      layout: 'sentence',
+      lines: [
+        'Fernando Coelho',
+        'is a Brazilian',
+        'design systems',
+        'engineer in Stockholm',
+        'building product UI',
+        'for legal work at Legora',
+      ],
     },
   })
 
