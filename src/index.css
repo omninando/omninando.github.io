@@ -52,6 +52,10 @@
     0px 0px 1px 0px var(--color-ds-overlay-black-thin),
     0px 1px 2px 0px var(--color-ds-overlay-black-ultra-thin),
     0px 2px 8px 0px var(--color-ds-overlay-black-subtle);
+  /* Card surface: paper, separator stroke, grouped-list well. */
+  --color-ds-bg-paper: rgb(255 255 255);
+  --color-ds-bg-grouped-list: rgb(0 0 0 / 0.06);
+  --color-ds-border-neutral-separator: rgb(0 0 0 / 0.06);
   font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
   font-weight: var(--type-regular);
   color: var(--text);
@@ -73,6 +77,9 @@
     --color-ds-box-effects-box-shadow-outline: var(
       --color-ds-overlay-white-subtle
     );
+    --color-ds-bg-paper: rgb(26 26 26);
+    --color-ds-bg-grouped-list: rgb(255 255 255 / 0.06);
+    --color-ds-border-neutral-separator: rgb(255 255 255 / 0.06);
   }
 }
 
@@ -90,6 +97,9 @@
   --color-ds-box-effects-box-shadow-outline: var(
     --color-ds-overlay-white-subtle
   );
+  --color-ds-bg-paper: rgb(26 26 26);
+  --color-ds-bg-grouped-list: rgb(255 255 255 / 0.06);
+  --color-ds-border-neutral-separator: rgb(255 255 255 / 0.06);
 }
 
 :focus-visible {
