@@ -1,8 +1,10 @@
 import {
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
+  type PointerEvent,
 } from 'react'
 import { playThemeToggleSound } from '../helpers/hover-sound'
 
@@ -21,6 +23,7 @@ export default function ThemeToggle() {
   const [theme, setTheme] = useState(() =>
     parseTheme(document.documentElement.getAttribute('data-theme'))
   )
+  const soundedFromPointer = useRef(false)
   const systemDark = useSyncExternalStore(subscribe, isSystemDark)
   const dark = theme === null ? systemDark : theme === 'dark'
 
@@ -64,15 +67,29 @@ export default function ThemeToggle() {
     return () => window.removeEventListener('storage', sync)
   }, [])
 
+  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
+    // Sound on finger-down. The theme still switches on click, so a press
+    // that turns into a scroll does not flip the theme.
+    soundedFromPointer.current = true
+    playThemeToggleSound(!dark)
+    window.setTimeout(() => {
+      soundedFromPointer.current = false
+    }, 2000)
+  }
+
   function toggle() {
     const next = dark ? 'light' : 'dark'
-    playThemeToggleSound(next === 'dark')
+    const play = !soundedFromPointer.current
+    soundedFromPointer.current = false
     setTheme(next)
     try {
       localStorage.setItem('theme', next)
     } catch {
       // The switch still works for this visit if storage is unavailable.
     }
+    if (play) playThemeToggleSound(next === 'dark')
   }
 
   return (
@@ -83,6 +100,7 @@ export default function ThemeToggle() {
       aria-label="Dark mode"
       aria-checked={dark}
       title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onPointerDown={onPointerDown}
       onClick={toggle}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
