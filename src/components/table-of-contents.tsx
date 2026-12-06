@@ -1,8 +1,8 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -12,8 +12,10 @@ import MarkerLink from './marker-link'
 
 /**
  * Section outline adapted from Legora's design-system TableOfContents.
- * A rail of dashes lengthens toward the pointer or the focused heading.
- * The heading list uses this site's type, theme, and marker links.
+ * Dashes stay short until the pointer comes within 32px, then lengthen
+ * toward it with no width tween. Leaving eases them back. The heading list
+ * scales in beside the dash under the pointer, the way the design-system
+ * tooltip does, and uses this site's type, theme, and marker links.
  * One tab stop lands on the current section; Arrow keys, Home, and End move.
  */
 export type TocItem = {
@@ -29,6 +31,12 @@ type TableOfContentsProps = {
   activeId?: string
   onSelect: (id: string, focusHeading: boolean) => void
 }
+
+const DASH_REST_PX = 6
+const DASH_WIDTHS_PX = [16, 12, 8, DASH_REST_PX] as const
+const APPROACH_PX = 32
+const LIST_CLOSE_MS = 100
+const POINTER_WIDTH = '--toc-pointer-width'
 
 function headingTree(items: readonly TocItem[]) {
   const roots: TocNode[] = []
@@ -46,11 +54,107 @@ function headingTree(items: readonly TocItem[]) {
   return roots
 }
 
-function dashWidth(distance: number | null) {
-  if (distance === 0) return '1.5rem'
-  if (distance === 1) return '1rem'
-  if (distance === 2) return '0.75rem'
-  return '0.5rem'
+function dashWidth(distance: number, reach = 1) {
+  const step = Math.floor(distance)
+  const from = DASH_WIDTHS_PX[step] ?? DASH_REST_PX
+  const to = DASH_WIDTHS_PX[step + 1] ?? DASH_REST_PX
+  const width =
+    DASH_REST_PX +
+    (from + (to - from) * (distance - step) - DASH_REST_PX) * reach
+  return `${Number(width.toFixed(2))}px`
+}
+
+function railPositionAt(centres: readonly number[], clientY: number) {
+  const first = centres[0]
+  if (first == null) return undefined
+  if (clientY <= first) return 0
+  for (let index = 1; index < centres.length; index += 1) {
+    const previous = centres[index - 1] ?? first
+    const next = centres[index] ?? previous
+    if (clientY > next) continue
+    const span = next - previous
+    if (span <= 0) return undefined
+    return index - 1 + (clientY - previous) / span
+  }
+  return centres.length - 1
+}
+
+function dashRows(rail: HTMLElement) {
+  return [...rail.querySelectorAll<HTMLElement>('[data-toc-id]')]
+}
+
+function trackPointer(rail: HTMLElement, clientY: number, reach = 1) {
+  const rows = dashRows(rail)
+  const position = railPositionAt(
+    rows.map((row) => {
+      const rect = row.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    }),
+    clientY
+  )
+  const nav = rail.closest('.toc')
+  if (!(nav instanceof HTMLElement) || position == null) return
+  nav.setAttribute('data-toc-tracking', '')
+  rows.forEach((row, index) => {
+    row
+      .querySelector<HTMLElement>('.toc-dash-mark')
+      ?.style.setProperty(
+        POINTER_WIDTH,
+        dashWidth(Math.abs(index - position), reach)
+      )
+  })
+}
+
+function stopTracking(rail: HTMLElement) {
+  const nav = rail.closest('.toc')
+  if (!(nav instanceof HTMLElement)) return
+  nav.removeAttribute('data-toc-tracking')
+  rail.querySelectorAll<HTMLElement>('.toc-dash-mark').forEach((mark) => {
+    mark.style.removeProperty(POINTER_WIDTH)
+  })
+}
+
+function gapOutside(rail: HTMLElement, clientX: number, clientY: number) {
+  const rect = rail.getBoundingClientRect()
+  return Math.max(
+    rect.left - clientX,
+    clientX - rect.right,
+    rect.top - clientY,
+    clientY - rect.bottom,
+    0
+  )
+}
+
+function dashIdAt(rail: HTMLElement, clientY: number) {
+  for (const row of dashRows(rail)) {
+    const rect = row.getBoundingClientRect()
+    if (clientY >= rect.top && clientY < rect.bottom) return row.dataset.tocId
+  }
+  return undefined
+}
+
+function placeAnchor(
+  nav: HTMLElement,
+  rail: HTMLElement,
+  panel: HTMLElement,
+  id: string
+) {
+  const dash = rail.querySelector<HTMLElement>(
+    `[data-toc-id="${CSS.escape(id)}"]`
+  )
+  if (!dash) return
+  const navRect = nav.getBoundingClientRect()
+  const dashRect = dash.getBoundingClientRect()
+  const center = dashRect.top + dashRect.height / 2 - navRect.top
+  const half = panel.offsetHeight / 2
+  const min = 8 - navRect.top + half
+  const max = window.innerHeight - 8 - navRect.top - half
+  const top = Math.min(Math.max(center, min), Math.max(min, max))
+  nav.style.setProperty('--toc-anchor', `${top}px`)
+}
+
+function overPanel(target: EventTarget | null) {
+  return target instanceof Element && target.closest('.toc-panel') != null
 }
 
 function scrollChildIntoView(container: HTMLElement, child: HTMLElement) {
@@ -128,16 +232,17 @@ export function TableOfContents({
   activeId,
   onSelect,
 }: TableOfContentsProps) {
+  const navRef = useRef<HTMLElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const scrubRef = useRef<{ pointerId: number; id: string } | null>(null)
+  const closeTimer = useRef(0)
   const [focusedId, setFocusedId] = useState<string | undefined>()
-  const [hoveredId, setHoveredId] = useState<string | undefined>()
-  const indicatedId = hoveredId ?? focusedId
-  const pointerIndex =
-    indicatedId == null
-      ? -1
-      : items.findIndex((item) => item.id === indicatedId)
+  const [railHoverId, setRailHoverId] = useState<string | undefined>()
+  const [linkHoverId, setLinkHoverId] = useState<string | undefined>()
+  const [listOpen, setListOpen] = useState(false)
+  const indicatedId = linkHoverId ?? railHoverId ?? focusedId
+  const anchorId = railHoverId ?? focusedId
   const tabStopId =
     focusedId && items.some((item) => item.id === focusedId)
       ? focusedId
@@ -169,14 +274,33 @@ export function TableOfContents({
     linkFor(nextId)?.focus({ preventScroll: true })
   }
 
+  function openList() {
+    window.clearTimeout(closeTimer.current)
+    setListOpen(true)
+  }
+
+  function scheduleClose() {
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => {
+      setListOpen(false)
+    }, LIST_CLOSE_MS)
+  }
+
+  function anchorList(id: string) {
+    const nav = navRef.current
+    const rail = railRef.current
+    const panel = panelRef.current
+    if (!nav || !rail || !panel) return
+    placeAnchor(nav, rail, panel, id)
+  }
+
   useEffect(() => {
     const end = (event: PointerEvent) => {
       const scrub = scrubRef.current
       if (!scrub || scrub.pointerId !== event.pointerId) return
       scrubRef.current = null
       if (event.type === 'pointercancel') return
-      const target = event.target
-      if (target instanceof Element && target.closest('.toc-panel')) return
+      if (overPanel(event.target)) return
       onSelect(scrub.id, false)
     }
     window.addEventListener('pointerup', end)
@@ -189,6 +313,54 @@ export function TableOfContents({
 
   useEffect(() => {
     const rail = railRef.current
+    const owner = rail?.ownerDocument.defaultView
+    if (!rail || !owner) return
+    const railEl = rail
+    const view = owner
+
+    let frame = 0
+    let approaching = false
+    let pointerX = 0
+    let pointerY = 0
+    let pointerTarget: EventTarget | null = null
+
+    function follow() {
+      frame = 0
+      if (overPanel(pointerTarget)) return
+      const gap = gapOutside(railEl, pointerX, pointerY)
+      if (gap === 0) {
+        approaching = false
+        return
+      }
+      if (railEl.getBoundingClientRect().width === 0 || gap >= APPROACH_PX) {
+        if (approaching) stopTracking(railEl)
+        approaching = false
+        return
+      }
+      trackPointer(railEl, pointerY, 1 - gap / APPROACH_PX)
+      approaching = true
+    }
+
+    function onWindowPointerMove(event: PointerEvent) {
+      if (event.pointerType === 'touch') return
+      pointerX = event.clientX
+      pointerY = event.clientY
+      pointerTarget = event.target
+      if (frame === 0) frame = view.requestAnimationFrame(follow)
+    }
+
+    view.addEventListener('pointermove', onWindowPointerMove, {
+      passive: true,
+    })
+    return () => {
+      view.removeEventListener('pointermove', onWindowPointerMove)
+      view.cancelAnimationFrame(frame)
+      window.clearTimeout(closeTimer.current)
+    }
+  }, [items])
+
+  useEffect(() => {
+    const rail = railRef.current
     const id = focusedId ?? activeId
     if (!rail || !id) return
     const dash = rail.querySelector<HTMLElement>(
@@ -196,6 +368,23 @@ export function TableOfContents({
     )
     if (dash) scrollChildIntoView(rail, dash)
   }, [activeId, focusedId, items])
+
+  useLayoutEffect(() => {
+    if (!anchorId) return
+    anchorList(anchorId)
+  }, [anchorId, items, listOpen])
+
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail || !anchorId) return
+    const place = () => anchorList(anchorId)
+    rail.addEventListener('scroll', place, { passive: true })
+    window.addEventListener('resize', place)
+    return () => {
+      rail.removeEventListener('scroll', place)
+      window.removeEventListener('resize', place)
+    }
+  }, [anchorId, items, listOpen])
 
   useEffect(() => {
     const panel = panelRef.current
@@ -215,17 +404,33 @@ export function TableOfContents({
       node.releasePointerCapture(event.pointerId)
     }
     scrubRef.current = { pointerId: event.pointerId, id }
-    setHoveredId(id)
+    setRailHoverId(id)
+    setLinkHoverId(undefined)
+    openList()
+    anchorList(id)
+    const rail = railRef.current
+    if (rail) trackPointer(rail, event.clientY, 1)
   }
 
   function onDashPointerEnter(
     event: ReactPointerEvent<HTMLDivElement>,
     id: string
   ) {
-    setHoveredId(id)
+    setRailHoverId(id)
+    setLinkHoverId(undefined)
+    openList()
+    anchorList(id)
     if (scrubRef.current?.pointerId === event.pointerId) {
       scrubRef.current = { pointerId: event.pointerId, id }
     }
+  }
+
+  function onRailPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    trackPointer(event.currentTarget, event.clientY, 1)
+    const id = dashIdAt(event.currentTarget, event.clientY)
+    if (!id) return
+    setRailHoverId((current) => (current === id ? current : id))
+    setLinkHoverId((current) => (current == null ? current : undefined))
   }
 
   function onLinkClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
@@ -240,6 +445,9 @@ export function TableOfContents({
     }
     event.preventDefault()
     onSelect(id, event.detail === 0)
+    // A pointer click focuses the link, which would keep the list open after
+    // the pointer leaves. Keyboard activation moves focus to the heading.
+    if (event.detail !== 0) event.currentTarget.blur()
   }
 
   function onLinkKeyDown(event: KeyboardEvent<HTMLAnchorElement>, id: string) {
@@ -275,43 +483,57 @@ export function TableOfContents({
     setFocusedId(undefined)
   }
 
+  function onNavPointerEnter() {
+    openList()
+  }
+
   function onNavPointerLeave(event: ReactPointerEvent<HTMLElement>) {
     const next = event.relatedTarget
     if (next instanceof Node && event.currentTarget.contains(next)) return
-    setHoveredId(undefined)
+    setRailHoverId(undefined)
+    setLinkHoverId(undefined)
+    scheduleClose()
+    const rail = railRef.current
+    if (!rail) return
+    if (gapOutside(rail, event.clientX, event.clientY) >= APPROACH_PX) {
+      stopTracking(rail)
+    }
   }
 
   if (items.length < 2) return null
 
   return (
     <nav
-      className="toc"
+      ref={navRef}
+      className={listOpen ? 'toc is-open' : 'toc'}
       aria-label="On this page"
       onBlur={onNavBlur}
+      onPointerEnter={onNavPointerEnter}
       onPointerLeave={onNavPointerLeave}
     >
-      <div className="toc-rail" aria-hidden="true" ref={railRef}>
-        {items.map((item, index) => {
-          const distance =
-            pointerIndex < 0 ? null : Math.abs(index - pointerIndex)
-          const emphasized = distance === 0 || item.id === activeId
-          return (
-            <div
-              key={item.id}
-              data-toc-id={item.id}
-              className={emphasized ? 'toc-dash is-hot' : 'toc-dash'}
-              style={
-                {
-                  '--toc-dash-width': dashWidth(distance),
-                } as CSSProperties
-              }
-              onPointerDown={(event) => onDashPointerDown(event, item.id)}
-              onPointerEnter={(event) => onDashPointerEnter(event, item.id)}
-            >
-              <span className="toc-dash-mark" />
-            </div>
-          )
-        })}
+      <div
+        className="toc-rail"
+        aria-hidden="true"
+        ref={railRef}
+        onPointerMove={onRailPointerMove}
+      >
+        {items.map((item) => (
+          <div
+            key={item.id}
+            data-toc-id={item.id}
+            className={[
+              'toc-dash',
+              item.id === activeId ? 'is-current' : '',
+              item.id === railHoverId ? 'is-pointed' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            onPointerDown={(event) => onDashPointerDown(event, item.id)}
+            onPointerEnter={(event) => onDashPointerEnter(event, item.id)}
+          >
+            <span className="toc-dash-mark" />
+          </div>
+        ))}
       </div>
       <div className="toc-panel" ref={panelRef}>
         <p className="toc-kicker" aria-hidden="true">
@@ -324,7 +546,7 @@ export function TableOfContents({
           tabStopId={tabStopId}
           onClick={onLinkClick}
           onKeyDown={onLinkKeyDown}
-          onPointerEnter={setHoveredId}
+          onPointerEnter={setLinkHoverId}
           onFocus={setFocusedId}
         />
       </div>
