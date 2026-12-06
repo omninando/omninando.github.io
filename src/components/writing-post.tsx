@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import MarkerLink from './marker-link'
 import { ArticleToc } from './article-toc'
+import ThemeToggle from './theme-toggle'
 import { ArticleBody } from '../writing/articles'
 import type { WritingPost } from '../writing/posts'
 
@@ -15,9 +16,12 @@ export function WritingPostPage({ post }: { post: WritingPost }) {
 
   return (
     <article className="writing-post" lang={post.lang}>
-      <p className="writing-back">
-        <MarkerLink href="/">Home</MarkerLink>
-      </p>
+      <div className="intro-heading">
+        <p className="writing-back">
+          <MarkerLink href="/">Home</MarkerLink>
+        </p>
+        <ThemeToggle />
+      </div>
       <h1>{post.title}</h1>
       {post.dek ? <p className="writing-dek">{post.dek}</p> : null}
       <p className="writing-meta">

@@ -1,5 +1,6 @@
 import MarkerLink from './marker-link'
 import { StackSection } from './stack-section'
+import ThemeToggle from './theme-toggle'
 import { posts } from '../writing/posts'
 
 function WritingItems() {
@@ -32,9 +33,12 @@ const WritingList = () => {
 export function WritingIndex() {
   return (
     <>
-      <p className="writing-back" data-enter>
-        <MarkerLink href="/">Home</MarkerLink>
-      </p>
+      <div className="intro-heading" data-enter>
+        <p className="writing-back">
+          <MarkerLink href="/">Home</MarkerLink>
+        </p>
+        <ThemeToggle />
+      </div>
       <section aria-labelledby="writing-page-label">
         <h1 id="writing-page-label" className="writing-page-title" data-enter>
           Writing
