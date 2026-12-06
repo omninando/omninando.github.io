@@ -24,6 +24,10 @@
   --inverse-title: var(--title-on-dark);
   --text: var(--text-on-light);
   --inverse-text: var(--text-on-dark);
+  /* Letters on a highlighter mark. The dark chalk wash lifts the background,
+     so muted and hovered text there need more ink to keep 4.5:1. */
+  --title-on-mark: var(--title);
+  --text-on-mark: var(--text);
   --hairline: 0.66px;
   --separator: color-mix(in srgb, var(--ink) 18%, var(--paper));
   --stroke: inset 0 0 0 var(--hairline) var(--separator);
@@ -71,6 +75,8 @@
     --inverse-title: var(--title-on-light);
     --text: var(--text-on-dark);
     --inverse-text: var(--text-on-light);
+    --title-on-mark: var(--text-on-dark);
+    --text-on-mark: var(--ink);
     --color-ds-box-effects-box-shadow-highlight: var(
       --color-ds-overlay-white-ultra-thin
     );
@@ -91,6 +97,8 @@
   --inverse-title: var(--title-on-light);
   --text: var(--text-on-dark);
   --inverse-text: var(--text-on-light);
+  --title-on-mark: var(--text-on-dark);
+  --text-on-mark: var(--ink);
   --color-ds-box-effects-box-shadow-highlight: var(
     --color-ds-overlay-white-ultra-thin
   );
@@ -114,7 +122,12 @@
 
 .marker-link:hover,
 .marker-link:focus-visible {
-  color: var(--text);
+  color: var(--text-on-mark);
+}
+
+/* Hover and focus draw the stroke under the whole link, notes included. */
+.marker-link:is(:hover, :focus-visible) :is(.stack-note, .stack-comma) {
+  color: var(--title-on-mark);
 }
 
 /* Links stay at body weight in every state. Emphasis inside a link follows. */
@@ -140,10 +153,15 @@ a:focus-visible .stack-name {
   color: var(--text);
 }
 
+:is(.bio, .writing-body, .writing-origin, .resume-entry-title)
+  .marker-link:is(:hover, :focus-visible) {
+  color: var(--text-on-mark);
+}
+
 /* Captions and quotes are muted, so a color shift is not enough to show a link. */
 .writing-figure figcaption .marker-link,
 .writing-body blockquote .marker-link {
-  color: inherit;
+  color: var(--title-on-mark);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;

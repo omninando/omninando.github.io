@@ -298,9 +298,11 @@ function KeyButton({
       onClick={onPress}
     >
       {corner ? (
-        <span className="shortcut-key-shift" aria-hidden="true">
-          {corner}
-        </span>
+        <span
+          className="shortcut-key-shift"
+          data-glyph={corner}
+          aria-hidden="true"
+        />
       ) : null}
       <span className="shortcut-key-main" aria-hidden="true">
         {main}
