@@ -29,7 +29,7 @@
   text-wrap: balance;
 }
 
-/* Leya markdown type scale at a 16px body. Ems resolve against that body. */
+/* Leya markdown type scale. Ems resolve against the 14px article body. */
 .writing-post {
   font-size: var(--type-body);
 }

@@ -26,7 +26,7 @@
   --hairline: 0.66px;
   --separator: color-mix(in srgb, currentColor 20%, transparent);
   --bleed: 0.85rem;
-  --type-body: 16px;
+  --type-body: 0.875rem;
   --type-line: 1.42857;
   --type-regular: 350;
   --type-emphasis: 600;
