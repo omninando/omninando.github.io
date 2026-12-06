@@ -15,21 +15,17 @@ export function WritingPostPage({ post }: { post: WritingPost }) {
 
   return (
     <article className="writing-post" lang={post.lang}>
-      <p className="writing-back" data-enter>
+      <p className="writing-back">
         <MarkerLink href="/">Home</MarkerLink>
       </p>
-      <h1 data-enter>{post.title}</h1>
-      {post.dek ? (
-        <p className="writing-dek" data-enter>
-          {post.dek}
-        </p>
-      ) : null}
-      <p className="writing-meta" data-enter>
+      <h1>{post.title}</h1>
+      {post.dek ? <p className="writing-dek">{post.dek}</p> : null}
+      <p className="writing-meta">
         <time dateTime={post.date}>{post.dateLabel}</time>
         <span aria-hidden="true"> · </span>
         {post.publication}
       </p>
-      <p className="writing-origin" lang="en" data-enter>
+      <p className="writing-origin" lang="en">
         <MarkerLink href={post.originalUrl} target="_blank" rel="noreferrer">
           Originally posted on Medium.
         </MarkerLink>
