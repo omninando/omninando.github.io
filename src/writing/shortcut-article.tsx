@@ -114,7 +114,7 @@ export function ShortcutPromiseArticle() {
         it.
       </p>
       <BindingDemo />
-      <h2>If you want it to last, ask Chrome</h2>
+      <h2>If you want to be future proof, ask the browser</h2>
       <p>
         A list of layouts gets old the day a new keyboard ships. Chrome already
         has the{' '}
